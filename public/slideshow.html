@@ -22,11 +22,12 @@
         .slides-container { height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
         .slide { scroll-snap-align: start; height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; background: #000; }
         .slide-media { width: 100%; height: 100%; object-fit: contain; }
-        .slide-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 80px 16px 100px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); pointer-events: none; z-index: 5; }
-        .slide-user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; pointer-events: auto; }
+        .slide-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 80px 16px 100px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.25s; }
+        .slide.ui-visible .slide-overlay { opacity: 1; pointer-events: auto; }
+        .slide-user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
         .slide-av { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 1rem; overflow: hidden; border: 2px solid var(--gold); }
         .slide-av img { width: 100%; height: 100%; object-fit: cover; }
-        .slide-username { font-weight: 600; font-size: 0.9rem; cursor: pointer; pointer-events: auto; }
+        .slide-username { font-weight: 600; font-size: 0.9rem; cursor: pointer; }
         .slide-flag { font-size: 0.8rem; }
         .slide-text { font-size: 0.85rem; color: #ddd; line-height: 1.4; }
         .slide-text a { color: #FFD700; text-decoration: underline; word-break: break-all; }
@@ -34,8 +35,8 @@
         .post-tag.mention { color: #FFD700; }
         .slide-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
         .slide-tag { background: rgba(173,216,230,0.2); color: var(--accent); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; }
-        .slide-actions-left { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; z-index: 10; opacity: 0; transition: opacity 0.3s; }
-        .slide:hover .slide-actions-left, .slide.touched .slide-actions-left { opacity: 1; }
+        .slide-actions-left { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+        .slide.ui-visible .slide-actions-left { opacity: 1; pointer-events: auto; }
         .slide-action-btn { width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; cursor: pointer; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
         .slide-action-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.15); }
         .slide-action-btn.liked { color: #FF6B6B; border-color: #FF6B6B; background: rgba(255,107,107,0.3); }
@@ -49,6 +50,18 @@
         .slide-counter { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 150; color: #fff; font-size: 0.8rem; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 12px; }
         .slide-empty { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #999; padding: 40px; text-align: center; }
         .slide-empty-icon { font-size: 4rem; margin-bottom: 16px; }
+
+        /* Inline comments sheet */
+        .comment-sheet { position: fixed; left: 0; right: 0; bottom: 0; background: #404040; z-index: 2000; border-radius: 16px 16px 0 0; max-width: 600px; margin: 0 auto; max-height: 70vh; display: none; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.6); }
+        .comment-sheet.active { display: flex; }
+        .comment-sheet-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--accent); font-weight: 600; }
+        .comment-sheet-header button { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+        .comment-sheet-list { padding: 10px 16px; overflow-y: auto; flex: 1; }
+        .comment-sheet-list .cmt-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+        .comment-sheet-list .cmt-user { font-weight: 600; color: var(--accent); margin-right: 6px; }
+        .comment-sheet-input { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .comment-sheet-input input { flex: 1; padding: 10px 14px; background: rgba(255,255,255,0.08); border: 1px solid #666; border-radius: 20px; color: #fff; font-family: inherit; outline: none; }
+        .comment-sheet-input button { padding: 10px 18px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; font-family: inherit; cursor: pointer; }
         #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
     </style>
 </head>
@@ -73,6 +86,19 @@
         <p>Content sent to everyone with media appears here</p>
     </div>
 </div>
+
+<div class="comment-sheet" id="commentSheet">
+    <div class="comment-sheet-header">
+        <span id="commentSheetTitle">💬 Comments</span>
+        <button id="commentSheetClose">✕</button>
+    </div>
+    <div class="comment-sheet-list" id="commentSheetList"></div>
+    <div class="comment-sheet-input">
+        <input id="commentSheetInput" placeholder="Write a comment..." maxlength="300">
+        <button id="commentSheetSend">Send</button>
+    </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -85,6 +111,7 @@ var activeFilter = 'all';
 var slideTimer = null;
 var viewedPosts = {};
 var scrollTimeout = null;
+var currentCommentPostId = null;
 
 document.addEventListener('DOMContentLoaded', function() {
     var stored = localStorage.getItem('muse_user');
@@ -140,19 +167,13 @@ function setupUI() {
             var idx = Math.round(container.scrollTop / window.innerHeight);
             if (idx < 0) idx = 0;
             if (idx >= allSlides.length) idx = allSlides.length - 1;
-            if (idx !== currentSlideIndex) {
-                onSlideActive(idx);
-            }
+            if (idx !== currentSlideIndex) onSlideActive(idx);
         }, 120);
     });
-    var touchStartY = 0;
-    container.addEventListener('touchstart', function(e) { touchStartY = e.touches[0].clientY; }, { passive: true });
-    container.addEventListener('touchend', function(e) {
-        var diff = touchStartY - e.changedTouches[0].clientY;
-        if (Math.abs(diff) > 50) {
-            if (diff > 0) nextSlide(); else prevSlide();
-        }
-    });
+
+    document.getElementById('commentSheetClose').addEventListener('click', closeCommentsSheet);
+    document.getElementById('commentSheetSend').addEventListener('click', sendSheetComment);
+    document.getElementById('commentSheetInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') sendSheetComment(); });
 }
 
 function loadSlides() {
@@ -208,23 +229,22 @@ function buildSlides() {
         var isVideo = slide.mediaType === 'video';
         var textHtml = formatPostText(post.text || '');
         var tags = (post.text || '').match(/#[\w-]+/g) || [];
-        return '<div class="slide" id="slide-' + index + '" onclick="toggleTouch(this)">' +
+        return '<div class="slide" id="slide-' + index + '" onclick="toggleUI(this)">' +
             (isVideo
                 ? '<video class="slide-media" src="' + slide.mediaUrl + '" playsinline preload="metadata"></video>'
                 : '<img class="slide-media" src="' + slide.mediaUrl + '" alt="Slide">') +
-            (isVideo
-                ? '<div class="sound-indicator" id="soundIcon-' + index + '" onclick="event.stopPropagation();toggleSound(\'slide-' + index + '\', this)">🔇</div>'
-                : '') +
+            (isVideo ? '<div class="sound-indicator" id="soundIcon-' + index + '" onclick="event.stopPropagation();toggleSound(\'slide-' + index + '\', this)">🔇</div>' : '') +
             '<div class="slide-views" data-view-post="' + post.id + '">👁️ ' + (post.views_count || 0) + '</div>' +
             '<div class="slide-actions-left">' +
                 '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();likePost(\'' + post.id + '\', this)">❤️</button><div class="action-count">' + (post.likes_count || 0) + '</div></div>' +
                 '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();bookmarkPost(\'' + post.id + '\', this)">🔖</button></div>' +
-                '<button class="slide-action-btn" onclick="event.stopPropagation();sharePost()">↗️</button>' +
-                '<button class="slide-action-btn" onclick="event.stopPropagation();openComments(\'' + post.id + '\')">💬</button>' +
+                '<button class="slide-action-btn" onclick="event.stopPropagation();sharePostLink(\'' + post.id + '\')">↗️</button>' +
+                '<button class="slide-action-btn" onclick="event.stopPropagation();openCommentsSheet(\'' + post.id + '\')">💬</button>' +
+                '<button class="slide-action-btn" onclick="event.stopPropagation();reportSlide(\'' + post.id + '\')">🚩</button>' +
                 (post.user_id === currentUser.id ? '<button class="slide-action-btn" onclick="event.stopPropagation();deleteSlide(\'' + post.id + '\')">🗑️</button>' : '') +
             '</div>' +
             '<div class="slide-overlay">' +
-                '<div class="slide-user-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + post.user_id + '\'" style="cursor:pointer;pointer-events:auto;">' +
+                '<div class="slide-user-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + post.user_id + '\'">' +
                     '<div class="slide-av">' + (post.avatar ? '<img src="' + post.avatar + '">' : escHtml((post.tag_name || '?')[0].toUpperCase())) + '</div>' +
                     '<div><div class="slide-username">@' + escHtml(post.tag_name || 'unknown') + ' <span class="slide-flag">' + (post.country_flag || '') + '</span></div></div>' +
                 '</div>' +
@@ -241,27 +261,15 @@ function buildSlides() {
 
 function formatPostText(raw) {
     if (!raw) return '';
-    var text = escHtml(raw);
-    var links = [];
-    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) {
-        var i = links.push(u) - 1;
-        return '__LINK_' + i + '__';
-    });
+    var text = escHtml(raw), links = [];
+    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) { var i = links.push(u) - 1; return '__LINK_' + i + '__'; });
     text = text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="event.stopPropagation();window.location.href=\'profile.html?user=$1\'">@$1</span>');
     text = text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>');
-    text = text.replace(/__LINK_(\d+)__/g, function(m, i) {
-        var u = links[i];
-        return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
-    });
+    text = text.replace(/__LINK_(\d+)__/g, function(m, i) { return '<a href="' + links[i] + '" target="_blank" rel="noopener noreferrer">' + links[i] + '</a>'; });
     return text;
 }
 
-function escHtml(t) {
-    if (!t) return '';
-    var d = document.createElement('div');
-    d.textContent = t;
-    return d.innerHTML;
-}
+function escHtml(t) { if (!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 
 function onSlideActive(index) {
     clearTimeout(slideTimer);
@@ -270,31 +278,25 @@ function onSlideActive(index) {
     currentSlideIndex = index;
     updateCounter();
 
+    // hide UI by default on every slide
+    document.querySelectorAll('.slide').forEach(function(s) { s.classList.remove('ui-visible'); });
+
     var slide = allSlides[index];
     if (!slide) return;
     var post = slide.post;
 
-    // Increment view count once per post in this session
     if (!viewedPosts[post.id]) {
         viewedPosts[post.id] = true;
-        fetch(API_BASE + '/posts/view', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ postId: post.id })
-        }).then(function(r) { return r.json(); }).then(function(res) {
-            if (res.success) {
-                post.views_count = res.views_count || (post.views_count || 0) + 1;
-                document.querySelectorAll('[data-view-post="' + post.id + '"]').forEach(function(el) {
-                    el.textContent = '👁️ ' + (post.views_count || 0);
-                });
-            }
-        }).catch(function() {});
+        fetch(API_BASE + '/posts/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId: post.id }) })
+            .then(function(r) { return r.json(); }).then(function(res) {
+                if (res.success) {
+                    post.views_count = res.views_count || (post.views_count || 0) + 1;
+                    document.querySelectorAll('[data-view-post="' + post.id + '"]').forEach(function(el) { el.textContent = '👁️ ' + (post.views_count || 0); });
+                }
+            }).catch(function() {});
     }
 
-    // Pause all videos first
-    document.querySelectorAll('.slide video').forEach(function(v) {
-        try { v.onended = null; v.pause(); } catch (e) {}
-    });
+    document.querySelectorAll('.slide video').forEach(function(v) { try { v.onended = null; v.pause(); } catch (e) {} });
 
     var el = document.getElementById('slide-' + index);
     if (!el) return;
@@ -305,21 +307,19 @@ function onSlideActive(index) {
         var icon = document.getElementById('soundIcon-' + index);
         if (icon) icon.textContent = '🔇';
         try { video.currentTime = 0; } catch (e) {}
-        video.onended = function() {
-            nextSlide();
-        };
-        video.onerror = function() {
-            slideTimer = setTimeout(nextSlide, 30000);
-        };
+        video.onended = function() { nextSlide(); };
+        video.onerror = function() { slideTimer = setTimeout(nextSlide, 30000); };
         var playPromise = video.play();
         if (playPromise && playPromise.catch) {
-            playPromise.catch(function() {
-                slideTimer = setTimeout(nextSlide, 30000);
-            });
+            playPromise.catch(function() { slideTimer = setTimeout(nextSlide, 30000); });
         }
     } else {
         slideTimer = setTimeout(nextSlide, 30000);
     }
+}
+
+function toggleUI(slide) {
+    slide.classList.toggle('ui-visible');
 }
 
 function goToSlide(index) {
@@ -331,29 +331,8 @@ function goToSlide(index) {
     if (target) target.scrollIntoView({ behavior: 'smooth' });
     onSlideActive(index);
 }
-
-function nextSlide() {
-    if (!allSlides.length) return;
-    goToSlide(currentSlideIndex + 1);
-}
-
-function prevSlide() {
-    if (!allSlides.length) return;
-    goToSlide(currentSlideIndex - 1);
-}
-
-function toggleTouch(slide) {
-    slide.classList.toggle('touched');
-    var video = slide.querySelector('video');
-    if (video) {
-        if (video.paused) {
-            video.play().catch(function() {});
-        } else {
-            video.pause();
-            clearTimeout(slideTimer);
-        }
-    }
-}
+function nextSlide() { if (!allSlides.length) return; goToSlide(currentSlideIndex + 1); }
+function prevSlide() { if (!allSlides.length) return; goToSlide(currentSlideIndex - 1); }
 
 function toggleSound(slideId, icon) {
     var slide = document.getElementById(slideId);
@@ -365,77 +344,80 @@ function toggleSound(slideId, icon) {
     if (video.paused) video.play().catch(function() {});
 }
 
-function updateCounter() {
-    document.getElementById('slideCounter').textContent = (allSlides.length ? (currentSlideIndex + 1) : 0) + ' / ' + allSlides.length;
-}
+function updateCounter() { document.getElementById('slideCounter').textContent = (allSlides.length ? (currentSlideIndex + 1) : 0) + ' / ' + allSlides.length; }
 
 function likePost(postId, btn) {
-    fetch(API_BASE + '/like', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: currentUser.id, postId: postId })
-    }).then(function(r) { return r.json(); }).then(function(result) {
+    fetch(API_BASE + '/like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
+    .then(function(r) { return r.json(); }).then(function(result) {
         if (result.success) {
             btn.classList.toggle('liked', result.liked);
             var ce = btn.parentElement.querySelector('.action-count');
-            if (ce) {
-                var num = parseInt(ce.textContent) || 0;
-                ce.textContent = result.liked ? num + 1 : Math.max(0, num - 1);
-            }
+            if (ce) { var num = parseInt(ce.textContent) || 0; ce.textContent = result.liked ? num + 1 : Math.max(0, num - 1); }
             showToast(result.liked ? '❤️ Liked!' : 'Like removed');
         }
     });
 }
-
 function bookmarkPost(postId, btn) {
-    fetch(API_BASE + '/bookmarks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: currentUser.id, postId: postId })
-    }).then(function(r) { return r.json(); }).then(function(result) {
-        if (result.success) {
-            btn.classList.toggle('bookmarked', result.bookmarked);
-            showToast(result.bookmarked ? '🔖 Bookmarked!' : 'Bookmark removed');
-        }
+    fetch(API_BASE + '/bookmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
+    .then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) { btn.classList.toggle('bookmarked', result.bookmarked); showToast(result.bookmarked ? '🔖 Bookmarked!' : 'Bookmark removed'); }
     });
 }
-
-function sharePost() {
-    if (navigator.share) {
-        navigator.share({ title: 'Muse Post', url: window.location.href });
-    } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(window.location.href).then(function() {
-            showToast('Link copied!');
-        });
-    } else {
-        showToast('Share this page URL');
-    }
+function sharePostLink(postId) {
+    var url = window.location.origin + '/p/' + postId;
+    if (navigator.share) navigator.share({ title: 'Muse Post', url: url });
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function() { showToast('Link copied!'); });
+    else showToast(url);
 }
-
-function openComments(postId) {
-    showToast('💬 Comments open on Centre page');
+function reportSlide(postId) {
+    var reason = prompt('Report this post. Reason:');
+    if (reason === null) return;
+    fetch(API_BASE + '/posts/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId, reason: reason || 'No reason' }) })
+    .then(function(r) { return r.json(); }).then(function(res) { showToast(res.success ? 'Reported to admin 🚩' : (res.error || 'Failed')); });
 }
-
 function deleteSlide(postId) {
     if (!confirm('Delete this post?')) return;
-    fetch(API_BASE + '/posts/delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: currentUser.id, postId: postId })
-    }).then(function(r) { return r.json(); }).then(function(result) {
-        if (result.success) {
-            showToast('Deleted 🗑️');
-            loadSlides();
+    fetch(API_BASE + '/posts/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
+    .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Deleted 🗑️'); loadSlides(); } });
+}
+
+/* Inline comments in slideshow */
+function openCommentsSheet(postId) {
+    currentCommentPostId = postId;
+    document.getElementById('commentSheet').classList.add('active');
+    loadSheetComments(postId);
+}
+function closeCommentsSheet() {
+    document.getElementById('commentSheet').classList.remove('active');
+    currentCommentPostId = null;
+}
+function loadSheetComments(postId) {
+    var list = document.getElementById('commentSheetList');
+    list.innerHTML = '<div style="color:var(--text-muted);padding:16px;text-align:center;">Loading...</div>';
+    fetch(API_BASE + '/comments/' + encodeURIComponent(postId)).then(function(r) { return r.json(); }).then(function(res) {
+        if (!res.success || !res.comments || !res.comments.length) {
+            list.innerHTML = '<div style="color:var(--text-muted);padding:16px;text-align:center;">No comments yet. Be the first!</div>';
+            return;
         }
+        list.innerHTML = res.comments.map(function(c) {
+            return '<div class="cmt-item"><span class="cmt-user">@' + escHtml(c.tag_name || '?') + '</span>' + formatPostText(c.text) + '</div>';
+        }).join('');
+    }).catch(function() { list.innerHTML = '<div style="color:var(--text-muted);padding:16px;text-align:center;">Cannot load comments</div>'; });
+}
+function sendSheetComment() {
+    var input = document.getElementById('commentSheetInput');
+    var text = input.value.trim();
+    if (!text || !currentCommentPostId) return;
+    fetch(API_BASE + '/comments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: currentCommentPostId, text: text }) })
+    .then(function(r) { return r.json(); }).then(function(res) {
+        if (res.success) {
+            input.value = '';
+            loadSheetComments(currentCommentPostId);
+        } else showToast(res.error || 'Failed');
     });
 }
 
-function showToast(msg) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.opacity = '1';
-    setTimeout(function() { t.style.opacity = '0'; }, 2000);
-}
+function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 2000); }
 </script>
 <script src="i18n.js"></script>
 </body>
