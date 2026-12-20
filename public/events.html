@@ -40,7 +40,14 @@
         .visibility-badge { font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
         .vis-public { background: rgba(76,175,80,0.2); color: var(--success); }
         .vis-friends { background: rgba(255,167,38,0.2); color: #FFA726; }
-        .attendees-list { font-size: 0.7rem; color: var(--accent); margin: 6px 0; }
+        .creator-line { font-size: 0.7rem; color: #999; margin: 4px 0; }
+        .creator-line span { color: var(--accent); font-weight: 600; cursor: pointer; }
+        .attendees-list { font-size: 0.72rem; color: #ddd; margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 8px; line-height: 1.9; }
+        .attendees-list .label { color: var(--accent); font-weight: 600; margin-right: 4px; }
+        .attendee-chip { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; margin-right: 8px; padding: 2px 6px; border-radius: 10px; background: rgba(173,216,230,0.1); transition: background 0.2s; }
+        .attendee-chip:hover { background: rgba(173,216,230,0.25); }
+        .attendee-av { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 0.65rem; overflow: hidden; flex-shrink: 0; }
+        .attendee-av img { width: 100%; height: 100%; object-fit: cover; }
         .event-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.04); gap: 6px; flex-wrap: wrap; }
         .event-count { font-size: 0.7rem; color: var(--accent); }
         .btn-rsvp { padding: 6px 18px; border-radius: 14px; font-size: 0.7rem; cursor: pointer; font-weight: 600; border: none; font-family: inherit; }
@@ -122,6 +129,7 @@
 var API_BASE = '/api';
 var currentUser = null;
 var pendingEventId = null;
+
 document.addEventListener('DOMContentLoaded', function() {
     var stored = localStorage.getItem('muse_user');
     if (!stored) { window.location.href = 'index.html'; return; }
@@ -133,6 +141,7 @@ document.addEventListener('DOMContentLoaded', function() {
     checkUnread();
     setInterval(checkUnread, 15000);
 });
+
 function setupUI() {
     document.getElementById('museMenuBtn').addEventListener('click', function(e){e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
     document.addEventListener('click', function(){document.getElementById('dropdownMenu').classList.remove('show');});
@@ -142,7 +151,12 @@ function setupUI() {
     document.getElementById('eventCreateBtn').addEventListener('click', createEvent);
     document.getElementById('footerHandle').addEventListener('click', function(){document.getElementById('footerDashboard').classList.toggle('collapsed');});
 }
-function checkUnread() { fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}); fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}}); }
+
+function checkUnread() {
+    fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0)d.classList.add('has-unread');else d.classList.remove('has-unread');});
+    fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}});
+}
+
 function openEventModal() {
     document.getElementById('ename').value='';
     document.getElementById('edesc').value='';
@@ -154,6 +168,7 @@ function openEventModal() {
     document.getElementById('eventModal').classList.add('active');
     document.getElementById('ename').focus();
 }
+
 function createEvent() {
     var title = document.getElementById('ename').value.trim();
     if (!title) { showToast('Enter event name'); return; }
@@ -174,6 +189,7 @@ function createEvent() {
         .then(function(result){ if (result.success) { document.getElementById('eventModal').classList.remove('active'); loadEvents(); showToast('Event created! 🎫'); } else showToast(result.error || 'Failed'); })
         .catch(function(){ showToast('Network error'); });
 }
+
 function loadEvents() {
     fetch(API_BASE + '/events?userId=' + encodeURIComponent(currentUser.id))
         .then(function(r){return r.json();})
@@ -191,19 +207,37 @@ function loadEvents() {
                 var isOwner = e.user_id === currentUser.id;
                 var visBadge = e.visibility === 'friends' ? '<span class="visibility-badge vis-friends">👫 Friends</span>' : '<span class="visibility-badge vis-public">🌍 Public</span>';
                 var img = e.image ? '<img class="event-img" src="' + e.image + '" alt="">' : '<div class="event-img">🎫</div>';
+
+                var creatorLine = '<div class="creator-line">Created by <span onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(e.user_id) + '\'">@' + escHtml(e.tag_name || 'unknown') + '</span></div>';
+
                 var attendeeList = '';
-                if (isOwner && e.attendee_details && e.attendee_details.length) {
-                    attendeeList = '<div class="attendees-list">Attending: ' + e.attendee_details.map(function(a){return '@' + escHtml(a.tag_name);}).join(', ') + '</div>';
+                if (e.attendee_details && e.attendee_details.length) {
+                    attendeeList = '<div class="attendees-list"><span class="label">🎟️ Going:</span>' +
+                        e.attendee_details.map(function(a) {
+                            var av = a.avatar ? '<img src="' + a.avatar + '">' : escHtml((a.tag_name || '?')[0].toUpperCase());
+                            return '<span class="attendee-chip" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(a.id) + '\'">' +
+                                '<span class="attendee-av">' + av + '</span>' +
+                                '<span>@' + escHtml(a.tag_name) + '</span>' +
+                                (a.country_flag || '') +
+                            '</span>';
+                        }).join('') +
+                    '</div>';
                 }
+
                 var actions = '<button class="event-btn btn-share" onclick="shareEvent(\'' + e.id + '\')">🔗 Share</button>';
                 if (isOwner) actions += '<button class="event-btn btn-delete" onclick="deleteEvent(\'' + e.id + '\')">🗑️ Delete</button>';
+
                 return '<div class="event-card" data-event-id="' + e.id + '">' + img +
-                    '<div class="event-body"><div class="event-title">' + escHtml(e.title) + visBadge + '</div>' +
-                    (e.description ? '<div class="event-desc">' + escHtml(e.description) + '</div>' : '') +
-                    '<div class="event-meta"><span>📅 ' + ds + '</span><span>🕐 ' + ts + '</span><span>📍 ' + escHtml(e.location || 'TBA') + '</span></div>' +
-                    attendeeList +
-                    '<div class="event-foot"><span class="event-count">🎟️ ' + (e.attendee_count || 0) + ' attending</span>' +
-                    '<div class="event-actions"><button class="btn-rsvp ' + (going ? 'btn-going' : 'btn-attend') + '" onclick="rsvp(\'' + e.id + '\')">' + (going ? '✅ Going' : '🎟️ Attend') + '</button>' + actions + '</div></div></div></div>';
+                    '<div class="event-body">' +
+                        '<div class="event-title">' + escHtml(e.title) + visBadge + '</div>' +
+                        creatorLine +
+                        (e.description ? '<div class="event-desc">' + escHtml(e.description) + '</div>' : '') +
+                        '<div class="event-meta"><span>📅 ' + ds + '</span><span>🕐 ' + ts + '</span><span>📍 ' + escHtml(e.location || 'TBA') + '</span></div>' +
+                        attendeeList +
+                        '<div class="event-foot"><span class="event-count">🎟️ ' + (e.attendee_count || 0) + ' attending</span>' +
+                        '<div class="event-actions"><button class="btn-rsvp ' + (going ? 'btn-going' : 'btn-attend') + '" onclick="rsvp(\'' + e.id + '\')">' + (going ? '✅ Going' : '🎟️ Attend') + '</button>' + actions + '</div></div>' +
+                    '</div>' +
+                '</div>';
             }).join('');
             if (pendingEventId) {
                 var el = document.querySelector('[data-event-id="' + pendingEventId + '"]');
@@ -212,25 +246,30 @@ function loadEvents() {
             }
         });
 }
+
 function rsvp(eventId) {
     fetch(API_BASE + '/events/' + eventId + '/rsvp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
         .then(function(r){return r.json();})
         .then(function(result){ if (result.success) { loadEvents(); showToast(result.going ? 'See you there! 🎉' : 'RSVP cancelled'); } });
 }
+
 function deleteEvent(eventId) {
     if (!confirm('Delete this event?')) return;
     fetch(API_BASE + '/events/' + eventId, { method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
         .then(function(r){return r.json();})
         .then(function(result){ if (result.success) { loadEvents(); showToast('Event deleted 🗑️'); } else showToast(result.error || 'Cannot delete'); });
 }
+
 function shareEvent(eventId) {
     var url = window.location.origin + '/e/' + eventId;
     if (navigator.share) navigator.share({ title:'Muse Event', url:url });
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Event link copied!'); });
     else showToast(url);
 }
+
 function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
+
 window.rsvp = rsvp; window.deleteEvent = deleteEvent; window.shareEvent = shareEvent;
 </script>
 <script src="i18n.js"></script>
