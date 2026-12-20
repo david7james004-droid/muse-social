@@ -38,6 +38,27 @@
         .story-card-text { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ADD8E6,#FF6B8A); color: #fff; font-size: 0.85rem; text-align: center; height: 100%; padding: 8px; word-break: break-word; }
         .story-card-user { position: absolute; bottom: 6px; left: 6px; color: #fff; font-size: 0.6rem; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 10px; }
         .story-card-time { position: absolute; bottom: 6px; right: 6px; color: #fff; font-size: 0.55rem; background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 8px; }
+
+        /* Story viewer */
+        .story-viewer { display: none; position: fixed; inset: 0; background: #000; z-index: 1000; flex-direction: column; }
+        .story-viewer.active { display: flex; }
+        .story-progress-row { display: flex; gap: 4px; padding: 10px 10px 0; position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
+        .story-progress-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; }
+        .story-progress-fill { height: 100%; width: 0%; background: #fff; border-radius: 2px; }
+        .story-header { position: absolute; top: 20px; left: 0; right: 0; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
+        .story-header-left { color: #fff; font-size: 0.85rem; display: flex; gap: 8px; align-items: center; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        .story-header-av { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; overflow: hidden; }
+        .story-header-av img { width: 100%; height: 100%; object-fit: cover; }
+        .story-header-right { display: flex; gap: 8px; align-items: center; }
+        .story-header-btn { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; font-family: inherit; }
+        .story-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .story-stage img, .story-stage video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; background: #000; }
+        .story-stage-text { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ADD8E6,#FF6B8A); color: #fff; font-size: 1.4rem; padding: 30px; text-align: center; word-break: break-word; }
+        .story-tap-zone { position: absolute; top: 0; bottom: 0; width: 35%; z-index: 10; }
+        .story-tap-left { left: 0; }
+        .story-tap-right { right: 0; }
+        .story-footer { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #fff; font-size: 0.75rem; z-index: 20; text-shadow: 0 1px 3px #000; }
+
         .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
         .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
         .footer-handle { text-align: center; padding: 6px; cursor: pointer; }
@@ -79,6 +100,27 @@
     <div class="story-grid" id="storyGrid"><div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">Loading stories...</div></div>
 </div>
 
+<!-- Fullscreen story viewer -->
+<div class="story-viewer" id="storyViewer">
+    <div class="story-progress-row" id="storyProgressRow"></div>
+    <div class="story-header">
+        <div class="story-header-left">
+            <div class="story-header-av" id="storyHeaderAv">?</div>
+            <span id="storyHeaderName">@user</span>
+            <span id="storyHeaderTime" style="font-size:0.7rem;opacity:0.8;"></span>
+        </div>
+        <div class="story-header-right">
+            <button class="story-header-btn" id="storySoundBtn" title="Sound">🔇</button>
+            <button class="story-header-btn" id="storyCloseBtn" title="Close">✕</button>
+        </div>
+    </div>
+    <div class="story-stage" id="storyStage">
+        <div class="story-tap-zone story-tap-left" id="storyTapLeft"></div>
+        <div class="story-tap-zone story-tap-right" id="storyTapRight"></div>
+    </div>
+    <div class="story-footer" id="storyFooter"></div>
+</div>
+
 <footer class="footer-dashboard collapsed" id="footerDashboard">
     <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
     <div class="footer-paths">
@@ -94,6 +136,10 @@
 <script>
 var API_BASE = '/api';
 var currentUser = null;
+var activeStories = [];
+var viewerIndex = 0;
+var storyRAF = null;
+var viewerOpen = false;
 
 document.addEventListener('DOMContentLoaded', function() {
     var stored = localStorage.getItem('muse_user');
@@ -141,6 +187,23 @@ function setupUI() {
         this.value = '';
     });
 
+    // Story viewer controls
+    document.getElementById('storyCloseBtn').addEventListener('click', closeStoryViewer);
+    document.getElementById('storyTapLeft').addEventListener('click', function() {
+        if (viewerIndex > 0) showStoryAt(viewerIndex - 1);
+    });
+    document.getElementById('storyTapRight').addEventListener('click', function() {
+        if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
+        else closeStoryViewer();
+    });
+    document.getElementById('storySoundBtn').addEventListener('click', function(e) {
+        e.stopPropagation();
+        var video = document.querySelector('#storyStage video');
+        if (!video) return;
+        video.muted = !video.muted;
+        this.textContent = video.muted ? '🔇' : '🔊';
+    });
+
     document.getElementById('footerHandle').addEventListener('click', function() {
         document.getElementById('footerDashboard').classList.toggle('collapsed');
     });
@@ -150,6 +213,13 @@ function setupUI() {
         var diff = startY - e.touches[0].clientY;
         if (diff > 30) footer.classList.remove('collapsed');
         else if (diff < -30) footer.classList.add('collapsed');
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (!viewerOpen) return;
+        if (e.key === 'Escape') closeStoryViewer();
+        if (e.key === 'ArrowRight') { if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1); else closeStoryViewer(); }
+        if (e.key === 'ArrowLeft' && viewerIndex > 0) showStoryAt(viewerIndex - 1);
     });
 }
 
@@ -210,14 +280,14 @@ function loadStories() {
             var grid = document.getElementById('storyGrid');
             if (result.success && result.stories && result.stories.length) {
                 var now = Date.now();
-                var active = result.stories.filter(function(s) {
+                activeStories = result.stories.filter(function(s) {
                     return (now - new Date(s.created_at).getTime()) < 86400000;
                 });
-                if (!active.length) {
+                if (!activeStories.length) {
                     grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No active stories</div>';
                     return;
                 }
-                grid.innerHTML = active.map(function(s) {
+                grid.innerHTML = activeStories.map(function(s, idx) {
                     var remaining = 86400000 - (now - new Date(s.created_at).getTime());
                     var hrs = Math.floor(remaining / 3600000);
                     var timeLeft = hrs <= 0 ? 'Expiring' : (hrs < 1 ? '<1h' : hrs + 'h left');
@@ -231,17 +301,189 @@ function loadStories() {
                     } else {
                         content = '<div class="story-card-text">' + escHtml((s.text || '').substring(0, 100)) + '</div>';
                     }
-                    return '<div class="story-card">' + content +
+                    return '<div class="story-card" onclick="openStoryViewer(' + idx + ')">' + content +
                         '<div class="story-card-user">' + (isOwn ? 'You' : '@' + escHtml((s.tag_name || '').substring(0, 8))) + '</div>' +
                         '<div class="story-card-time">' + timeLeft + '</div></div>';
                 }).join('');
             } else {
+                activeStories = [];
                 grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No stories yet</div>';
             }
         })
         .catch(function() {
             document.getElementById('storyGrid').innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">Cannot load stories</div>';
         });
+}
+
+/* ===================== STORY VIEWER ===================== */
+function openStoryViewer(index) {
+    if (!activeStories.length) return;
+    viewerOpen = true;
+    document.querySelectorAll('.story-card video').forEach(function(v) { try { v.pause(); } catch(e){} });
+    document.getElementById('storyViewer').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    showStoryAt(index || 0);
+}
+
+function closeStoryViewer() {
+    viewerOpen = false;
+    cancelStoryTimer();
+    var stage = document.getElementById('storyStage');
+    var v = stage.querySelector('video');
+    if (v) { try { v.pause(); v.onended = null; v.ontimeupdate = null; v.onerror = null; } catch(e){} }
+    document.getElementById('storyViewer').classList.remove('active');
+    document.body.style.overflow = '';
+    document.querySelectorAll('.story-card video').forEach(function(v) { try { v.play().catch(function(){}); } catch(e){} });
+}
+
+function cancelStoryTimer() {
+    if (storyRAF) { cancelAnimationFrame(storyRAF); storyRAF = null; }
+}
+
+function buildProgressBars() {
+    var row = document.getElementById('storyProgressRow');
+    row.innerHTML = '';
+    activeStories.forEach(function() {
+        var bar = document.createElement('div');
+        bar.className = 'story-progress-bar';
+        var fill = document.createElement('div');
+        fill.className = 'story-progress-fill';
+        bar.appendChild(fill);
+        row.appendChild(bar);
+    });
+}
+
+function setProgressFill(index, pct) {
+    var fills = document.querySelectorAll('.story-progress-fill');
+    fills.forEach(function(f, i) {
+        if (i < index) f.style.width = '100%';
+        else if (i > index) f.style.width = '0%';
+    });
+    if (fills[index]) fills[index].style.width = (pct * 100) + '%';
+}
+
+function showStoryAt(index) {
+    if (index < 0) index = 0;
+    if (index >= activeStories.length) { closeStoryViewer(); return; }
+    viewerIndex = index;
+    cancelStoryTimer();
+
+    var s = activeStories[index];
+    var mediaType = s.media_type || (s.media ? 'image' : 'text');
+    var now = Date.now();
+    var remaining = 86400000 - (now - new Date(s.created_at).getTime());
+    var hrs = Math.floor(remaining / 3600000);
+    var timeLeft = hrs <= 0 ? 'Expiring soon' : (hrs < 1 ? '<1h left' : hrs + 'h left');
+
+    // Header
+    var name = s.tag_name || 'unknown';
+    document.getElementById('storyHeaderName').textContent = '@' + name;
+    document.getElementById('storyHeaderTime').textContent = '· ' + timeLeft;
+    var av = document.getElementById('storyHeaderAv');
+    if (s.avatar) av.innerHTML = '<img src="' + s.avatar + '">';
+    else av.textContent = (name || '?')[0].toUpperCase();
+
+    // Sound button only for video
+    var soundBtn = document.getElementById('storySoundBtn');
+    soundBtn.style.display = mediaType === 'video' ? 'flex' : 'none';
+
+    // Progress bars
+    buildProgressBars();
+    setProgressFill(index, 0);
+
+    // Stage content
+    var stage = document.getElementById('storyStage');
+    stage.innerHTML = '<div class="story-tap-zone story-tap-left" id="storyTapLeft"></div>' +
+                      '<div class="story-tap-zone story-tap-right" id="storyTapRight"></div>';
+
+    if (mediaType === 'video' && s.media) {
+        var video = document.createElement('video');
+        video.src = s.media;
+        video.playsInline = true;
+        video.muted = true;
+        video.setAttribute('playsinline', '');
+        stage.insertBefore(video, stage.firstChild);
+
+        document.getElementById('storyTapLeft').addEventListener('click', function() {
+            if (viewerIndex > 0) showStoryAt(viewerIndex - 1);
+        });
+        document.getElementById('storyTapRight').addEventListener('click', function() {
+            if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
+            else closeStoryViewer();
+        });
+
+        soundBtn.textContent = '🔇';
+        video.ontimeupdate = function() {
+            if (video.duration && isFinite(video.duration)) {
+                setProgressFill(viewerIndex, Math.min(1, video.currentTime / video.duration));
+            }
+        };
+        video.onended = function() {
+            if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
+            else closeStoryViewer();
+        };
+        video.onerror = function() {
+            // fallback advance
+            setTimeout(function() {
+                if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
+                else closeStoryViewer();
+            }, 3000);
+        };
+        var p = video.play();
+        if (p && p.catch) p.catch(function() {
+            // autoplay blocked; still progress timer fallback
+            var start = performance.now();
+            function step(t) {
+                var pct = Math.min(1, (t - start) / 8000);
+                setProgressFill(viewerIndex, pct);
+                if (pct < 1) storyRAF = requestAnimationFrame(step);
+                else { if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1); else closeStoryViewer(); }
+            }
+            storyRAF = requestAnimationFrame(step);
+        });
+    } else if (mediaType === 'image' && s.media) {
+        var img = document.createElement('img');
+        img.src = s.media;
+        img.alt = 'Story';
+        stage.insertBefore(img, stage.firstChild);
+        bindTapZones();
+        startTimedProgress(5000);
+    } else {
+        var txt = document.createElement('div');
+        txt.className = 'story-stage-text';
+        txt.textContent = s.text || '';
+        stage.insertBefore(txt, stage.firstChild);
+        bindTapZones();
+        startTimedProgress(5000);
+    }
+
+    // Footer hint
+    document.getElementById('storyFooter').textContent = (viewerIndex + 1) + ' / ' + activeStories.length + '  ·  Tap right for next, left for previous';
+}
+
+function bindTapZones() {
+    var l = document.getElementById('storyTapLeft');
+    var r = document.getElementById('storyTapRight');
+    if (l) l.addEventListener('click', function() { if (viewerIndex > 0) showStoryAt(viewerIndex - 1); });
+    if (r) r.addEventListener('click', function() {
+        if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
+        else closeStoryViewer();
+    });
+}
+
+function startTimedProgress(durationMs) {
+    var start = performance.now();
+    function step(now) {
+        var pct = Math.min(1, (now - start) / durationMs);
+        setProgressFill(viewerIndex, pct);
+        if (pct < 1) {
+            storyRAF = requestAnimationFrame(step);
+        } else {
+            if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
+            else closeStoryViewer();
+        }
+    }
+    storyRAF = requestAnimationFrame(step);
 }
 
 function escHtml(t) {
@@ -257,6 +499,7 @@ function showToast(msg) {
     t.style.opacity = '1';
     setTimeout(function() { t.style.opacity = '0'; }, 3000);
 }
+window.openStoryViewer = openStoryViewer;
 </script>
 <script src="i18n.js"></script>
 </body>
