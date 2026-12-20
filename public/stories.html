@@ -35,7 +35,7 @@
         .story-grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
         .story-card { width: calc(33.33% - 6px); aspect-ratio: 9/16; background: rgba(0,0,0,0.15); border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; border: 1px solid rgba(255,255,255,0.04); }
         .story-card img, .story-card video { width: 100%; height: 100%; object-fit: cover; }
-        .story-card-text { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ADD8E6,#FF6B8A); color: #fff; font-size: 0.85rem; text-align: center; height: 100%; padding: 8px; }
+        .story-card-text { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ADD8E6,#FF6B8A); color: #fff; font-size: 0.85rem; text-align: center; height: 100%; padding: 8px; word-break: break-word; }
         .story-card-user { position: absolute; bottom: 6px; left: 6px; color: #fff; font-size: 0.6rem; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 10px; }
         .story-card-time { position: absolute; bottom: 6px; right: 6px; color: #fff; font-size: 0.55rem; background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 8px; }
         .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
@@ -69,10 +69,12 @@
 
     <div class="create-btns">
         <button class="create-btn" id="btnPhotoStory"><span>🖼️</span> Photo</button>
+        <button class="create-btn" id="btnVideoStory"><span>🎬</span> Video</button>
         <button class="create-btn" id="btnTextStory"><span>📝</span> Text</button>
     </div>
     <input type="file" id="photoInput" accept="image/*" style="display:none;">
-    
+    <input type="file" id="videoInput" accept="video/*" style="display:none;">
+
     <h3 style="color:var(--accent);padding:0 16px;font-size:0.9rem;">Active Stories</h3>
     <div class="story-grid" id="storyGrid"><div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">Loading stories...</div></div>
 </div>
@@ -92,6 +94,7 @@
 <script>
 var API_BASE = '/api';
 var currentUser = null;
+
 document.addEventListener('DOMContentLoaded', function() {
     var stored = localStorage.getItem('muse_user');
     if (!stored) { window.location.href = 'index.html'; return; }
@@ -101,48 +104,160 @@ document.addEventListener('DOMContentLoaded', function() {
     checkUnread();
     setInterval(checkUnread, 15000);
 });
+
 function setupUI() {
-    document.getElementById('museMenuBtn').addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('dropdownMenu').classList.toggle('show'); });
-    document.addEventListener('click', function() { document.getElementById('dropdownMenu').classList.remove('show'); });
-    document.getElementById('btnPhotoStory').addEventListener('click', function() { document.getElementById('photoInput').click(); });
-    document.getElementById('btnTextStory').addEventListener('click', function() { var text = prompt('Write your story text (disappears in 24 hours):'); if (text && text.trim()) { postStory('text', text.trim(), ''); } });
+    document.getElementById('museMenuBtn').addEventListener('click', function(e) {
+        e.stopPropagation();
+        document.getElementById('dropdownMenu').classList.toggle('show');
+    });
+    document.addEventListener('click', function() {
+        document.getElementById('dropdownMenu').classList.remove('show');
+    });
+
+    document.getElementById('btnPhotoStory').addEventListener('click', function() {
+        document.getElementById('photoInput').click();
+    });
+    document.getElementById('btnVideoStory').addEventListener('click', function() {
+        document.getElementById('videoInput').click();
+    });
+    document.getElementById('btnTextStory').addEventListener('click', function() {
+        var text = prompt('Write your story text (disappears in 24 hours):');
+        if (text && text.trim()) postTextStory(text.trim());
+    });
+
     document.getElementById('photoInput').addEventListener('change', function() {
-        var file = this.files[0]; if (!file) return;
-        if (file.size > 10*1024*1024) { showToast('Image must be under 10MB'); return; }
-        var formData = new FormData(); formData.append('userId', currentUser.id); formData.append('story', file);
-        fetch(API_BASE + '/stories', { method: 'POST', body: formData }).then(function(r){return r.json();}).then(function(result) { if (result.success) { loadStories(); showToast('Story posted! 📖'); } });
+        var file = this.files[0];
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) { showToast('Image must be under 10MB'); this.value = ''; return; }
+        postMediaStory(file, 'image');
         this.value = '';
     });
-    document.getElementById('footerHandle').addEventListener('click', function() { document.getElementById('footerDashboard').classList.toggle('collapsed'); });
+
+    document.getElementById('videoInput').addEventListener('change', function() {
+        var file = this.files[0];
+        if (!file) return;
+        if (file.size > 50 * 1024 * 1024) { showToast('Video must be under 50MB'); this.value = ''; return; }
+        postMediaStory(file, 'video');
+        this.value = '';
+    });
+
+    document.getElementById('footerHandle').addEventListener('click', function() {
+        document.getElementById('footerDashboard').classList.toggle('collapsed');
+    });
     var startY = 0, footer = document.getElementById('footerDashboard');
     footer.addEventListener('touchstart', function(e) { startY = e.touches[0].clientY; });
-    footer.addEventListener('touchmove', function(e) { var diff = startY - e.touches[0].clientY; if (diff > 30) footer.classList.remove('collapsed'); else if (diff < -30) footer.classList.add('collapsed'); });
-}
-function checkUnread() { fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}); fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}}); }
-function loadStories() {
-    fetch(API_BASE + '/stories/' + currentUser.id).then(function(r) { return r.json(); }).then(function(result) {
-        var grid = document.getElementById('storyGrid');
-        if (result.success && result.stories && result.stories.length) {
-            var now = Date.now();
-            var active = result.stories.filter(function(s) { return (now - new Date(s.created_at).getTime()) < 86400000; });
-            if (!active.length) { grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No active stories</div>'; return; }
-            grid.innerHTML = active.map(function(s) {
-                var remaining = 86400000 - (now - new Date(s.created_at).getTime());
-                var hrs = Math.floor(remaining / 3600000);
-                var timeLeft = hrs <= 0 ? 'Expiring' : hrs < 1 ? '<1h' : hrs+'h left';
-                var isOwn = s.user_id === currentUser.id;
-                var content = s.media_type === 'image' ? '<img src="'+s.media+'" alt="Story">' : '<div class="story-card-text">'+escHtml((s.text||'').substring(0,100))+'</div>';
-                return '<div class="story-card">'+content+'<div class="story-card-user">'+(isOwn?'You':'@'+escHtml((s.tag_name||'').substring(0,8)))+'</div><div class="story-card-time">'+timeLeft+'</div></div>';
-            }).join('');
-        } else { grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No stories yet</div>'; }
+    footer.addEventListener('touchmove', function(e) {
+        var diff = startY - e.touches[0].clientY;
+        if (diff > 30) footer.classList.remove('collapsed');
+        else if (diff < -30) footer.classList.add('collapsed');
     });
 }
-function postStory(type, text, media) {
-    fetch(API_BASE + '/stories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, type: type, text: text }) })
-    .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { loadStories(); showToast('Story posted!'); } });
+
+function checkUnread() {
+    fetch(API_BASE + '/notifications/' + currentUser.id).then(function(r){return r.json();}).then(function(r){
+        var d = document.getElementById('notifDot');
+        if (r.unread > 0) d.classList.add('has-unread'); else d.classList.remove('has-unread');
+    });
+    fetch(API_BASE + '/conversations/' + currentUser.id).then(function(r){return r.json();}).then(function(r){
+        var d = document.getElementById('msgDot');
+        if (r.success && r.conversations) {
+            var t = r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);
+            if (t > 0) d.classList.add('has-unread'); else d.classList.remove('has-unread');
+        }
+    });
 }
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
+
+function postMediaStory(file, type) {
+    var formData = new FormData();
+    formData.append('userId', currentUser.id);
+    formData.append('type', type);
+    formData.append('story', file);
+    fetch(API_BASE + '/stories', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+            if (result.success) {
+                loadStories();
+                showToast(type === 'video' ? 'Video story posted! 🎬' : 'Photo story posted! 📖');
+            } else {
+                showToast(result.error || 'Failed to post story');
+            }
+        })
+        .catch(function() { showToast('Cannot connect to server'); });
+}
+
+function postTextStory(text) {
+    var formData = new FormData();
+    formData.append('userId', currentUser.id);
+    formData.append('type', 'text');
+    formData.append('text', text);
+    fetch(API_BASE + '/stories', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+            if (result.success) {
+                loadStories();
+                showToast('Text story posted! 📝');
+            } else {
+                showToast(result.error || 'Failed to post story');
+            }
+        })
+        .catch(function() { showToast('Cannot connect to server'); });
+}
+
+function loadStories() {
+    fetch(API_BASE + '/stories/' + currentUser.id)
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+            var grid = document.getElementById('storyGrid');
+            if (result.success && result.stories && result.stories.length) {
+                var now = Date.now();
+                var active = result.stories.filter(function(s) {
+                    return (now - new Date(s.created_at).getTime()) < 86400000;
+                });
+                if (!active.length) {
+                    grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No active stories</div>';
+                    return;
+                }
+                grid.innerHTML = active.map(function(s) {
+                    var remaining = 86400000 - (now - new Date(s.created_at).getTime());
+                    var hrs = Math.floor(remaining / 3600000);
+                    var timeLeft = hrs <= 0 ? 'Expiring' : (hrs < 1 ? '<1h' : hrs + 'h left');
+                    var isOwn = s.user_id === currentUser.id;
+                    var mediaType = s.media_type || (s.media ? 'image' : 'text');
+                    var content = '';
+                    if (mediaType === 'video' && s.media) {
+                        content = '<video src="' + s.media + '" muted playsinline loop autoplay></video>';
+                    } else if (mediaType === 'image' && s.media) {
+                        content = '<img src="' + s.media + '" alt="Story">';
+                    } else {
+                        content = '<div class="story-card-text">' + escHtml((s.text || '').substring(0, 100)) + '</div>';
+                    }
+                    return '<div class="story-card">' + content +
+                        '<div class="story-card-user">' + (isOwn ? 'You' : '@' + escHtml((s.tag_name || '').substring(0, 8))) + '</div>' +
+                        '<div class="story-card-time">' + timeLeft + '</div></div>';
+                }).join('');
+            } else {
+                grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No stories yet</div>';
+            }
+        })
+        .catch(function() {
+            document.getElementById('storyGrid').innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">Cannot load stories</div>';
+        });
+}
+
+function escHtml(t) {
+    if (!t) return '';
+    var d = document.createElement('div');
+    d.textContent = t;
+    return d.innerHTML;
+}
+
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.opacity = '1';
+    setTimeout(function() { t.style.opacity = '0'; }, 3000);
+}
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
