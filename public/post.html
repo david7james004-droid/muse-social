@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#808080">
+    <title>Bookmarks | Muse</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #fff; --text-muted: #999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --radius: 16px; --radius-sm: 8px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding: 12px 0 90px; }
+        .app-container { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+        .top-nav { display: flex; align-items: center; justify-content: space-between; background: var(--bg-dark); padding: 8px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; }
+        .back-btn { background: none; border: none; color: var(--accent); font-size: 1rem; cursor: pointer; font-family: inherit; }
+        .title { color: var(--accent); font-weight: 600; }
+        .post-card { background: var(--bg-card); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+        .post-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .post-user { color: var(--accent); font-weight: 600; cursor: pointer; }
+        .post-time { font-size: 0.7rem; color: var(--text-muted); }
+        .post-text { font-size: 0.9rem; margin-bottom: 8px; line-height: 1.4; word-wrap: break-word; }
+        .post-text a { color: #FFD700; text-decoration: underline; word-break: break-all; }
+        .post-tag { color: var(--accent); }
+        .post-tag.mention { color: #FFD700; cursor: pointer; }
+        .post-media img, .post-media video { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+        .post-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .act-btn { background: rgba(255,255,255,0.08); border: 1px solid #555; color: #fff; padding: 6px 10px; border-radius: 14px; cursor: pointer; font-size: 0.75rem; font-family: inherit; }
+        .act-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .empty-state { text-align: center; color: var(--text-muted); padding: 50px 20px; }
+        #toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="top-nav">
+        <button class="back-btn" onclick="window.location.href='centre.html'">← Centre</button>
+        <span class="title">🔖 Bookmarks</span>
+        <span></span>
+    </div>
+    <div id="bookmarksList"><div class="empty-state">Loading bookmarks...</div></div>
+</div>
+<div id="toast"></div>
+<script>
+var API_BASE = '/api';
+var currentUser = null;
+document.addEventListener('DOMContentLoaded', function() {
+    var stored = localStorage.getItem('muse_user');
+    if (!stored) { window.location.href = 'login.html'; return; }
+    currentUser = JSON.parse(stored);
+    loadBookmarks();
+});
+function loadBookmarks() {
+    fetch(API_BASE + '/bookmarks/' + encodeURIComponent(currentUser.id)).then(function(r){return r.json();}).then(function(result) {
+        var container = document.getElementById('bookmarksList');
+        if (!result.success || !result.posts || !result.posts.length) {
+            container.innerHTML = '<div class="empty-state"><div style="font-size:3rem;">🔖</div><h3>No bookmarks yet</h3><p>Tap the bookmark icon on any post to save it here.</p></div>';
+            return;
+        }
+        container.innerHTML = result.posts.map(function(post) {
+            var mediaHTML = '';
+            if (post.media) {
+                var files = String(post.media).split(',');
+                mediaHTML = '<div class="post-media">';
+                files.forEach(function(src) {
+                    if (post.media_type === 'video') mediaHTML += '<video src="' + src + '" controls></video>';
+                    else mediaHTML += '<img src="' + src + '" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">';
+                });
+                mediaHTML += '</div>';
+            }
+            return '<div class="post-card">' +
+                '<div class="post-head">' +
+                    '<div class="post-user" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(post.user_id) + '\'">@' + escHtml(post.tag_name || 'unknown') + ' ' + (post.country_flag || '') + '</div>' +
+                    '<div class="post-time">' + timeAgo(post.created_at) + '</div>' +
+                '</div>' +
+                (post.text ? '<div class="post-text">' + formatPostText(post.text) + '</div>' : '') +
+                mediaHTML +
+                '<div class="post-actions">' +
+                    '<button class="act-btn" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">Open Post</button>' +
+                    '<button class="act-btn" onclick="sharePost(\'' + post.id + '\')">🔗 Share</button>' +
+                    '<button class="act-btn" onclick="removeBookmark(\'' + post.id + '\')">✕ Remove</button>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }).catch(function() {
+        document.getElementById('bookmarksList').innerHTML = '<div class="empty-state">Cannot connect to server</div>';
+    });
+}
+function removeBookmark(postId) {
+    fetch(API_BASE + '/bookmarks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
+    .then(function(r){return r.json();}).then(function(res) {
+        if (res.success) { showToast('Bookmark removed'); loadBookmarks(); }
+    });
+}
+function sharePost(id) {
+    var url = window.location.origin + '/p/' + id;
+    if (navigator.share) navigator.share({ title: 'Muse Post', url: url });
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Link copied!'); });
+    else showToast(url);
+}
+function formatPostText(raw) {
+    if (!raw) return '';
+    var text = escHtml(raw), links = [];
+    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) { var i = links.push(u) - 1; return '__LINK_' + i + '__'; });
+    text = text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="window.location.href=\'profile.html?user=$1\'">@$1</span>');
+    text = text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>');
+    text = text.replace(/__LINK_(\d+)__/g, function(m, i) { return '<a href="' + links[i] + '" target="_blank" rel="noopener noreferrer">' + links[i] + '</a>'; });
+    return text;
+}
+function timeAgo(d) { if(!d) return ''; var s = Math.floor((new Date() - new Date(d)) / 1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
+function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function(){ t.style.opacity = '0'; }, 3000); }
+</script>
+<script src="i18n.js"></script>
+</body>
+</html>
