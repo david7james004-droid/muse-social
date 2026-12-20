@@ -371,8 +371,31 @@ app.get('/api/stories/:userId', async (req, res) => {
 });
 
 // ==================== GROUPS ====================
-app.get('/api/groups', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const groups = await col('groups').find({}).sort({ created_at: -1 }).toArray(); for (let g of groups) { const creator = await col('users').findOne({ id: g.creator_id }); g.creator_name = creator ? creator.tag_name : 'unknown'; g.member_count = g.members ? g.members.length : 0; } res.json({ success: true, groups }); } catch (err) { res.json({ success: false, error: err.message }); }
+app.get('/api/search', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const q = (req.query.q || '').trim();
+        if (!q) return res.json({ success: true, users: [], posts: [] });
+        const qNoHash = q.startsWith('#') ? q.substring(1) : q;
+        const users = await col('users').find({ tag_name: { $regex: escapeRegex(qNoHash), $options: 'i' } }).limit(20).toArray();
+        const posts = await col('posts').find({
+            $or: [
+                { text: { $regex: escapeRegex(q), $options: 'i' } },
+                { text: { $regex: escapeRegex(qNoHash), $options: 'i' } }
+            ]
+        }).sort({ created_at: -1 }).limit(30).toArray();
+        for (let p of posts) {
+            const u = await col('users').findOne({ id: p.user_id });
+            p.tag_name = u ? u.tag_name : 'unknown';
+            p.avatar = u ? u.avatar || '' : '';
+            p.country_flag = u ? u.country_flag || '' : '';
+        }
+        res.json({
+            success: true,
+            users: users.map(u => ({ id: u.id, tag_name: u.tag_name, avatar: u.avatar || '', country_flag: u.country_flag || '' })),
+            posts: posts
+        });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/groups', async (req, res) => {
