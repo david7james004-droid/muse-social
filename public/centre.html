@@ -89,7 +89,7 @@
         .post-media-grid.grid-1 { grid-template-columns: 1fr; }
         .post-media-grid.grid-2 { grid-template-columns: 1fr 1fr; }
         .post-media-grid.grid-3, .post-media-grid.grid-4 { grid-template-columns: 1fr 1fr; }
-        .post-actions { display: flex; gap: 16px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .post-actions { display: flex; gap: 16px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; }
         .act-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; padding: 4px 8px; border-radius: 4px; transition: all 0.2s; }
         .act-btn:hover { color: var(--accent); }
         .act-btn.liked { color: #FF6B6B; }
@@ -135,7 +135,7 @@
         <div class="nav-left">
             <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
             </ul>
         </div>
         <div class="nav-center"><h1 class="page-title">Centre</h1></div>
@@ -186,7 +186,7 @@
 <div id="toast"></div>
 
 <template id="postTpl">
-    <article class="post" data-id=""><span class="slideshow-badge" style="display:none;">🎞️ Slideshow</span><div class="post-head"><div class="post-user"><div class="post-av"></div><div><span class="post-name"></span><span class="post-flag"></span><span class="post-time"></span></div></div><button class="post-opt">⋯</button></div><div class="post-body"><p class="post-text"></p><div class="post-tags"></div></div><div class="post-media" style="display:none;"></div><div class="post-actions"><button class="act-btn act-like">❤️ <span class="like-num">0</span></button><button class="act-btn act-cmt">💬 <span class="cmt-num">0</span></button><button class="act-btn act-share">🔄</button><button class="act-btn act-bookmark">🔖</button></div><div class="cmt-section" style="display:none"><div class="cmt-list"></div><div class="cmt-input-row"><input class="cmt-input" placeholder="Write a comment..." maxlength="300"><button class="cmt-submit">Send</button></div></div></article>
+    <article class="post" data-id=""><span class="slideshow-badge" style="display:none;">🎞️ Slideshow</span><div class="post-head"><div class="post-user"><div class="post-av"></div><div><span class="post-name"></span><span class="post-flag"></span><span class="post-time"></span></div></div><button class="post-opt">⋯</button></div><div class="post-body"><p class="post-text"></p><div class="post-tags"></div></div><div class="post-media" style="display:none;"></div><div class="post-actions"><button class="act-btn act-like">❤️ <span class="like-num">0</span></button><button class="act-btn act-cmt">💬 <span class="cmt-num">0</span></button><button class="act-btn act-share">🔗</button><button class="act-btn act-bookmark">🔖</button><button class="act-btn act-report">🚩</button></div><div class="cmt-section" style="display:none"><div class="cmt-list"></div><div class="cmt-input-row"><input class="cmt-input" placeholder="Write a comment..." maxlength="300"><button class="cmt-submit">Send</button></div></div></article>
 </template>
 
 <script>
@@ -229,7 +229,6 @@ function initCentre() {
     document.querySelectorAll('#filterBar .filter-chip, #filterExpanded .filter-chip').forEach(function(chip){if(chip.id==='filterMoreBtn')return;chip.addEventListener('click',function(){document.querySelectorAll('.filter-chip').forEach(function(c){c.classList.remove('active');});this.classList.add('active');activeFilter=this.dataset.tag;document.getElementById('filterExpanded').style.display='none';document.getElementById('filterMoreBtn').textContent='More ▼';filterAndRenderFeed();});});
     document.getElementById('filterMoreBtn').addEventListener('click',function(){var e=document.getElementById('filterExpanded');if(e.style.display==='none'||e.style.display===''){e.style.display='flex';this.textContent='Less ▲';}else{e.style.display='none';this.textContent='More ▼';}});
 
-    // Feed toggle
     document.getElementById('feedFriendsBtn').addEventListener('click', function(){
         if (feedFilter === 'friends') return;
         feedFilter = 'friends';
@@ -352,7 +351,74 @@ function formatPostText(raw){
     text=text.replace(/__LINK_(\d+)__/g,function(m,i){var u=links[i];return'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>';});
     return text;
 }
-function createPostElement(post){var tpl=document.getElementById('postTpl');if(!tpl)return null;var clone=tpl.content.cloneNode(true);var article=clone.querySelector('.post');article.dataset.id=post.id;if(post.user_id===currentUser.id){var db=document.createElement('button');db.className='post-delete-btn';db.textContent='🗑️';db.onclick=function(e){e.stopPropagation();deletePost(post.id);};article.appendChild(db);}var av=article.querySelector('.post-av');av.style.cursor='pointer';av.onclick=function(e){e.stopPropagation();window.location.href='profile.html?user='+post.user_id;};if(post.avatar){av.innerHTML='<img src="'+post.avatar+'" style="cursor:pointer;">';}else{av.textContent=(post.tag_name||'?')[0].toUpperCase();}var nameEl=article.querySelector('.post-name');nameEl.textContent=post.tag_name||'Unknown';nameEl.style.cursor='pointer';nameEl.onclick=function(e){e.stopPropagation();window.location.href='profile.html?user='+post.user_id;};article.querySelector('.post-flag').textContent=post.country_flag||'';article.querySelector('.post-time').textContent=timeAgo(post.created_at);article.querySelector('.post-text').innerHTML=formatPostText(post.text||'');if(post.media){var me=article.querySelector('.post-media');me.style.display='block';var files=post.media.split(',');if(files.length>1){var g=document.createElement('div');g.className='post-media-grid grid-'+Math.min(files.length,4);files.forEach(function(s){g.innerHTML+='<img src="'+s+'" onclick="openLightbox(\''+s+'\')">';});me.appendChild(g);}else if(post.media_type==='video'){me.innerHTML='<video src="'+post.media+'" controls style="width:100%;max-height:300px;border-radius:8px;"></video>';}else{me.innerHTML='<img src="'+files[0]+'" onclick="openLightbox(\''+files[0]+'\')">';}}article.querySelector('.like-num').textContent=post.likes_count||0;article.querySelector('.cmt-num').textContent=post.comments_count||0;if(post.slideshow){article.querySelector('.slideshow-badge').style.display='inline-block';}article.querySelector('.act-like').addEventListener('click',function(){fetch(API_BASE+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:post.id})}).then(function(r){return r.json();}).then(function(r){if(r.success){this.classList.toggle('liked',r.liked);var n=parseInt(article.querySelector('.like-num').textContent)||0;article.querySelector('.like-num').textContent=r.liked?n+1:Math.max(0,n-1);}}.bind(this));});var cmtBtn=article.querySelector('.act-cmt'),cmtS=article.querySelector('.cmt-section');cmtBtn.addEventListener('click',function(){if(!cmtS.style.display||cmtS.style.display==='none'){cmtS.style.display='block';loadComments(post.id,cmtS);}else{cmtS.style.display='none';}});article.querySelector('.cmt-submit').addEventListener('click',function(){var t=article.querySelector('.cmt-input').value.trim();if(!t)return;fetch(API_BASE+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:post.id,text:t})}).then(function(r){return r.json();}).then(function(r){if(r.success){article.querySelector('.cmt-input').value='';article.querySelector('.cmt-num').textContent=(parseInt(article.querySelector('.cmt-num').textContent)||0)+1;loadComments(post.id,cmtS);}});});article.querySelector('.act-bookmark').addEventListener('click',function(){fetch(API_BASE+'/bookmarks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:post.id})}).then(function(r){return r.json();}).then(function(r){if(r.success)this.classList.toggle('bookmarked',r.bookmarked);}.bind(this));});article.querySelector('.act-share').addEventListener('click',function(){if(navigator.share){navigator.share({title:'Muse Post',text:post.text||''});}else{navigator.clipboard.writeText(post.text||'').then(function(){showToast('Copied!');});}});return article;}
+function createPostElement(post){
+    var tpl=document.getElementById('postTpl');if(!tpl)return null;
+    var clone=tpl.content.cloneNode(true);
+    var article=clone.querySelector('.post');article.dataset.id=post.id;
+    if(post.user_id===currentUser.id){
+        var db=document.createElement('button');db.className='post-delete-btn';db.textContent='🗑️';
+        db.onclick=function(e){e.stopPropagation();deletePost(post.id);};
+        article.appendChild(db);
+    }
+    var av=article.querySelector('.post-av');av.style.cursor='pointer';
+    av.onclick=function(e){e.stopPropagation();window.location.href='profile.html?user='+post.user_id;};
+    if(post.avatar){av.innerHTML='<img src="'+post.avatar+'" style="cursor:pointer;">';}
+    else{av.textContent=(post.tag_name||'?')[0].toUpperCase();}
+    var nameEl=article.querySelector('.post-name');nameEl.textContent=post.tag_name||'Unknown';nameEl.style.cursor='pointer';
+    nameEl.onclick=function(e){e.stopPropagation();window.location.href='profile.html?user='+post.user_id;};
+    article.querySelector('.post-flag').textContent=post.country_flag||'';
+    article.querySelector('.post-time').textContent=timeAgo(post.created_at);
+    article.querySelector('.post-text').innerHTML=formatPostText(post.text||'');
+    if(post.media){
+        var me=article.querySelector('.post-media');me.style.display='block';
+        var files=post.media.split(',');
+        if(files.length>1){
+            var g=document.createElement('div');g.className='post-media-grid grid-'+Math.min(files.length,4);
+            files.forEach(function(s){g.innerHTML+='<img src="'+s+'" onclick="openLightbox(\''+s+'\')">';});
+            me.appendChild(g);
+        } else if(post.media_type==='video'){
+            me.innerHTML='<video src="'+post.media+'" controls style="width:100%;max-height:300px;border-radius:8px;"></video>';
+        } else {
+            me.innerHTML='<img src="'+files[0]+'" onclick="openLightbox(\''+files[0]+'\')">';
+        }
+    }
+    article.querySelector('.like-num').textContent=post.likes_count||0;
+    article.querySelector('.cmt-num').textContent=post.comments_count||0;
+    if(post.slideshow){article.querySelector('.slideshow-badge').style.display='inline-block';}
+    article.querySelector('.act-like').addEventListener('click',function(){
+        fetch(API_BASE+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:post.id})})
+        .then(function(r){return r.json();})
+        .then(function(r){if(r.success){this.classList.toggle('liked',r.liked);var n=parseInt(article.querySelector('.like-num').textContent)||0;article.querySelector('.like-num').textContent=r.liked?n+1:Math.max(0,n-1);}}.bind(this));
+    });
+    var cmtBtn=article.querySelector('.act-cmt'),cmtS=article.querySelector('.cmt-section');
+    cmtBtn.addEventListener('click',function(){if(!cmtS.style.display||cmtS.style.display==='none'){cmtS.style.display='block';loadComments(post.id,cmtS);}else{cmtS.style.display='none';}});
+    article.querySelector('.cmt-submit').addEventListener('click',function(){
+        var t=article.querySelector('.cmt-input').value.trim();if(!t)return;
+        fetch(API_BASE+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:post.id,text:t})})
+        .then(function(r){return r.json();})
+        .then(function(r){if(r.success){article.querySelector('.cmt-input').value='';article.querySelector('.cmt-num').textContent=(parseInt(article.querySelector('.cmt-num').textContent)||0)+1;loadComments(post.id,cmtS);}});
+    });
+    article.querySelector('.act-bookmark').addEventListener('click',function(){
+        fetch(API_BASE+'/bookmarks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:post.id})})
+        .then(function(r){return r.json();})
+        .then(function(r){if(r.success)this.classList.toggle('bookmarked',r.bookmarked);}.bind(this));
+    });
+    article.querySelector('.act-share').addEventListener('click',function(){
+        var url=window.location.origin+'/p/'+post.id;
+        if(navigator.share){navigator.share({title:'Muse Post',text:post.text||'',url:url});}
+        else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){showToast('Post link copied!');});}
+        else{showToast(url);}
+    });
+    var reportBtn=article.querySelector('.act-report');
+    if(reportBtn){reportBtn.addEventListener('click',function(){reportPost(post.id);});}
+    return article;
+}
+function reportPost(postId){
+    var reason=prompt('Report this post. Reason:');
+    if(reason===null)return;
+    fetch(API_BASE+'/posts/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:postId,reason:reason||'No reason'})})
+    .then(function(r){return r.json();}).then(function(res){showToast(res.success?'Reported to admin 🚩':(res.error||'Failed'));});
+}
 function loadComments(postId,cmtS){fetch(API_BASE+'/comments/'+postId).then(function(r){return r.json();}).then(function(r){if(r.success&&r.comments){cmtS.querySelector('.cmt-list').innerHTML=r.comments.map(function(c){return'<div class="cmt-item"><span class="cmt-user">@'+escHtml(c.tag_name||'?')+'</span>'+formatPostText(c.text)+'</div>';}).join('');}});}
 function deletePost(postId){if(!confirm('Delete this post?'))return;fetch(API_BASE+'/posts/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:postId})}).then(function(r){return r.json();}).then(function(r){if(r.success){loadFeed(true);showToast('Deleted 🗑️');}});}
 function updateCoins(){fetch(API_BASE+'/wallet/'+currentUser.id).then(function(r){return r.json();}).then(function(r){if(r.success)document.getElementById('userCoins').textContent='🪙 '+r.balance;});}
