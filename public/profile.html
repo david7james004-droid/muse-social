@@ -100,7 +100,7 @@
         <div class="nav-left">
             <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
             </ul>
         </div>
         <div class="nav-center"><h1 class="page-title">Profile</h1></div>
@@ -114,6 +114,7 @@
         <div class="profile-bio" id="profileBio">No bio yet</div>
         <div class="profile-stats"><div class="stat-item"><div class="stat-value" id="statPosts">0</div><div class="stat-label">Posts</div></div><div class="stat-item"><div class="stat-value" id="statFriends">0</div><div class="stat-label">Friends</div></div><div class="stat-item"><div class="stat-value coins" id="statCoins">0</div><div class="stat-label">Coins</div></div></div>
         <button class="edit-profile-btn" id="editProfileBtn">✏️ Edit Profile</button>
+        <button class="edit-profile-btn" id="shareProfileBtn">🔗 Share Profile</button>
         <button class="add-friend-btn" id="addFriendBtn">👫 Add Friend</button>
         <div class="friends-badge" id="friendsBadge">✅ Friends</div>
     </div>
@@ -176,6 +177,7 @@ function setupUI() {
     document.getElementById('cancelEditBtn').addEventListener('click', function() { document.getElementById('editModal').classList.remove('active'); });
     document.getElementById('editModal').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
     document.getElementById('saveEditBtn').addEventListener('click', saveProfile);
+    document.getElementById('shareProfileBtn').addEventListener('click', copyProfileLink);
 
     document.getElementById('footerHandle').addEventListener('click', function() { document.getElementById('footerDashboard').classList.toggle('collapsed'); });
     var startY = 0, footer = document.getElementById('footerDashboard');
@@ -264,10 +266,32 @@ function checkFriendStatus() {
     }).catch(function() { btn.style.display = 'block'; });
 }
 
+function copyProfileLink() {
+    var tag = resolvedViewingTag || currentUser.tag_name;
+    var url = window.location.origin + '/u/' + encodeURIComponent(tag);
+    if (navigator.share) { navigator.share({ title: 'Muse Profile', url: url }); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function() { showToast('Profile link copied!'); }); }
+    else showToast(url);
+}
+function sharePostLink(postId) {
+    var url = window.location.origin + '/p/' + postId;
+    if (navigator.share) { navigator.share({ title: 'Muse Post', url: url }); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function() { showToast('Post link copied!'); }); }
+    else showToast(url);
+}
+function reportPost(postId) {
+    var reason = prompt('Report this post. Reason:');
+    if (reason === null) return;
+    fetch(API_BASE + '/posts/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, postId: postId, reason: reason || 'No reason' })
+    }).then(function(r) { return r.json(); }).then(function(res) { showToast(res.success ? 'Reported to admin 🚩' : (res.error || 'Failed')); });
+}
+
 function formatPostText(raw) {
     if (!raw) return '';
-    var text = escHtml(raw);
-    var links = [];
+    var text = escHtml(raw), links = [];
     text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) { var i = links.push(u) - 1; return '__LINK_' + i + '__'; });
     text = text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="event.stopPropagation();window.location.href=\'profile.html?user=$1\'">@$1</span>');
     text = text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>');
@@ -296,9 +320,13 @@ function loadUserPosts() {
                 });
                 mediaHTML += '</div>';
             }
-            return '<div class="post-card">' +
+            var headerActions = '<span>' +
+                '<button class="post-card-delete" style="background:rgba(173,216,230,0.15);border-color:var(--accent);color:var(--accent);" onclick="sharePostLink(\'' + post.id + '\')">🔗</button>' +
+                (!isOwnProfile ? '<button class="post-card-delete" onclick="reportPost(\'' + post.id + '\')">🚩</button>' : '') +
                 (isOwnProfile ? '<button class="post-card-delete" onclick="openDeleteModal(\'' + post.id + '\')">🗑️ Delete</button>' : '') +
-                '<div class="post-card-header"><span class="post-card-time">' + timeAgo(post.created_at) + '</span>' + (post.slideshow ? '<span style="background:#FFD700;color:#000;padding:2px 8px;border-radius:10px;font-size:0.65rem;">🎞️</span>' : '') + '</div>' +
+                '</span>';
+            return '<div class="post-card">' +
+                '<div class="post-card-header"><span class="post-card-time">' + timeAgo(post.created_at) + (post.slideshow ? ' · 🎞️' : '') + '</span>' + headerActions + '</div>' +
                 (post.text ? '<div class="post-card-text">' + formatPostText(post.text) + '</div>' : '') +
                 mediaHTML +
                 '<div class="post-card-stats"><span>❤️ ' + (post.likes_count || 0) + '</span><span>💬 ' + (post.comments_count || 0) + '</span></div>' +
