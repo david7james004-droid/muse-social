@@ -56,6 +56,127 @@ function parseOptionsField(v) {
     try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; }
     catch (e) { return String(v).split('\n').map(s => s.trim()).filter(Boolean); }
 }
+function scorePost(p) { return (p.likes_count || 0) * 2 + (p.comments_count || 0) * 3 + (p.views_count || 0) * 0.5; }
+
+// ==================== HOT LEADERBOARD HELPERS ====================
+var hottestCache = { data: null, timestamp: 0 };
+
+function getWeekKey(date) {
+    var d = new Date(date);
+    d.setUTCHours(0, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7));
+    var week1 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+    var weekNum = 1 + Math.round(((d - week1) / 86400000 - 3 + ((week1.getUTCDay() + 6) % 7)) / 7);
+    return d.getUTCFullYear() + '-W' + String(weekNum).padStart(2, '0');
+}
+
+function getWeekStartUTC(date) {
+    var d = new Date(date);
+    d.setUTCHours(0, 0, 0, 0);
+    var dow = d.getUTCDay();
+    var diff = dow === 0 ? 6 : dow - 1;
+    d.setUTCDate(d.getUTCDate() - diff);
+    return d;
+}
+
+async function checkAndAwardWeeklyLeaderboard() {
+    try {
+        if (!db) return;
+        var now = new Date();
+        var lastWeekDate = new Date(now.getTime() - 7 * 86400000);
+        var lastWeekKey = getWeekKey(lastWeekDate);
+        var alreadyAwarded = await col('leaderboard_awards').findOne({ week_key: lastWeekKey });
+        if (alreadyAwarded) return;
+
+        var weekStart = getWeekStartUTC(lastWeekDate);
+        var weekEnd = new Date(weekStart.getTime() + 7 * 86400000);
+
+        var posts = await col('posts').find({ created_at: { $gte: weekStart.toISOString(), $lt: weekEnd.toISOString() } }).toArray();
+        var userScores = {};
+        posts.forEach(function(p) {
+            userScores[p.user_id] = (userScores[p.user_id] || 0) + scorePost(p);
+        });
+        var sorted = Object.entries(userScores).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 3);
+        var awarded = [];
+        for (var i = 0; i < sorted.length; i++) {
+            var uid = sorted[i][0];
+            await col('users').updateOne({ id: uid }, { $inc: { muse_coins: 25 } });
+            var u = await col('users').findOne({ id: uid });
+            if (u) {
+                await col('wallet_transactions').insertOne({
+                    id: uuidv4(), user_id: uid, amount: 25, type: 'weekly_reward',
+                    description: 'Top ' + (i + 1) + ' weekly Hot leaderboard reward', created_at: new Date().toISOString()
+                });
+                await col('notifications').insertOne({
+                    id: uuidv4(), user_id: uid, from_user_id: 'system', type: 'leaderboard_reward',
+                    text: '🏆 You finished #' + (i + 1) + ' on last week\'s Hot leaderboard! You earned 25 Muse Coins.',
+                    is_read: false, created_at: new Date().toISOString()
+                });
+                awarded.push({ user_id: uid, tag_name: u.tag_name, rank: i + 1, coins: 25 });
+            }
+        }
+        await col('leaderboard_awards').insertOne({ week_key: lastWeekKey, awarded_users: awarded, awarded_at: new Date().toISOString() });
+    } catch (err) { console.error('Weekly award error:', err.message); }
+}
+
+async function computeLeaderboard(windowName) {
+    var now = new Date();
+    var query = {};
+    if (windowName === 'today') {
+        var start = new Date(now);
+        start.setUTCHours(0, 0, 0, 0);
+        query = { created_at: { $gte: start.toISOString() } };
+    } else if (windowName === 'week') {
+        var ws = getWeekStartUTC(now);
+        query = { created_at: { $gte: ws.toISOString() } };
+    }
+    var posts = await col('posts').find(query).toArray();
+    var userMap = {};
+    posts.forEach(function(p) {
+        var uid = p.user_id;
+        if (!userMap[uid]) userMap[uid] = { user_id: uid, score: 0, likes: 0, comments: 0, views: 0, post_count: 0, posts: [] };
+        userMap[uid].score += scorePost(p);
+        userMap[uid].likes += (p.likes_count || 0);
+        userMap[uid].comments += (p.comments_count || 0);
+        userMap[uid].views += (p.views_count || 0);
+        userMap[uid].post_count++;
+        userMap[uid].posts.push(p);
+    });
+    var ranked = Object.values(userMap).sort(function(a, b) { return b.score - a.score; }).slice(0, 20);
+
+    for (var i = 0; i < ranked.length; i++) {
+        var entry = ranked[i];
+        var u = await col('users').findOne({ id: entry.user_id });
+        entry.tag_name = u ? u.tag_name : 'unknown';
+        entry.avatar = u ? u.avatar || '' : '';
+        entry.country_flag = u ? u.country_flag || '' : '';
+        entry.rank = i + 1;
+        entry.score = Math.round(entry.score * 10) / 10;
+        var ps = entry.posts.slice().sort(function(a, b) {
+            if (a.media && !b.media) return -1;
+            if (!a.media && b.media) return 1;
+            return scorePost(b) - scorePost(a);
+        });
+        var tp = ps[0];
+        entry.top_post = tp ? {
+            id: tp.id, text: tp.text || '', media: tp.media || '', media_type: tp.media_type || '',
+            likes_count: tp.likes_count || 0, comments_count: tp.comments_count || 0, views_count: tp.views_count || 0,
+            created_at: tp.created_at
+        } : null;
+        delete entry.posts;
+    }
+    return { ranked: ranked, posts: posts };
+}
+
+async function getHottestAllTime() {
+    var now = Date.now();
+    if (hottestCache.data && (now - hottestCache.timestamp) < 60000) return hottestCache.data;
+    var result = await computeLeaderboard('all');
+    var data = result.ranked.length ? result.ranked[0] : null;
+    hottestCache.data = data;
+    hottestCache.timestamp = now;
+    return data;
+}
 
 // ==================== MODERATION WEBHOOK ====================
 app.post('/api/webhook/moderation', async (req, res) => {
@@ -184,6 +305,7 @@ app.post('/api/posts', upload.fields([{ name: 'image', maxCount: 4 }, { name: 'v
         await col('posts').insertOne(post);
         await col('users').updateOne({ id: userId }, { $inc: { muse_coins: 5 } });
         const u = await col('users').findOne({ id: userId });
+        hottestCache.timestamp = 0; // invalidate
         res.json({ success: true, post: { ...post, tag_name: u ? u.tag_name : 'unknown', avatar: u ? u.avatar || '' : '', country_flag: u ? u.country_flag || '' : '' } });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -195,6 +317,7 @@ app.post('/api/posts/view', async (req, res) => {
         if (!postId) return res.json({ success: false, error: 'Post ID required' });
         const updated = await col('posts').findOneAndUpdate({ id: postId }, { $inc: { views_count: 1 } }, { returnDocument: 'after' });
         if (!updated) return res.json({ success: false, error: 'Post not found' });
+        hottestCache.timestamp = 0;
         res.json({ success: true, views_count: updated.views_count || 0 });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -232,16 +355,53 @@ app.post('/api/posts/report', async (req, res) => {
 });
 
 app.post('/api/posts/delete', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId } = req.body; const result = await col('posts').deleteOne({ id: postId, user_id: userId }); if (result.deletedCount === 0) return res.json({ success: false, error: 'Post not found or not yours' }); await col('likes').deleteMany({ post_id: postId }); await col('comments').deleteMany({ post_id: postId }); await col('bookmarks').deleteMany({ post_id: postId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId } = req.body; const result = await col('posts').deleteOne({ id: postId, user_id: userId }); if (result.deletedCount === 0) return res.json({ success: false, error: 'Post not found or not yours' }); await col('likes').deleteMany({ post_id: postId }); await col('comments').deleteMany({ post_id: postId }); await col('bookmarks').deleteMany({ post_id: postId }); hottestCache.timestamp = 0; res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// ==================== HOT LEADERBOARD ====================
+app.get('/api/posts/hot', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        await checkAndAwardWeeklyLeaderboard();
+        var windowName = req.query.window || 'today';
+        if (windowName !== 'today' && windowName !== 'week' && windowName !== 'all') windowName = 'today';
+        var result = await computeLeaderboard(windowName);
+        var tagCounts = {};
+        result.posts.forEach(function(p) {
+            var tags = (p.text || '').match(/#[\w-]+/g) || [];
+            tags.forEach(function(t) { var clean = t.toLowerCase(); tagCounts[clean] = (tagCounts[clean] || 0) + 1; });
+        });
+        var trendingTags = Object.entries(tagCounts).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 15).map(function(e) { return { tag: e[0], count: e[1] }; });
+        var hottestAllTime = await getHottestAllTime();
+        res.json({ success: true, window: windowName, leaderboard: result.ranked, trending_tags: trendingTags, hottest_all_time: hottestAllTime });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/posts/tag', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        var tag = (req.query.tag || '').trim();
+        if (!tag) return res.json({ success: false, error: 'Tag required' });
+        var pattern = tag.startsWith('#') ? tag : '#' + tag;
+        var regex = new RegExp(escapeRegex(pattern), 'i');
+        var posts = await col('posts').find({ text: regex }).sort({ created_at: -1 }).limit(30).toArray();
+        for (var p of posts) {
+            var u = await col('users').findOne({ id: p.user_id });
+            p.tag_name = u ? u.tag_name : 'unknown';
+            p.avatar = u ? u.avatar || '' : '';
+            p.country_flag = u ? u.country_flag || '' : '';
+        }
+        res.json({ success: true, posts: posts });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== LIKES & COMMENTS ====================
 app.post('/api/like', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId } = req.body; const existing = await col('likes').findOne({ user_id: userId, post_id: postId }); if (existing) { await col('likes').deleteOne({ user_id: userId, post_id: postId }); await col('posts').updateOne({ id: postId }, { $inc: { likes_count: -1 } }); return res.json({ success: true, liked: false }); } await col('likes').insertOne({ user_id: userId, post_id: postId, created_at: new Date().toISOString() }); await col('posts').updateOne({ id: postId }, { $inc: { likes_count: 1 } }); const post = await col('posts').findOne({ id: postId }); if (post && post.user_id !== userId) { const liker = await col('users').findOne({ id: userId }); await col('notifications').insertOne({ id: uuidv4(), user_id: post.user_id, from_user_id: userId, type: 'like', post_id: postId, text: (liker ? liker.tag_name : 'Someone') + ' liked your post', is_read: false, created_at: new Date().toISOString() }); } res.json({ success: true, liked: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId } = req.body; const existing = await col('likes').findOne({ user_id: userId, post_id: postId }); if (existing) { await col('likes').deleteOne({ user_id: userId, post_id: postId }); await col('posts').updateOne({ id: postId }, { $inc: { likes_count: -1 } }); hottestCache.timestamp = 0; return res.json({ success: true, liked: false }); } await col('likes').insertOne({ user_id: userId, post_id: postId, created_at: new Date().toISOString() }); await col('posts').updateOne({ id: postId }, { $inc: { likes_count: 1 } }); hottestCache.timestamp = 0; const post = await col('posts').findOne({ id: postId }); if (post && post.user_id !== userId) { const liker = await col('users').findOne({ id: userId }); await col('notifications').insertOne({ id: uuidv4(), user_id: post.user_id, from_user_id: userId, type: 'like', post_id: postId, text: (liker ? liker.tag_name : 'Someone') + ' liked your post', is_read: false, created_at: new Date().toISOString() }); } res.json({ success: true, liked: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/comments', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId, text } = req.body; if (!text || text.length > 300) return res.json({ success: false, error: 'Invalid comment' }); const comment = { id: uuidv4(), user_id: userId, post_id: postId, text, created_at: new Date().toISOString() }; await col('comments').insertOne(comment); await col('posts').updateOne({ id: postId }, { $inc: { comments_count: 1 } }); const post = await col('posts').findOne({ id: postId }); if (post && post.user_id !== userId) { const commenter = await col('users').findOne({ id: userId }); await col('notifications').insertOne({ id: uuidv4(), user_id: post.user_id, from_user_id: userId, type: 'comment', post_id: postId, text: (commenter ? commenter.tag_name : 'Someone') + ' commented on your post', is_read: false, created_at: new Date().toISOString() }); } const u = await col('users').findOne({ id: userId }); res.json({ success: true, comment: { ...comment, tag_name: u ? u.tag_name : '?', avatar: u ? u.avatar || '' : '' } }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId, text } = req.body; if (!text || text.length > 300) return res.json({ success: false, error: 'Invalid comment' }); const comment = { id: uuidv4(), user_id: userId, post_id: postId, text, created_at: new Date().toISOString() }; await col('comments').insertOne(comment); await col('posts').updateOne({ id: postId }, { $inc: { comments_count: 1 } }); hottestCache.timestamp = 0; const post = await col('posts').findOne({ id: postId }); if (post && post.user_id !== userId) { const commenter = await col('users').findOne({ id: userId }); await col('notifications').insertOne({ id: uuidv4(), user_id: post.user_id, from_user_id: userId, type: 'comment', post_id: postId, text: (commenter ? commenter.tag_name : 'Someone') + ' commented on your post', is_read: false, created_at: new Date().toISOString() }); } const u = await col('users').findOne({ id: userId }); res.json({ success: true, comment: { ...comment, tag_name: u ? u.tag_name : '?', avatar: u ? u.avatar || '' : '' } }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.get('/api/comments/:postId', async (req, res) => {
@@ -436,24 +596,23 @@ app.get('/api/groups', async (req, res) => {
             const isMember = members.indexOf(userId) !== -1;
             const isCreator = g.creator_id === userId;
             const pending = requests.find(r => r.user_id === userId);
-            const out = {
-                id: g.id,
-                creator_id: g.creator_id,
-                creator_name: creator ? creator.tag_name : 'unknown',
-                name: g.name,
-                description: g.description || '',
-                privacy: g.privacy || 'public',
-                image: g.image || '',
-                member_count: members.length,
-                is_member: isMember,
-                is_creator: isCreator,
-                is_pending: !!pending,
-                pending_count: requests.length,
-                join_requests: isCreator ? requests : []
-            };
-            result.push(out);
+            result.push({ id: g.id, creator_id: g.creator_id, creator_name: creator ? creator.tag_name : 'unknown', name: g.name, description: g.description || '', privacy: g.privacy || 'public', image: g.image || '', member_count: members.length, is_member: isMember, is_creator: isCreator, is_pending: !!pending, pending_count: requests.length, join_requests: isCreator ? requests : [] });
         }
         res.json({ success: true, groups: result });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/groups/:groupId/members', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const g = await col('groups').findOne({ id: req.params.groupId });
+        if (!g) return res.json({ success: false, error: 'Group not found' });
+        const members = [];
+        for (const uid of (g.members || [])) {
+            const u = await col('users').findOne({ id: uid });
+            if (u) members.push({ id: u.id, tag_name: u.tag_name, avatar: u.avatar || '', country_flag: u.country_flag || '' });
+        }
+        res.json({ success: true, members });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
@@ -464,17 +623,7 @@ app.post('/api/groups', upload.single('image'), async (req, res) => {
         if (!userId || !name || !name.trim()) return res.json({ success: false, error: 'Group name required' });
         let image = '';
         if (req.file) { const result = await uploadToCloudinary(req.file.buffer, 'muse-social/groups'); image = result.secure_url; }
-        const group = {
-            id: uuidv4(),
-            creator_id: userId,
-            name: name.trim(),
-            description: description || '',
-            privacy: privacy === 'private' ? 'private' : 'public',
-            image,
-            members: [userId],
-            join_requests: [],
-            created_at: new Date().toISOString()
-        };
+        const group = { id: uuidv4(), creator_id: userId, name: name.trim(), description: description || '', privacy: privacy === 'private' ? 'private' : 'public', image, members: [userId], join_requests: [], created_at: new Date().toISOString() };
         await col('groups').insertOne(group);
         res.json({ success: true, group });
     } catch (err) { res.json({ success: false, error: err.message }); }
@@ -603,19 +752,7 @@ app.get('/api/polls', async (req, res) => {
             const counts = {};
             votes.forEach(v => { counts[v.option_index] = (counts[v.option_index] || 0) + 1; });
             const votedDoc = userId ? await col('poll_votes').findOne({ user_id: userId, poll_id: p.id }) : null;
-            out.push({
-                id: p.id,
-                user_id: p.user_id,
-                question: p.question,
-                options: p.options || [],
-                image: p.image || '',
-                visibility,
-                tag_name: u ? u.tag_name : 'unknown',
-                created_at: p.created_at,
-                votes: Object.entries(counts).map(e => ({ option_index: parseInt(e[0]), count: e[1] })),
-                voted: !!votedDoc,
-                myVote: votedDoc ? votedDoc.option_index : null
-            });
+            out.push({ id: p.id, user_id: p.user_id, question: p.question, options: p.options || [], image: p.image || '', visibility, tag_name: u ? u.tag_name : 'unknown', created_at: p.created_at, votes: Object.entries(counts).map(e => ({ option_index: parseInt(e[0]), count: e[1] })), voted: !!votedDoc, myVote: votedDoc ? votedDoc.option_index : null });
         }
         res.json({ success: true, polls: out });
     } catch (err) { res.json({ success: false, error: err.message }); }
@@ -689,26 +826,17 @@ app.get('/api/events', async (req, res) => {
             const u = await col('users').findOne({ id: e.user_id });
             const attendeeIds = e.attendees || [];
             let attendeeDetails = [];
-            if (isCreator) {
-                for (const aid of attendeeIds) {
-                    const au = await col('users').findOne({ id: aid });
-                    if (au) attendeeDetails.push({ id: au.id, tag_name: au.tag_name });
-                }
+            for (const aid of attendeeIds) {
+                const au = await col('users').findOne({ id: aid });
+                if (au) attendeeDetails.push({ id: au.id, tag_name: au.tag_name, avatar: au.avatar || '', country_flag: au.country_flag || '' });
             }
             out.push({
-                id: e.id,
-                user_id: e.user_id,
-                tag_name: u ? u.tag_name : 'unknown',
-                title: e.title,
-                description: e.description || '',
-                image: e.image || '',
-                event_date: e.event_date,
-                location: e.location || '',
-                visibility,
-                attendees: attendeeIds,
-                attendee_count: attendeeIds.length,
-                attendee_details: attendeeDetails,
-                created_at: e.created_at
+                id: e.id, user_id: e.user_id, tag_name: u ? u.tag_name : 'unknown',
+                creator_avatar: u ? u.avatar || '' : '',
+                title: e.title, description: e.description || '', image: e.image || '',
+                event_date: e.event_date, location: e.location || '',
+                visibility, attendees: attendeeIds, attendee_count: attendeeIds.length,
+                attendee_details: attendeeDetails, created_at: e.created_at
             });
         }
         res.json({ success: true, events: out });
@@ -796,6 +924,7 @@ app.post('/api/admin/disputes/:disputeId', checkAdmin, async (req, res) => {
                 await col('bookmarks').deleteMany({ post_id: p.id });
             }
         }
+        hottestCache.timestamp = 0;
         await col('disputes').updateOne({ id: dispute.id }, { $set: { status: action === 'dismiss' ? 'dismissed' : 'resolved', resolution: action, resolved_at: new Date().toISOString() } });
         res.json({ success: true });
     } catch (err) { res.json({ success: false, error: err.message }); }
