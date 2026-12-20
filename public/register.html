@@ -24,6 +24,7 @@
         .input-group input, .input-group select { width: 100%; padding: 0.75rem 1rem; border: 2px solid #666; border-radius: 25px; background: rgba(255,255,255,0.08); color: white; font-size: 0.95rem; font-family: inherit; outline: none; transition: border-color 0.3s; box-sizing: border-box; }
         .input-group input:focus, .input-group select:focus { border-color: #ADD8E6; }
         .input-group input::placeholder { color: #999; }
+        .input-group select option { background: #404040; color: #fff; }
         .input-row { display: flex; gap: 0.5rem; }
         .input-row .input-group { flex: 1; }
         .btn-register { width: 100%; padding: 0.9rem; border: none; border-radius: 50px; background: #ADD8E6; color: #000; font-size: 1.1rem; font-weight: 600; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; transition: all 0.3s; font-family: inherit; }
@@ -39,6 +40,7 @@
         @keyframes spin { to { transform: rotate(360deg); } }
         .password-strength { height: 4px; background: #333; border-radius: 2px; margin-top: 4px; overflow: hidden; }
         .password-strength-fill { height: 100%; width: 0%; transition: width 0.3s, background 0.3s; }
+        .hint { color: #999; font-size: 0.7rem; text-align: left; padding-left: 10px; margin-top: 2px; }
     </style>
 </head>
 <body>
@@ -51,10 +53,17 @@
         <div class="form-box">
             <h3>Create Your Account</h3>
             <div class="input-group"><input type="text" id="regTagName" placeholder="Choose a Tag Name" maxlength="30" autocomplete="off"></div>
-            <div class="input-group"><input type="email" id="regEmail" placeholder="Email Address (optional)" autocomplete="email"></div>
+            <div class="input-group"><input type="email" id="regEmail" placeholder="Email Address" autocomplete="email"></div>
+            <div class="input-group"><input type="tel" id="regPhone" placeholder="Phone Number" autocomplete="tel"></div>
             <div class="input-group"><input type="password" id="regPassword" placeholder="Create Password" maxlength="50"><div class="password-strength"><div class="password-strength-fill" id="passwordStrength"></div></div></div>
             <div class="input-group"><input type="password" id="regConfirmPassword" placeholder="Confirm Password" maxlength="50"></div>
-            <div class="input-row"><div class="input-group"><input type="number" id="regAge" placeholder="Age" min="13" max="120"></div><div class="input-group"><select id="regCountry"><option value="">🌍 Country</option><option value="GB">🇬🇧 United Kingdom</option><option value="US">🇺🇸 United States</option><option value="CA">🇨🇦 Canada</option><option value="AU">🇦🇺 Australia</option><option value="DE">🇩🇪 Germany</option><option value="FR">🇫🇷 France</option><option value="IT">🇮🇹 Italy</option><option value="ES">🇪🇸 Spain</option><option value="JP">🇯🇵 Japan</option><option value="BR">🇧🇷 Brazil</option><option value="IN">🇮🇳 India</option><option value="OTHER">🌍 Other</option></select></div></div>
+            <div class="input-group"><input type="text" id="regMemorable" placeholder="Memorable Word (for account recovery)" maxlength="50" autocomplete="off"></div>
+            <div class="input-group">
+                <select id="regCountry"><option value="">🌍 Select Country</option></select>
+            </div>
+            <div class="input-row">
+                <div class="input-group"><input type="number" id="regAge" placeholder="Age" min="13" max="120"></div>
+            </div>
             <p class="error-msg" id="regError"></p>
             <p class="success-msg" id="regSuccess">Account created! Redirecting...</p>
             <button class="btn-register" id="btnRegister"><span id="regText">Create Account</span><div class="loading-spinner" id="regSpinner"></div></button>
@@ -63,27 +72,90 @@
         <p class="login-link"><a href="index.html">← Skip for now</a></p>
         <p class="footer-text">&copy; 2026 Muse Social-Media by Amusement Inc. All rights reserved.</p>
     </div>
+
+    <script src="countries.js"></script>
     <script>
         var API_BASE = '/api';
-        var countryFlags = { GB: '🇬🇧', US: '🇺🇸', CA: '🇨🇦', AU: '🇦🇺', DE: '🇩🇪', FR: '🇫🇷', IT: '🇮🇹', ES: '🇪🇸', JP: '🇯🇵', BR: '🇧🇷', IN: '🇮🇳', OTHER: '🌍' };
-        document.getElementById('regPassword').addEventListener('input', function() { var s=0,p=this.value; if(p.length>=4)s+=25; if(p.length>=8)s+=25; if(/[A-Z]/.test(p))s+=25; if(/[0-9]/.test(p)||/[^A-Za-z0-9]/.test(p))s+=25; var f=document.getElementById('passwordStrength'); f.style.width=s+'%'; f.style.background=s<=25?'#FF6B6B':s<=50?'#FFD700':s<=75?'#ADD8E6':'#4CAF50'; });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.populateCountrySelect) {
+                window.populateCountrySelect(document.getElementById('regCountry'), true, '');
+            }
+        });
+
+        document.getElementById('regPassword').addEventListener('input', function() {
+            var s = 0, p = this.value;
+            if (p.length >= 4) s += 25;
+            if (p.length >= 8) s += 25;
+            if (/[A-Z]/.test(p)) s += 25;
+            if (/[0-9]/.test(p) || /[^A-Za-z0-9]/.test(p)) s += 25;
+            var f = document.getElementById('passwordStrength');
+            f.style.width = s + '%';
+            f.style.background = s <= 25 ? '#FF6B6B' : s <= 50 ? '#FFD700' : s <= 75 ? '#ADD8E6' : '#4CAF50';
+        });
+
         document.getElementById('btnRegister').addEventListener('click', async function() {
-            var tagName = document.getElementById('regTagName').value.trim(), email = document.getElementById('regEmail').value.trim(), password = document.getElementById('regPassword').value, confirmPassword = document.getElementById('regConfirmPassword').value, age = parseInt(document.getElementById('regAge').value) || null, country = document.getElementById('regCountry').value;
-            var errorEl = document.getElementById('regError'), successEl = document.getElementById('regSuccess'); errorEl.style.display = 'none'; successEl.style.display = 'none';
+            var tagName = document.getElementById('regTagName').value.trim();
+            var email = document.getElementById('regEmail').value.trim();
+            var phone = document.getElementById('regPhone').value.trim();
+            var password = document.getElementById('regPassword').value;
+            var confirmPassword = document.getElementById('regConfirmPassword').value;
+            var memorableWord = document.getElementById('regMemorable').value.trim();
+            var age = parseInt(document.getElementById('regAge').value) || null;
+            var countrySelect = document.getElementById('regCountry');
+            var country = countrySelect.value;
+            var selectedOption = countrySelect.options[countrySelect.selectedIndex];
+            var countryFlag = (selectedOption && selectedOption.dataset && selectedOption.dataset.flag) ? selectedOption.dataset.flag : (country && window.flagFromCode ? window.flagFromCode(country) : '');
+
+            var errorEl = document.getElementById('regError');
+            var successEl = document.getElementById('regSuccess');
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+
             if (!tagName || tagName.length < 2) { errorEl.textContent = 'Tag name must be at least 2 characters'; errorEl.style.display = 'block'; return; }
+            if (!email || !/^\S+@\S+\.\S+$/.test(email)) { errorEl.textContent = 'Enter a valid email address'; errorEl.style.display = 'block'; return; }
+            if (!phone || phone.length < 6) { errorEl.textContent = 'Enter a valid phone number'; errorEl.style.display = 'block'; return; }
             if (!password || password.length < 4) { errorEl.textContent = 'Password must be at least 4 characters'; errorEl.style.display = 'block'; return; }
             if (password !== confirmPassword) { errorEl.textContent = 'Passwords do not match'; errorEl.style.display = 'block'; return; }
+            if (!memorableWord || memorableWord.length < 2) { errorEl.textContent = 'Enter a memorable word for account recovery'; errorEl.style.display = 'block'; return; }
+            if (!country) { errorEl.textContent = 'Please select your country'; errorEl.style.display = 'block'; return; }
+
             var btn = document.getElementById('btnRegister'), text = document.getElementById('regText'), spinner = document.getElementById('regSpinner');
             btn.disabled = true; text.style.display = 'none'; spinner.style.display = 'block';
+
             try {
-                var response = await fetch(API_BASE + '/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tagName: tagName, email: email, password: password, age: age, country: country || null, countryFlag: countryFlags[country] || '' }) });
+                var response = await fetch(API_BASE + '/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tagName: tagName,
+                        email: email,
+                        phone: phone,
+                        password: password,
+                        memorableWord: memorableWord,
+                        age: age,
+                        country: country,
+                        countryFlag: countryFlag
+                    })
+                });
                 var data = await response.json();
-                if (data.success) { successEl.style.display = 'block'; localStorage.setItem('muse_user', JSON.stringify(data.user)); setTimeout(function() { window.location.href = 'centre.html'; }, 1000); }
-                else { errorEl.textContent = data.error || 'Registration failed'; errorEl.style.display = 'block'; }
-            } catch (err) { errorEl.textContent = 'Cannot connect to server'; errorEl.style.display = 'block'; }
+                if (data.success) {
+                    successEl.style.display = 'block';
+                    localStorage.setItem('muse_user', JSON.stringify(data.user));
+                    setTimeout(function() { window.location.href = 'centre.html'; }, 1000);
+                } else {
+                    errorEl.textContent = data.error || 'Registration failed';
+                    errorEl.style.display = 'block';
+                }
+            } catch (err) {
+                errorEl.textContent = 'Cannot connect to server';
+                errorEl.style.display = 'block';
+            }
             btn.disabled = false; text.style.display = 'inline'; spinner.style.display = 'none';
         });
+
         document.addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('btnRegister').click(); });
     </script>
+    <script src="i18n.js"></script>
 </body>
 </html>
