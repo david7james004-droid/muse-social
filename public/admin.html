@@ -70,26 +70,11 @@
         .btn-save { flex: 1; padding: 10px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-family: inherit; }
         .btn-cancel { flex: 1; padding: 10px; background: transparent; border: 1px solid #666; color: var(--text-muted); border-radius: 20px; cursor: pointer; font-family: inherit; }
         #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-
-        /* Admin gate */
-        .admin-gate { position: fixed; inset: 0; background: #606060; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .gate-box { background: #404040; border-radius: 16px; padding: 24px; width: 100%; max-width: 360px; text-align: center; }
-        .gate-box h2 { color: #ADD8E6; margin-bottom: 8px; font-size: 1.2rem; }
-        .gate-box p { color: #999; font-size: 0.85rem; margin-bottom: 16px; line-height: 1.4; }
-        .gate-box input { width: 100%; padding: 12px 14px; border: 2px solid #666; border-radius: 12px; background: rgba(255,255,255,0.08); color: #fff; font-size: 1rem; outline: none; margin-bottom: 10px; font-family: inherit; }
-        .gate-box input:focus { border-color: #ADD8E6; }
-        .gate-error { color: #FF6B6B; font-size: 0.8rem; min-height: 18px; margin-bottom: 10px; display: none; }
-        .gate-btn { width: 100%; padding: 12px; background: #ADD8E6; color: #000; border: none; border-radius: 25px; font-weight: 600; cursor: pointer; font-size: 1rem; font-family: inherit; }
-        .gate-btn:hover { background: #9EC5D6; }
-        .gate-back { display: block; margin-top: 14px; color: #999; font-size: 0.8rem; text-decoration: none; }
-        .gate-back:hover { color: #ADD8E6; }
-
         @media (max-width: 480px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
     </style>
 </head>
 <body>
 
-<!-- Admin gate: fully covers dashboard until correct password -->
 <div class="admin-gate" id="adminGate">
     <div class="gate-box">
         <h2>🔒 Admin Access</h2>
@@ -163,13 +148,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!stored) { window.location.href = 'login.html'; return; }
     currentUser = JSON.parse(stored);
 
-    // Admin-tagged users skip the gate
     if (currentUser.tag_name === 'museadmin' || currentUser.tag_name === 'admin') {
         unlockDashboard();
         return;
     }
 
-    // Everyone else must enter the admin password
     document.getElementById('gatePassword').focus();
     document.getElementById('gateUnlockBtn').addEventListener('click', tryUnlock);
     document.getElementById('gatePassword').addEventListener('keydown', function(e) {
@@ -214,15 +197,37 @@ function setupUI() {
 }
 
 function loadAllData() {
-    fetch(API_BASE + '/admin/users', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { allUsers = result.users || []; updateStats(); renderUsers(); } }).catch(function() {});
-    fetch(API_BASE + '/admin/posts', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { allPosts = result.posts || []; updateStats(); renderPostsPanel(); renderActivity(); } }).catch(function() {});
-    fetch(API_BASE + '/admin/disputes', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { renderDisputes(result.disputes || []); updateStats(); } }).catch(function() {});
-    fetch(API_BASE + '/admin/password-resets', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) {
-        if (result.success) {
-            allPasswordResets = result.requests || [];
-            renderPasswordResets();
-        }
-    }).catch(function() {});
+    Promise.all([
+        fetch(API_BASE + '/admin/users', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }),
+        fetch(API_BASE + '/admin/posts', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }),
+        fetch(API_BASE + '/admin/disputes', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).catch(function() { return { success: false }; }),
+        fetch(API_BASE + '/admin/password-resets', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).catch(function() { return { success: false }; })
+    ]).then(function(results) {
+        if (results[0].success) allUsers = results[0].users || [];
+        if (results[1].success) allPosts = results[1].posts || [];
+        var disputes = results[2].success ? (results[2].disputes || []) : [];
+        allPasswordResets = results[3].success ? (results[3].requests || []) : [];
+
+        updateStats();
+        renderUsers();
+        renderDisputes(disputes);
+        renderActivity();
+        renderPostsPanel();
+        renderPasswordResets();
+    }).catch(function() {
+        showToast('Failed to load admin data');
+    });
+}
+
+function getUserDisplayName(userId) {
+    if (!userId) return '@unknown';
+    var user = allUsers.find(function(u) { return u.id === userId; });
+    if (user && user.tag_name) return '@' + user.tag_name;
+    return '@unknown (' + String(userId).slice(0, 10) + '…)';
+}
+function getUserTag(userId) {
+    var user = allUsers.find(function(u) { return u.id === userId; });
+    return user ? user.tag_name : '';
 }
 
 function updateStats() {
@@ -265,8 +270,8 @@ function renderActivity() {
     var recent = allPosts.slice().sort(function(a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 30);
     if (!recent.length) { container.innerHTML = '<div class="empty-state"><h3>No activity yet</h3></div>'; return; }
     container.innerHTML = recent.map(function(p) {
-        var user = allUsers.find(function(u) { return u.id === p.user_id; });
-        return '<div class="activity-item"><div class="activity-icon">📝</div><div class="activity-text"><strong>@' + escHtml(user ? user.tag_name : 'unknown') + '</strong> posted: "' + escHtml((p.text || '').substring(0, 60)) + (p.text && p.text.length > 60 ? '...' : '') + '"</div><div class="activity-time">' + timeAgo(p.created_at) + '</div></div>';
+        var display = getUserDisplayName(p.user_id);
+        return '<div class="activity-item"><div class="activity-icon">📝</div><div class="activity-text"><strong>' + escHtml(display) + '</strong> posted: "' + escHtml((p.text || '').substring(0, 60)) + (p.text && p.text.length > 60 ? '...' : '') + '"</div><div class="activity-time">' + timeAgo(p.created_at) + '</div></div>';
     }).join('');
 }
 
@@ -275,8 +280,10 @@ function renderPostsPanel() {
     var recent = allPosts.slice().sort(function(a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 20);
     if (!recent.length) { container.innerHTML = '<div class="empty-state"><h3>No posts</h3></div>'; return; }
     container.innerHTML = recent.map(function(p) {
-        var user = allUsers.find(function(u) { return u.id === p.user_id; });
-        return '<div class="dispute-card" style="border-left-color: var(--accent);"><div class="dispute-header"><span class="dispute-reporter">@' + escHtml(user ? user.tag_name : 'unknown') + '</span><span style="font-size:0.65rem;color:var(--text-muted);">' + timeAgo(p.created_at) + '</span></div><div class="dispute-text">' + escHtml(p.text || '(No text)') + '</div><div class="dispute-actions"><button class="action-btn btn-view">❤️ ' + (p.likes_count || 0) + '</button><button class="action-btn btn-view">💬 ' + (p.comments_count || 0) + '</button><button class="action-btn btn-delete" onclick="deletePost(\'' + p.id + '\')">🗑️ Delete</button></div></div>';
+        var display = getUserDisplayName(p.user_id);
+        var tag = getUserTag(p.user_id);
+        var profileLink = tag ? ' <a href="profile.html?user=' + escHtml(tag) + '" target="_blank" style="color:var(--accent);font-size:0.7rem;text-decoration:none;">(view profile)</a>' : '';
+        return '<div class="dispute-card" style="border-left-color: var(--accent);"><div class="dispute-header"><span class="dispute-reporter">' + escHtml(display) + profileLink + '</span><span style="font-size:0.65rem;color:var(--text-muted);">' + timeAgo(p.created_at) + '</span></div><div class="dispute-text">' + escHtml(p.text || '(No text)') + '</div><div class="dispute-actions"><button class="action-btn btn-view">❤️ ' + (p.likes_count || 0) + '</button><button class="action-btn btn-view">💬 ' + (p.comments_count || 0) + '</button><button class="action-btn btn-delete" onclick="deletePost(\'' + p.id + '\')">🗑️ Delete</button></div></div>';
     }).join('');
 }
 
