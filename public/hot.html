@@ -29,6 +29,11 @@
         .notification-dot.has-unread { display: block; animation: blink 1s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
+        /* Safe formatted text styles (no inline #hex colors) */
+        .hot-link { color: #FFD700; text-decoration: underline; word-break: break-all; }
+        .hot-mention { color: #FFD700; font-weight: 600; cursor: pointer; }
+        .hot-hashtag { color: #ADD8E6; font-weight: 600; cursor: pointer; }
+
         /* Hero pinned card */
         .hero-card { margin: 12px 16px; background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,107,107,0.08)); border: 2px solid var(--gold); border-radius: var(--radius); padding: 14px; position: relative; box-shadow: 0 0 20px rgba(255,215,0,0.25); }
         .hero-label { font-size: 0.7rem; color: var(--gold); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; text-align: center; }
@@ -118,7 +123,7 @@
         .hf-user { color: var(--accent); font-weight: 600; font-size: 0.8rem; cursor: pointer; }
         .hf-text { font-size: 0.8rem; margin: 4px 0; line-height: 1.4; word-wrap: break-word; }
         .hf-media { width: 100%; max-height: 150px; object-fit: cover; border-radius: 6px; margin-top: 4px; cursor: pointer; }
-        .hf-actions { display: flex; gap: 8px; margin-top: 6px; font-size: 0.7rem; color: var(--text-muted); }
+        .hf-actions { display: flex; gap: 8px; margin-top: 6px; font-size: 0.7rem; color: var(--text-muted); align-items: center; }
 
         .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
         .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
@@ -206,7 +211,6 @@ document.addEventListener('DOMContentLoaded', function() {
     startCountdown();
     checkUnread();
     setInterval(checkUnread, 15000);
-    // Live polling every 30s
     hotPollInterval = setInterval(function() { loadHotData(true); }, 30000);
     document.addEventListener('visibilitychange', function() {
         if (document.hidden) clearInterval(hotPollInterval);
@@ -317,9 +321,12 @@ function renderLeaderboard(leaderboard) {
                     thumbHtml = '<img class="lb-media-thumb" src="' + mediaUrl + '" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">';
                 }
             }
+            var rawText = tp.text || '';
+            var truncatedRaw = rawText.length > 140 ? rawText.substring(0, 140) + '…' : rawText;
+            var renderedPreview = truncatedRaw ? formatPostText(truncatedRaw) : '<em style="color:#888;">(no text)</em>';
             contentHtml = '<div class="lb-content">' + thumbHtml +
                 '<div class="lb-content-text">' +
-                    (tp.text ? formatPostText(tp.text).substring(0, 140) : '<em style="color:#888;">(no text)</em>') +
+                    renderedPreview +
                     '<div class="lb-content-actions">' +
                         '<button class="lb-mini-btn" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">👁️ View Post</button>' +
                         '<button class="lb-mini-btn share" onclick="event.stopPropagation();sharePost(\'' + tp.id + '\')">🔗 Share</button>' +
@@ -398,13 +405,44 @@ function closeHashtagFeed() {
     document.querySelectorAll('.trending-tag').forEach(function(el) { el.classList.remove('active'); });
 }
 
+/* Safe text formatter: placeholders first, CSS classes for mentions/tags, no #hex in injected HTML */
 function formatPostText(raw) {
     if (!raw) return '';
-    var text = escHtml(raw), links = [];
-    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) { var i = links.push(u) - 1; return '__LINK_' + i + '__'; });
-    text = text.replace(/@([A-Za-z0-9_]+)/g, '<span style="color:#FFD700;cursor:pointer;" onclick="event.stopPropagation();window.location.href=\'profile.html?user=$1\'">@$1</span>');
-    text = text.replace(/#([A-Za-z0-9_]+)/g, '<span style="color:#ADD8E6;cursor:pointer;" onclick="event.stopPropagation();openHashtagFeed(\'#$1\')">#$1</span>');
-    text = text.replace(/__LINK_(\d+)__/g, function(m, i) { return '<a href="' + links[i] + '" target="_blank" rel="noopener noreferrer" style="color:#FFD700;text-decoration:underline;">' + links[i] + '</a>'; });
+    var text = escHtml(raw);
+    var links = [];
+    var mentions = [];
+    var tags = [];
+
+    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) {
+        var i = links.push(u) - 1;
+        return '___LINK_' + i + '___';
+    });
+
+    text = text.replace(/@([A-Za-z0-9_]+)/g, function(m, user) {
+        var i = mentions.push(user) - 1;
+        return '___MENTION_' + i + '___';
+    });
+
+    text = text.replace(/#([A-Za-z0-9_]+)/g, function(m, tag) {
+        var i = tags.push(tag) - 1;
+        return '___TAG_' + i + '___';
+    });
+
+    text = text.replace(/___LINK_(\d+)___/g, function(m, i) {
+        var u = links[i];
+        return '<a href="' + u + '" target="_blank" rel="noopener noreferrer" class="hot-link">' + u + '</a>';
+    });
+
+    text = text.replace(/___MENTION_(\d+)___/g, function(m, i) {
+        var user = mentions[i];
+        return '<span class="hot-mention" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + encodeURIComponent(user) + '\'">@' + user + '</span>';
+    });
+
+    text = text.replace(/___TAG_(\d+)___/g, function(m, i) {
+        var tag = tags[i];
+        return '<span class="hot-hashtag" onclick="event.stopPropagation();openHashtagFeed(\'#' + tag + '\')">#' + tag + '</span>';
+    });
+
     return text;
 }
 
