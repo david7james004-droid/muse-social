@@ -29,6 +29,9 @@
         .slide-username { font-weight: 600; font-size: 0.9rem; cursor: pointer; pointer-events: auto; }
         .slide-flag { font-size: 0.8rem; }
         .slide-text { font-size: 0.85rem; color: #ddd; line-height: 1.4; }
+        .slide-text a { color: #FFD700; text-decoration: underline; word-break: break-all; }
+        .post-tag { color: var(--accent); cursor: pointer; }
+        .post-tag.mention { color: #FFD700; }
         .slide-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
         .slide-tag { background: rgba(173,216,230,0.2); color: var(--accent); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; }
         .slide-actions-left { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; z-index: 10; opacity: 0; transition: opacity 0.3s; }
@@ -39,6 +42,7 @@
         .slide-action-btn.bookmarked { color: var(--gold); border-color: var(--gold); background: rgba(255,215,0,0.3); }
         .action-count { font-size: 0.65rem; color: #fff; text-align: center; margin-top: -10px; }
         .sound-indicator { position: absolute; top: 60px; right: 16px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
+        .slide-views { position: absolute; top: 60px; right: 64px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; white-space: nowrap; }
         .nav-arrow { position: fixed; right: 20px; z-index: 50; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
         .nav-up { top: 80px; } .nav-down { bottom: 160px; }
         .back-btn { position: fixed; top: 12px; left: 60px; z-index: 150; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
@@ -62,27 +66,377 @@
 <button class="nav-arrow nav-up" id="navUp">▲</button>
 <button class="nav-arrow nav-down" id="navDown">▼</button>
 
-<div class="slides-container" id="slidesContainer"><div class="slide-empty"><div class="slide-empty-icon">🎞️</div><h2>Loading slides...</h2><p>Content from friends appears here</p></div></div>
+<div class="slides-container" id="slidesContainer">
+    <div class="slide-empty">
+        <div class="slide-empty-icon">🎞️</div>
+        <h2>Loading slides...</h2>
+        <p>Content sent to everyone with media appears here</p>
+    </div>
+</div>
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api'; var currentUser = null; var allPosts = []; var currentSlideIndex = 0; var activeFilter = 'all';
-document.addEventListener('DOMContentLoaded', function() { var stored = localStorage.getItem('muse_user'); if (!stored) { window.location.href = 'index.html'; return; } currentUser = JSON.parse(stored); setupUI(); loadSlides(); document.addEventListener('keydown', function(e) { if (e.key === 'ArrowDown' || e.key === 'j') nextSlide(); if (e.key === 'ArrowUp' || e.key === 'k') prevSlide(); if (e.key === 'Escape') window.location.href = 'centre.html'; }); });
-function setupUI() { document.querySelectorAll('#filterBar .filter-chip, #filterExpanded .filter-chip').forEach(function(chip) { if (chip.id === 'filterMoreBtn') return; chip.addEventListener('click', function() { document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); }); this.classList.add('active'); activeFilter = this.dataset.tag; document.getElementById('filterExpanded').style.display = 'none'; document.getElementById('filterMoreBtn').textContent = 'More ▼'; filterSlides(); }); }); document.getElementById('filterMoreBtn').addEventListener('click', function() { var expanded = document.getElementById('filterExpanded'); if (expanded.style.display === 'none' || expanded.style.display === '') { expanded.style.display = 'flex'; this.textContent = 'Less ▲'; } else { expanded.style.display = 'none'; this.textContent = 'More ▼'; } }); document.getElementById('navUp').addEventListener('click', prevSlide); document.getElementById('navDown').addEventListener('click', nextSlide); var container = document.getElementById('slidesContainer'); var scrollTimeout; container.addEventListener('scroll', function() { clearTimeout(scrollTimeout); scrollTimeout = setTimeout(function() { currentSlideIndex = Math.round(container.scrollTop / window.innerHeight); updateCounter(); playCurrentVideo(); }, 150); }); var touchStartY = 0; container.addEventListener('touchstart', function(e) { touchStartY = e.touches[0].clientY; }); container.addEventListener('touchend', function(e) { var diff = touchStartY - e.changedTouches[0].clientY; if (Math.abs(diff) > 50) { if (diff > 0) nextSlide(); else prevSlide(); } }); }
-function loadSlides() { var container = document.getElementById('slidesContainer'); fetch(API_BASE + '/posts?type=slideshow').then(function(r) { return r.json(); }).then(function(result) { if (result.success && result.posts && result.posts.length > 0) { allPosts = result.posts; filterSlides(); } else { fetch(API_BASE + '/posts').then(function(r) { return r.json(); }).then(function(allResult) { if (allResult.success && allResult.posts) { allPosts = allResult.posts.filter(function(p) { return p.media || p.slideshow; }); if (allPosts.length === 0) { container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🎞️</div><h2>No slides yet</h2><p>Posts with media sent to slideshow appear here</p><button onclick="window.location.href=\'centre.html\'" style="margin-top:16px;padding:12px 32px;background:#ADD8E6;color:#000;border:none;border-radius:25px;cursor:pointer;font-weight:600;">Go to Centre</button></div>'; return; } filterSlides(); } }); } }).catch(function() { container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">⚠️</div><h2>Cannot load slides</h2><p>Make sure server is running</p><button onclick="loadSlides()" style="margin-top:12px;padding:10px 24px;background:#ADD8E6;color:#000;border:none;border-radius:20px;cursor:pointer;">Retry</button></div>'; }); }
-function filterSlides() { var container = document.getElementById('slidesContainer'); var filtered = allPosts; if (activeFilter !== 'all') { filtered = allPosts.filter(function(p) { var text = (p.text || '').toLowerCase(); return text.indexOf('#' + activeFilter) !== -1 || text.indexOf(activeFilter) !== -1; }); } if (filtered.length === 0) { container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🔍</div><h2>No ' + activeFilter + ' content</h2><p>Try a different filter</p></div>'; return; } container.innerHTML = filtered.map(function(post, index) { var mediaFiles = post.media ? post.media.split(',') : []; var tags = (post.text || '').match(/#[\w-]+/g) || []; var locationMatch = (post.text || '').match(/📍\s*(.+)/); var location = locationMatch ? locationMatch[1] : ''; var isVideo = post.media_type === 'video'; return '<div class="slide" id="slide-' + index + '" onclick="toggleTouch(this)">' + (isVideo ? '<video class="slide-media" src="' + post.media + '" loop playsinline></video>' : mediaFiles[0] ? '<img class="slide-media" src="' + mediaFiles[0] + '" alt="Slide">' : '<div style="color:#999;text-align:center;padding:40px;">No media</div>') + (isVideo ? '<div class="sound-indicator" id="soundIcon-' + index + '" onclick="event.stopPropagation();toggleSound(\'slide-' + index + '\', this)">🔇</div>' : '') + '<div class="slide-actions-left"><div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();likePost(\'' + post.id + '\', this)">❤️</button><div class="action-count">' + (post.likes_count || 0) + '</div></div><div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();bookmarkPost(\'' + post.id + '\', this)">🔖</button></div><button class="slide-action-btn" onclick="event.stopPropagation();sharePost()">↗️</button><button class="slide-action-btn" onclick="event.stopPropagation();openComments(\'' + post.id + '\')">💬</button>' + (post.user_id === currentUser.id ? '<button class="slide-action-btn" onclick="event.stopPropagation();deleteSlide(\'' + post.id + '\')">🗑️</button>' : '') + '</div><div class="slide-overlay"><div class="slide-user-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + post.user_id + '\'" style="cursor:pointer;pointer-events:auto;"><div class="slide-av">' + (post.avatar ? '<img src="' + post.avatar + '">' : (post.tag_name || '?')[0].toUpperCase()) + '</div><div><div class="slide-username">@' + post.tag_name + ' <span class="slide-flag">' + (post.country_flag || '') + '</span></div></div></div><div class="slide-text">' + (post.text || '') + '</div>' + (tags.length > 0 ? '<div class="slide-tags">' + tags.map(function(t) { return '<span class="slide-tag">' + t + '</span>'; }).join('') + '</div>' : '') + (location ? '<div class="slide-location">📍 ' + location + '</div>' : '') + '</div></div>'; }).join(''); currentSlideIndex = 0; container.scrollTop = 0; updateCounter(); setTimeout(function() { playCurrentVideo(); }, 500); }
-function toggleTouch(slide) { slide.classList.toggle('touched'); var video = slide.querySelector('video'); if (video) { if (video.paused) video.play().catch(function() {}); else video.pause(); } }
-function toggleSound(slideId, icon) { var slide = document.getElementById(slideId); if (!slide) return; var video = slide.querySelector('video'); if (!video) return; video.muted = !video.muted; icon.textContent = video.muted ? '🔇' : '🔊'; }
-function nextSlide() { var container = document.getElementById('slidesContainer'); var maxIndex = container.querySelectorAll('.slide').length - 1; if (currentSlideIndex < maxIndex) { currentSlideIndex++; container.scrollTo({ top: currentSlideIndex * window.innerHeight, behavior: 'smooth' }); updateCounter(); setTimeout(function() { playCurrentVideo(); }, 500); } }
-function prevSlide() { if (currentSlideIndex > 0) { currentSlideIndex--; document.getElementById('slidesContainer').scrollTo({ top: currentSlideIndex * window.innerHeight, behavior: 'smooth' }); updateCounter(); setTimeout(function() { playCurrentVideo(); }, 500); } }
-function playCurrentVideo() { document.querySelectorAll('.slide video').forEach(function(v) { v.pause(); }); var cs = document.getElementById('slide-' + currentSlideIndex); if (cs) { var video = cs.querySelector('video'); if (video) { video.muted = false; video.play().catch(function() {}); var icon = document.getElementById('soundIcon-' + currentSlideIndex); if (icon) icon.textContent = video.muted ? '🔇' : '🔊'; } } }
-function updateCounter() { var total = document.querySelectorAll('.slide').length; document.getElementById('slideCounter').textContent = (currentSlideIndex + 1) + ' / ' + total; }
-function likePost(postId, btn) { fetch(API_BASE + '/like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { btn.classList.toggle('liked', result.liked); var ce = btn.parentElement.querySelector('.action-count'); if (ce) { var num = parseInt(ce.textContent) || 0; ce.textContent = result.liked ? num + 1 : Math.max(0, num - 1); } showToast(result.liked ? '❤️ Liked!' : 'Like removed'); } }); }
-function bookmarkPost(postId, btn) { fetch(API_BASE + '/bookmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { btn.classList.toggle('bookmarked', result.bookmarked); showToast(result.bookmarked ? '🔖 Bookmarked!' : 'Bookmark removed'); } }); }
-function sharePost() { if (navigator.share) { navigator.share({ title: 'Muse Post', url: window.location.href }); } else { showToast('Link copied!'); } }
-function openComments(postId) { showToast('💬 Comments open on Centre page'); }
-function deleteSlide(postId) { if (!confirm('Delete this post?')) return; fetch(API_BASE + '/posts/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Deleted 🗑️'); loadSlides(); } }); }
-function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 2000); }
+var API_BASE = '/api';
+var currentUser = null;
+var allPosts = [];
+var allSlides = [];
+var currentSlideIndex = -1;
+var activeFilter = 'all';
+var slideTimer = null;
+var viewedPosts = {};
+var scrollTimeout = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    var stored = localStorage.getItem('muse_user');
+    if (!stored) { window.location.href = 'index.html'; return; }
+    currentUser = JSON.parse(stored);
+    setupUI();
+    loadSlides();
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowDown' || e.key === 'j') nextSlide();
+        if (e.key === 'ArrowUp' || e.key === 'k') prevSlide();
+        if (e.key === 'Escape') window.location.href = 'centre.html';
+    });
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            clearTimeout(slideTimer);
+            document.querySelectorAll('.slide video').forEach(function(v) { try { v.pause(); } catch(e){} });
+        } else if (currentSlideIndex >= 0) {
+            onSlideActive(currentSlideIndex);
+        }
+    });
+});
+
+function setupUI() {
+    document.querySelectorAll('#filterBar .filter-chip, #filterExpanded .filter-chip').forEach(function(chip) {
+        if (chip.id === 'filterMoreBtn') return;
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+            this.classList.add('active');
+            activeFilter = this.dataset.tag;
+            document.getElementById('filterExpanded').style.display = 'none';
+            document.getElementById('filterMoreBtn').textContent = 'More ▼';
+            buildSlides();
+        });
+    });
+    document.getElementById('filterMoreBtn').addEventListener('click', function() {
+        var expanded = document.getElementById('filterExpanded');
+        if (expanded.style.display === 'none' || expanded.style.display === '') {
+            expanded.style.display = 'flex';
+            this.textContent = 'Less ▲';
+        } else {
+            expanded.style.display = 'none';
+            this.textContent = 'More ▼';
+        }
+    });
+    document.getElementById('navUp').addEventListener('click', prevSlide);
+    document.getElementById('navDown').addEventListener('click', nextSlide);
+
+    var container = document.getElementById('slidesContainer');
+    container.addEventListener('scroll', function() {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(function() {
+            if (!allSlides.length) return;
+            var idx = Math.round(container.scrollTop / window.innerHeight);
+            if (idx < 0) idx = 0;
+            if (idx >= allSlides.length) idx = allSlides.length - 1;
+            if (idx !== currentSlideIndex) {
+                onSlideActive(idx);
+            }
+        }, 120);
+    });
+    var touchStartY = 0;
+    container.addEventListener('touchstart', function(e) { touchStartY = e.touches[0].clientY; }, { passive: true });
+    container.addEventListener('touchend', function(e) {
+        var diff = touchStartY - e.changedTouches[0].clientY;
+        if (Math.abs(diff) > 50) {
+            if (diff > 0) nextSlide(); else prevSlide();
+        }
+    });
+}
+
+function loadSlides() {
+    var container = document.getElementById('slidesContainer');
+    fetch(API_BASE + '/posts?type=slideshow')
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+            if (result.success && result.posts && result.posts.length > 0) {
+                allPosts = result.posts;
+                buildSlides();
+            } else {
+                allSlides = [];
+                clearTimeout(slideTimer);
+                container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🎞️</div><h2>No slides yet</h2><p>Posts with media sent to everyone appear here</p><button onclick="window.location.href=\'centre.html\'" style="margin-top:16px;padding:12px 32px;background:#ADD8E6;color:#000;border:none;border-radius:25px;cursor:pointer;font-weight:600;">Go to Centre</button></div>';
+                document.getElementById('slideCounter').textContent = '0 / 0';
+            }
+        })
+        .catch(function() {
+            clearTimeout(slideTimer);
+            container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">⚠️</div><h2>Cannot load slides</h2><p>Make sure server is running</p><button onclick="loadSlides()" style="margin-top:12px;padding:10px 24px;background:#ADD8E6;color:#000;border:none;border-radius:20px;cursor:pointer;">Retry</button></div>';
+        });
+}
+
+function buildSlides() {
+    clearTimeout(slideTimer);
+    var container = document.getElementById('slidesContainer');
+    var filteredPosts = allPosts;
+    if (activeFilter !== 'all') {
+        filteredPosts = allPosts.filter(function(p) {
+            var text = (p.text || '').toLowerCase();
+            return text.indexOf('#' + activeFilter) !== -1 || text.indexOf(activeFilter) !== -1;
+        });
+    }
+    allSlides = [];
+    filteredPosts.forEach(function(post) {
+        if (!post.media) return;
+        var files = String(post.media).split(',').filter(function(u) { return !!u; });
+        files.forEach(function(url) {
+            var isVid = post.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+            allSlides.push({ post: post, mediaUrl: url, mediaType: isVid ? 'video' : 'image' });
+        });
+    });
+
+    if (!allSlides.length) {
+        container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🔍</div><h2>No ' + escHtml(activeFilter) + ' content</h2><p>Try a different filter</p></div>';
+        document.getElementById('slideCounter').textContent = '0 / 0';
+        currentSlideIndex = -1;
+        return;
+    }
+
+    container.innerHTML = allSlides.map(function(slide, index) {
+        var post = slide.post;
+        var isVideo = slide.mediaType === 'video';
+        var textHtml = formatPostText(post.text || '');
+        var tags = (post.text || '').match(/#[\w-]+/g) || [];
+        return '<div class="slide" id="slide-' + index + '" onclick="toggleTouch(this)">' +
+            (isVideo
+                ? '<video class="slide-media" src="' + slide.mediaUrl + '" playsinline preload="metadata"></video>'
+                : '<img class="slide-media" src="' + slide.mediaUrl + '" alt="Slide">') +
+            (isVideo
+                ? '<div class="sound-indicator" id="soundIcon-' + index + '" onclick="event.stopPropagation();toggleSound(\'slide-' + index + '\', this)">🔇</div>'
+                : '') +
+            '<div class="slide-views" data-view-post="' + post.id + '">👁️ ' + (post.views_count || 0) + '</div>' +
+            '<div class="slide-actions-left">' +
+                '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();likePost(\'' + post.id + '\', this)">❤️</button><div class="action-count">' + (post.likes_count || 0) + '</div></div>' +
+                '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();bookmarkPost(\'' + post.id + '\', this)">🔖</button></div>' +
+                '<button class="slide-action-btn" onclick="event.stopPropagation();sharePost()">↗️</button>' +
+                '<button class="slide-action-btn" onclick="event.stopPropagation();openComments(\'' + post.id + '\')">💬</button>' +
+                (post.user_id === currentUser.id ? '<button class="slide-action-btn" onclick="event.stopPropagation();deleteSlide(\'' + post.id + '\')">🗑️</button>' : '') +
+            '</div>' +
+            '<div class="slide-overlay">' +
+                '<div class="slide-user-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + post.user_id + '\'" style="cursor:pointer;pointer-events:auto;">' +
+                    '<div class="slide-av">' + (post.avatar ? '<img src="' + post.avatar + '">' : escHtml((post.tag_name || '?')[0].toUpperCase())) + '</div>' +
+                    '<div><div class="slide-username">@' + escHtml(post.tag_name || 'unknown') + ' <span class="slide-flag">' + (post.country_flag || '') + '</span></div></div>' +
+                '</div>' +
+                '<div class="slide-text">' + textHtml + '</div>' +
+                (tags.length > 0 ? '<div class="slide-tags">' + tags.map(function(t) { return '<span class="slide-tag">' + escHtml(t) + '</span>'; }).join('') + '</div>' : '') +
+            '</div>' +
+        '</div>';
+    }).join('');
+
+    currentSlideIndex = -1;
+    container.scrollTop = 0;
+    onSlideActive(0);
+}
+
+function formatPostText(raw) {
+    if (!raw) return '';
+    var text = escHtml(raw);
+    var links = [];
+    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) {
+        var i = links.push(u) - 1;
+        return '__LINK_' + i + '__';
+    });
+    text = text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="event.stopPropagation();window.location.href=\'profile.html?user=$1\'">@$1</span>');
+    text = text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>');
+    text = text.replace(/__LINK_(\d+)__/g, function(m, i) {
+        var u = links[i];
+        return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+    });
+    return text;
+}
+
+function escHtml(t) {
+    if (!t) return '';
+    var d = document.createElement('div');
+    d.textContent = t;
+    return d.innerHTML;
+}
+
+function onSlideActive(index) {
+    clearTimeout(slideTimer);
+    if (index < 0) index = 0;
+    if (index >= allSlides.length) index = allSlides.length - 1;
+    currentSlideIndex = index;
+    updateCounter();
+
+    var slide = allSlides[index];
+    if (!slide) return;
+    var post = slide.post;
+
+    // Increment view count once per post in this session
+    if (!viewedPosts[post.id]) {
+        viewedPosts[post.id] = true;
+        fetch(API_BASE + '/posts/view', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ postId: post.id })
+        }).then(function(r) { return r.json(); }).then(function(res) {
+            if (res.success) {
+                post.views_count = res.views_count || (post.views_count || 0) + 1;
+                document.querySelectorAll('[data-view-post="' + post.id + '"]').forEach(function(el) {
+                    el.textContent = '👁️ ' + (post.views_count || 0);
+                });
+            }
+        }).catch(function() {});
+    }
+
+    // Pause all videos first
+    document.querySelectorAll('.slide video').forEach(function(v) {
+        try { v.onended = null; v.pause(); } catch (e) {}
+    });
+
+    var el = document.getElementById('slide-' + index);
+    if (!el) return;
+    var video = el.querySelector('video');
+
+    if (slide.mediaType === 'video' && video) {
+        video.muted = true;
+        var icon = document.getElementById('soundIcon-' + index);
+        if (icon) icon.textContent = '🔇';
+        try { video.currentTime = 0; } catch (e) {}
+        video.onended = function() {
+            nextSlide();
+        };
+        video.onerror = function() {
+            slideTimer = setTimeout(nextSlide, 30000);
+        };
+        var playPromise = video.play();
+        if (playPromise && playPromise.catch) {
+            playPromise.catch(function() {
+                slideTimer = setTimeout(nextSlide, 30000);
+            });
+        }
+    } else {
+        slideTimer = setTimeout(nextSlide, 30000);
+    }
+}
+
+function goToSlide(index) {
+    if (!allSlides.length) return;
+    if (index < 0) index = allSlides.length - 1;
+    if (index >= allSlides.length) index = 0;
+    currentSlideIndex = index;
+    var target = document.getElementById('slide-' + index);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+    onSlideActive(index);
+}
+
+function nextSlide() {
+    if (!allSlides.length) return;
+    goToSlide(currentSlideIndex + 1);
+}
+
+function prevSlide() {
+    if (!allSlides.length) return;
+    goToSlide(currentSlideIndex - 1);
+}
+
+function toggleTouch(slide) {
+    slide.classList.toggle('touched');
+    var video = slide.querySelector('video');
+    if (video) {
+        if (video.paused) {
+            video.play().catch(function() {});
+        } else {
+            video.pause();
+            clearTimeout(slideTimer);
+        }
+    }
+}
+
+function toggleSound(slideId, icon) {
+    var slide = document.getElementById(slideId);
+    if (!slide) return;
+    var video = slide.querySelector('video');
+    if (!video) return;
+    video.muted = !video.muted;
+    icon.textContent = video.muted ? '🔇' : '🔊';
+    if (video.paused) video.play().catch(function() {});
+}
+
+function updateCounter() {
+    document.getElementById('slideCounter').textContent = (allSlides.length ? (currentSlideIndex + 1) : 0) + ' / ' + allSlides.length;
+}
+
+function likePost(postId, btn) {
+    fetch(API_BASE + '/like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, postId: postId })
+    }).then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) {
+            btn.classList.toggle('liked', result.liked);
+            var ce = btn.parentElement.querySelector('.action-count');
+            if (ce) {
+                var num = parseInt(ce.textContent) || 0;
+                ce.textContent = result.liked ? num + 1 : Math.max(0, num - 1);
+            }
+            showToast(result.liked ? '❤️ Liked!' : 'Like removed');
+        }
+    });
+}
+
+function bookmarkPost(postId, btn) {
+    fetch(API_BASE + '/bookmarks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, postId: postId })
+    }).then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) {
+            btn.classList.toggle('bookmarked', result.bookmarked);
+            showToast(result.bookmarked ? '🔖 Bookmarked!' : 'Bookmark removed');
+        }
+    });
+}
+
+function sharePost() {
+    if (navigator.share) {
+        navigator.share({ title: 'Muse Post', url: window.location.href });
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).then(function() {
+            showToast('Link copied!');
+        });
+    } else {
+        showToast('Share this page URL');
+    }
+}
+
+function openComments(postId) {
+    showToast('💬 Comments open on Centre page');
+}
+
+function deleteSlide(postId) {
+    if (!confirm('Delete this post?')) return;
+    fetch(API_BASE + '/posts/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, postId: postId })
+    }).then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) {
+            showToast('Deleted 🗑️');
+            loadSlides();
+        }
+    });
+}
+
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.opacity = '1';
+    setTimeout(function() { t.style.opacity = '0'; }, 2000);
+}
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
