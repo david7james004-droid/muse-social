@@ -201,6 +201,52 @@ app.post('/api/posts/view', async (req, res) => {
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
+app.get('/api/post/:postId', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const post = await col('posts').findOne({ id: req.params.postId });
+        if (!post) return res.json({ success: false, error: 'Post not found' });
+        const u = await col('users').findOne({ id: post.user_id });
+        post.tag_name = u ? u.tag_name : 'unknown';
+        post.avatar = u ? u.avatar || '' : '';
+        post.country_flag = u ? u.country_flag || '' : '';
+        if (post.views_count === undefined) post.views_count = 0;
+        const comments = await col('comments').find({ post_id: post.id }).sort({ created_at: 1 }).toArray();
+        for (const c of comments) {
+            const cu = await col('users').findOne({ id: c.user_id });
+            c.tag_name = cu ? cu.tag_name : '?';
+            c.avatar = cu ? cu.avatar || '' : '';
+        }
+        res.json({ success: true, post, comments });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/posts/report', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, postId, reason } = req.body;
+        if (!userId || !postId) return res.json({ success: false, error: 'Missing fields' });
+        const post = await col('posts').findOne({ id: postId });
+        if (!post) return res.json({ success: false, error: 'Post not found' });
+        const reporter = await col('users').findOne({ id: userId });
+        const reported = await col('users').findOne({ id: post.user_id });
+        const existing = await col('disputes').findOne({ post_id: postId, reporter_id: userId, status: 'open' });
+        if (existing) return res.json({ success: true, message: 'Already reported' });
+        await col('disputes').insertOne({
+            id: uuidv4(),
+            post_id: postId,
+            reporter_id: userId,
+            reporter: reporter ? reporter.tag_name : 'unknown',
+            reported_user_id: post.user_id,
+            reported_user: reported ? reported.tag_name : 'unknown',
+            reason: reason || 'No reason provided',
+            status: 'open',
+            created_at: new Date().toISOString()
+        });
+        res.json({ success: true, message: 'Post reported to admin' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
 app.post('/api/posts/delete', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId } = req.body; const result = await col('posts').deleteOne({ id: postId, user_id: userId }); if (result.deletedCount === 0) return res.json({ success: false, error: 'Post not found or not yours' }); await col('likes').deleteMany({ post_id: postId }); await col('comments').deleteMany({ post_id: postId }); await col('bookmarks').deleteMany({ post_id: postId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -318,66 +364,62 @@ app.post('/api/notifications/read', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, notificationId } = req.body; if (notificationId) await col('notifications').updateOne({ id: notificationId, user_id: userId }, { $set: { is_read: true } }); else await col('notifications').updateMany({ user_id: userId }, { $set: { is_read: true } }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-// ==================== SEARCH, BOOKMARKS, WALLET, STORIES ====================
+// ==================== SEARCH ====================
 app.get('/api/search', async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
-
         const q = (req.query.q || '').trim();
         if (!q) return res.json({ success: true, users: [], posts: [] });
-
         const qNoHash = q.startsWith('#') ? q.substring(1) : q;
-
-        // 1. Match users by tag name
-        const users = await col('users').find({
-            tag_name: { $regex: escapeRegex(qNoHash), $options: 'i' }
-        }).limit(20).toArray();
-
+        const users = await col('users').find({ tag_name: { $regex: escapeRegex(qNoHash), $options: 'i' } }).limit(20).toArray();
         const matchingUserIds = users.map(u => u.id);
-
-        // 2. Match posts by text OR by author's tag name
         const postQuery = {
             $or: [
                 { text: { $regex: escapeRegex(q), $options: 'i' } },
                 { text: { $regex: escapeRegex(qNoHash), $options: 'i' } }
             ]
         };
-        if (matchingUserIds.length > 0) {
-            postQuery.$or.push({ user_id: { $in: matchingUserIds } });
-        }
-
-        const posts = await col('posts').find(postQuery)
-            .sort({ created_at: -1 })
-            .limit(30)
-            .toArray();
-
+        if (matchingUserIds.length > 0) postQuery.$or.push({ user_id: { $in: matchingUserIds } });
+        const posts = await col('posts').find(postQuery).sort({ created_at: -1 }).limit(30).toArray();
         for (let p of posts) {
             const u = await col('users').findOne({ id: p.user_id });
             p.tag_name = u ? u.tag_name : 'unknown';
             p.avatar = u ? u.avatar || '' : '';
             p.country_flag = u ? u.country_flag || '' : '';
         }
-
         res.json({
             success: true,
-            users: users.map(u => ({
-                id: u.id,
-                tag_name: u.tag_name,
-                avatar: u.avatar || '',
-                country_flag: u.country_flag || ''
-            })),
-            posts: posts
+            users: users.map(u => ({ id: u.id, tag_name: u.tag_name, avatar: u.avatar || '', country_flag: u.country_flag || '' })),
+            posts
         });
-    } catch (err) {
-        console.error('Search error:', err);
-        res.json({ success: false, error: err.message });
-    }
+    } catch (err) { console.error('Search error:', err); res.json({ success: false, error: err.message }); }
 });
 
+// ==================== BOOKMARKS ====================
 app.post('/api/bookmarks', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, postId } = req.body; const existing = await col('bookmarks').findOne({ user_id: userId, post_id: postId }); if (existing) { await col('bookmarks').deleteOne({ user_id: userId, post_id: postId }); return res.json({ success: true, bookmarked: false }); } await col('bookmarks').insertOne({ user_id: userId, post_id: postId, created_at: new Date().toISOString() }); res.json({ success: true, bookmarked: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
+app.get('/api/bookmarks/:userId', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const bms = await col('bookmarks').find({ user_id: req.params.userId }).sort({ created_at: -1 }).toArray();
+        const posts = [];
+        for (const b of bms) {
+            const p = await col('posts').findOne({ id: b.post_id });
+            if (p) {
+                const u = await col('users').findOne({ id: p.user_id });
+                p.tag_name = u ? u.tag_name : 'unknown';
+                p.avatar = u ? u.avatar || '' : '';
+                p.country_flag = u ? u.country_flag || '' : '';
+                posts.push(p);
+            }
+        }
+        res.json({ success: true, posts });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// ==================== WALLET ====================
 app.get('/api/wallet/:userId', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const user = await col('users').findOne({ id: req.params.userId }); const transactions = await col('wallet_transactions').find({ user_id: req.params.userId }).sort({ created_at: -1 }).limit(50).toArray(); res.json({ success: true, balance: user ? (user.muse_coins || 0) : 0, transactions }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -386,6 +428,7 @@ app.post('/api/wallet/send', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { fromUserId, toTagName, amount } = req.body; const amt = parseInt(amount); const sender = await col('users').findOne({ id: fromUserId }); if (!sender || (sender.muse_coins || 0) < amt) return res.json({ success: false, error: 'Insufficient coins' }); const receiver = await col('users').findOne({ tag_name: toTagName }); if (!receiver) return res.json({ success: false, error: 'User not found' }); await col('users').updateOne({ id: fromUserId }, { $inc: { muse_coins: -amt } }); await col('users').updateOne({ id: receiver.id }, { $inc: { muse_coins: amt } }); await col('wallet_transactions').insertOne({ id: uuidv4(), user_id: fromUserId, amount: -amt, type: 'send', description: 'Sent to ' + receiver.tag_name, created_at: new Date().toISOString() }); await col('wallet_transactions').insertOne({ id: uuidv4(), user_id: receiver.id, amount: amt, type: 'receive', description: 'Received from ' + sender.tag_name, created_at: new Date().toISOString() }); res.json({ success: true, newBalance: (sender.muse_coins || 0) - amt }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
+// ==================== STORIES ====================
 app.post('/api/stories', upload.single('story'), async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
@@ -496,10 +539,32 @@ app.post('/api/admin/disputes/:disputeId', checkAdmin, async (req, res) => {
         const { action } = req.body;
         const dispute = await col('disputes').findOne({ id: req.params.disputeId });
         if (!dispute) return res.json({ success: false, error: 'Dispute not found' });
+
+        if (action === 'delete_post' && dispute.post_id) {
+            await col('posts').deleteOne({ id: dispute.post_id });
+            await col('likes').deleteMany({ post_id: dispute.post_id });
+            await col('comments').deleteMany({ post_id: dispute.post_id });
+            await col('bookmarks').deleteMany({ post_id: dispute.post_id });
+        }
+
         if (action === 'block' && dispute.reported_user_id) {
             await col('users').updateOne({ id: dispute.reported_user_id }, { $set: { blocked: true } });
+            const badPosts = await col('posts').find({ user_id: dispute.reported_user_id }).toArray();
+            for (const p of badPosts) {
+                await col('posts').deleteOne({ id: p.id });
+                await col('likes').deleteMany({ post_id: p.id });
+                await col('comments').deleteMany({ post_id: p.id });
+                await col('bookmarks').deleteMany({ post_id: p.id });
+            }
         }
-        await col('disputes').updateOne({ id: dispute.id }, { $set: { status: 'resolved', resolution: action, resolved_at: new Date().toISOString() } });
+
+        await col('disputes').updateOne({ id: dispute.id }, {
+            $set: {
+                status: action === 'dismiss' ? 'dismissed' : 'resolved',
+                resolution: action,
+                resolved_at: new Date().toISOString()
+            }
+        });
         res.json({ success: true });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -573,6 +638,10 @@ app.post('/api/account/delete', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId } = req.body; await col('posts').deleteMany({ user_id: userId }); await col('likes').deleteMany({ user_id: userId }); await col('comments').deleteMany({ user_id: userId }); await col('friends').deleteMany({ $or: [{ user_id: userId }, { friend_id: userId }] }); await col('messages').deleteMany({ $or: [{ sender_id: userId }, { receiver_id: userId }] }); await col('notifications').deleteMany({ user_id: userId }); await col('bookmarks').deleteMany({ user_id: userId }); await col('users').deleteOne({ id: userId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
+// ==================== SHAREABLE REDIRECTS ====================
+app.get('/p/:postId', (req, res) => { res.redirect('/post.html?id=' + encodeURIComponent(req.params.postId)); });
+app.get('/u/:tagName', (req, res) => { res.redirect('/profile.html?user=' + encodeURIComponent(req.params.tagName)); });
+
 // ==================== ROUTING (ALL HTML PAGES) ====================
 app.get('/admin.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'admin.html')); });
 app.get('/index.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
@@ -593,6 +662,8 @@ app.get('/stories.html', (req, res) => { res.sendFile(path.join(__dirname, 'publ
 app.get('/search.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'search.html')); });
 app.get('/media-uploads.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'media-uploads.html')); });
 app.get('/settings.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'settings.html')); });
+app.get('/post.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'post.html')); });
+app.get('/bookmarks.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'bookmarks.html')); });
 
 app.get('*', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
