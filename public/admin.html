@@ -53,8 +53,9 @@
         .dispute-status { font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; }
         .status-pending { background: rgba(255,167,38,0.2); color: var(--warning); }
         .status-resolved { background: rgba(76,175,80,0.2); color: var(--success); }
+        .status-dismissed { background: rgba(255,107,107,0.2); color: var(--danger); }
         .dispute-text { font-size: 0.8rem; margin-bottom: 8px; line-height: 1.4; }
-        .dispute-actions { display: flex; gap: 6px; }
+        .dispute-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .activity-item { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.8rem; display: flex; gap: 10px; }
         .activity-icon { font-size: 1.2rem; flex-shrink: 0; }
         .activity-text { flex: 1; }
@@ -96,6 +97,7 @@
         <button class="admin-tab" data-panel="disputes">⚠️ Disputes</button>
         <button class="admin-tab" data-panel="activity">📊 Activity</button>
         <button class="admin-tab" data-panel="posts-panel">📝 Posts</button>
+        <button class="admin-tab" data-panel="password-resets">🔑 Password Resets</button>
     </div>
 
     <div class="admin-search"><input type="text" id="adminSearch" placeholder="Search users by tag name..."></div>
@@ -104,6 +106,7 @@
     <div class="admin-panel" id="panel-disputes"><div id="disputesList"><div class="empty-state"><div class="empty-state-icon">✅</div><h3>No open disputes</h3></div></div></div>
     <div class="admin-panel" id="panel-activity"><div id="activityList"><div class="empty-state"><div class="empty-state-icon">📊</div><h3>Loading activity...</h3></div></div></div>
     <div class="admin-panel" id="panel-posts-panel"><div id="postsPanelList"><div class="empty-state"><div class="empty-state-icon">📝</div><h3>Loading posts...</h3></div></div></div>
+    <div class="admin-panel" id="panel-password-resets"><div id="passwordResetsList"><div class="empty-state"><div class="empty-state-icon">🔑</div><h3>Loading reset requests...</h3></div></div></div>
 </div>
 
 <div class="modal-overlay" id="confirmModal">
@@ -125,18 +128,19 @@ var currentUser = null;
 var adminPassword = 'museadmin2026';
 var allUsers = [];
 var allPosts = [];
+var allPasswordResets = [];
 var pendingAction = null;
 
 document.addEventListener('DOMContentLoaded', function() {
     var stored = localStorage.getItem('muse_user');
     if (!stored) { window.location.href = 'login.html'; return; }
     currentUser = JSON.parse(stored);
-    
+
     if (currentUser.tag_name !== 'museadmin' && currentUser.tag_name !== 'admin') {
         var pass = prompt('Enter admin password:');
         if (pass !== adminPassword) { showToast('Access denied'); window.location.href = 'centre.html'; return; }
     }
-    
+
     setupUI();
     loadAllData();
 });
@@ -150,7 +154,7 @@ function setupUI() {
             document.getElementById('panel-' + this.dataset.panel).classList.add('active');
         });
     });
-    
+
     document.getElementById('adminSearch').addEventListener('input', debounce(function() { renderUsers(this.value); }, 300));
     document.getElementById('confirmCancel').addEventListener('click', function() { document.getElementById('confirmModal').classList.remove('active'); pendingAction = null; });
     document.getElementById('confirmOk').addEventListener('click', function() { if (pendingAction) pendingAction(); document.getElementById('confirmModal').classList.remove('active'); pendingAction = null; });
@@ -160,6 +164,12 @@ function loadAllData() {
     fetch(API_BASE + '/admin/users', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { allUsers = result.users || []; updateStats(); renderUsers(); } }).catch(function() {});
     fetch(API_BASE + '/admin/posts', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { allPosts = result.posts || []; updateStats(); renderPostsPanel(); renderActivity(); } }).catch(function() {});
     fetch(API_BASE + '/admin/disputes', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { renderDisputes(result.disputes || []); updateStats(); } }).catch(function() {});
+    fetch(API_BASE + '/admin/password-resets', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) {
+            allPasswordResets = result.requests || [];
+            renderPasswordResets();
+        }
+    }).catch(function() {});
 }
 
 function updateStats() {
@@ -215,6 +225,72 @@ function renderPostsPanel() {
         var user = allUsers.find(function(u) { return u.id === p.user_id; });
         return '<div class="dispute-card" style="border-left-color: var(--accent);"><div class="dispute-header"><span class="dispute-reporter">@' + escHtml(user ? user.tag_name : 'unknown') + '</span><span style="font-size:0.65rem;color:var(--text-muted);">' + timeAgo(p.created_at) + '</span></div><div class="dispute-text">' + escHtml(p.text || '(No text)') + '</div><div class="dispute-actions"><button class="action-btn btn-view">❤️ ' + (p.likes_count || 0) + '</button><button class="action-btn btn-view">💬 ' + (p.comments_count || 0) + '</button><button class="action-btn btn-delete" onclick="deletePost(\'' + p.id + '\')">🗑️ Delete</button></div></div>';
     }).join('');
+}
+
+function renderPasswordResets() {
+    var container = document.getElementById('passwordResetsList');
+    if (!allPasswordResets || !allPasswordResets.length) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔑</div><h3>No password reset requests</h3><p style="font-size:0.8rem;">Requests from the "Forgot password?" form appear here.</p></div>';
+        return;
+    }
+    container.innerHTML = allPasswordResets.map(function(req) {
+        var status = req.status || 'pending';
+        var statusClass = status === 'pending' ? 'status-pending' : (status === 'resolved' ? 'status-resolved' : 'status-dismissed');
+        var statusLabel = status === 'pending' ? '⏳ Pending' : (status === 'resolved' ? '✅ Resolved' : '✕ Dismissed');
+        var tempInfo = '';
+        if (status === 'resolved' && req.temp_password) {
+            tempInfo = '<div style="margin-top:6px;font-size:0.75rem;color:var(--success);"><strong>Temporary password:</strong> ' + escHtml(req.temp_password) + '</div>';
+        }
+        return '<div class="dispute-card ' + (status !== 'pending' ? 'resolved' : '') + '">' +
+            '<div class="dispute-header">' +
+                '<span class="dispute-reporter">@' + escHtml(req.tag_name || 'unknown') + '</span>' +
+                '<span class="dispute-status ' + statusClass + '">' + statusLabel + '</span>' +
+            '</div>' +
+            '<div class="dispute-text">' +
+                '<strong>Email:</strong> ' + escHtml(req.email || '—') + '<br>' +
+                '<strong>Phone:</strong> ' + escHtml(req.phone || '—') + '<br>' +
+                '<strong>User ID:</strong> <span style="font-size:0.7rem;color:var(--text-muted);">' + escHtml(req.user_id || '—') + '</span>' +
+            '</div>' +
+            '<div style="font-size:0.65rem;color:var(--text-muted);margin-bottom:8px;">Requested ' + timeAgo(req.created_at) + (req.resolved_at ? ' · Resolved ' + timeAgo(req.resolved_at) : '') + '</div>' +
+            tempInfo +
+            (status === 'pending' ?
+                '<div class="dispute-actions">' +
+                    '<button class="action-btn btn-unblock" onclick="resolvePasswordReset(\'' + req.id + '\', \'resolve\')">🔑 Reset Password</button>' +
+                    '<button class="action-btn btn-delete" onclick="resolvePasswordReset(\'' + req.id + '\', \'dismiss\')">✕ Dismiss</button>' +
+                '</div>'
+            : '') +
+        '</div>';
+    }).join('');
+}
+
+function resolvePasswordReset(requestId, action) {
+    var req = allPasswordResets.find(function(r) { return r.id === requestId; });
+    var name = req ? (req.tag_name || 'user') : 'user';
+    if (action === 'resolve') {
+        if (!confirm('Reset password for @' + name + '? A temporary password will be generated.')) return;
+    } else {
+        if (!confirm('Dismiss this reset request for @' + name + '?')) return;
+    }
+    fetch(API_BASE + '/admin/password-resets/' + requestId, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminPassword },
+        body: JSON.stringify({ action: action })
+    }).then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) {
+            if (action === 'resolve') {
+                var temp = result.temp_password || '(check server logs)';
+                showToast('Password reset for @' + name);
+                alert('Password reset for @' + name + '\n\nTemporary password: ' + temp + '\n\nGive this to the user. They can change it in Settings.');
+            } else {
+                showToast('Request dismissed');
+            }
+            loadAllData();
+        } else {
+            showToast(result.error || 'Failed');
+        }
+    }).catch(function() {
+        showToast('Cannot connect to server');
+    });
 }
 
 function toggleBlockUser(userId, block) {
@@ -276,5 +352,6 @@ function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d
 function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 3000); }
 function debounce(func, wait) { var timeout; return function() { var args = arguments, context = this; clearTimeout(timeout); timeout = setTimeout(function() { func.apply(context, args); }, wait); }; }
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
