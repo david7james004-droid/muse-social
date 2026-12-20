@@ -36,7 +36,23 @@
         .footer-text { font-size: 0.7rem; color: #999; margin-top: 1rem; }
         .loading-spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(173,216,230,0.3); border-top-color: #ADD8E6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .forgot-link { color: #ADD8E6; font-size: 0.75rem; text-decoration: none; display: block; margin-top: 8px; }
+        .forgot-link { color: #ADD8E6; font-size: 0.75rem; text-decoration: none; display: block; margin-top: 8px; background: none; border: none; cursor: pointer; font-family: inherit; }
+
+        /* Forgot password modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #404040; border-radius: 16px; padding: 24px; width: 100%; max-width: 400px; text-align: left; max-height: 90vh; overflow-y: auto; }
+        .modal-box h3 { color: #ADD8E6; margin-bottom: 8px; text-align: center; font-size: 1.1rem; }
+        .modal-box p.sub { color: #999; font-size: 0.8rem; text-align: center; margin-bottom: 16px; line-height: 1.4; }
+        .modal-box .input-group { margin-bottom: 10px; }
+        .modal-box .input-group input { border-radius: 12px; }
+        .modal-box label { display: block; color: #999; font-size: 0.75rem; margin-bottom: 4px; }
+        .modal-buttons { display: flex; gap: 8px; margin-top: 16px; }
+        .btn-save { flex: 1; padding: 10px; background: #ADD8E6; color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .btn-cancel { flex: 1; padding: 10px; background: transparent; border: 1px solid #666; color: #999; border-radius: 20px; cursor: pointer; font-family: inherit; }
+        .forgot-msg { font-size: 0.8rem; margin-top: 10px; text-align: center; display: none; }
+        .forgot-msg.ok { color: #4CAF50; display: block; }
+        .forgot-msg.err { color: #FF6B6B; display: block; }
     </style>
 </head>
 <body>
@@ -56,22 +72,54 @@
             </div>
             <p class="error-msg" id="loginError">Invalid tag name or password</p>
             <button class="btn-login" id="btnLogin"><span id="loginText">Sign In</span><div class="loading-spinner" id="loginSpinner"></div></button>
-            <a href="#" class="forgot-link" onclick="alert('Password reset coming soon!')">Forgot password?</a>
+            <button class="forgot-link" id="forgotLink" type="button">Forgot password?</button>
         </div>
         <p class="register-link">Don't have an account? <a href="register.html">Create one</a></p>
         <p class="register-link"><a href="index.html">← Continue without account</a></p>
         <p class="footer-text">&copy; 2026 Muse Social-Media by Amusement Inc. All rights reserved.</p>
     </div>
+
+    <!-- Forgot password modal -->
+    <div class="modal-overlay" id="forgotModal">
+        <div class="modal-box">
+            <h3>Recover Account</h3>
+            <p class="sub">Enter the email address, phone number, and memorable word you set on your account. Muse admin will reset your password.</p>
+            <div class="input-group">
+                <label>Tag Name (optional)</label>
+                <input type="text" id="forgotTagName" placeholder="@tag name" maxlength="30" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Email Address *</label>
+                <input type="email" id="forgotEmail" placeholder="you@example.com" autocomplete="email">
+            </div>
+            <div class="input-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="forgotPhone" placeholder="+44 7700 900000" autocomplete="tel">
+            </div>
+            <div class="input-group">
+                <label>Memorable Word *</label>
+                <input type="text" id="forgotMemorable" placeholder="Your memorable word" autocomplete="off">
+            </div>
+            <p class="forgot-msg" id="forgotMsg"></p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" id="forgotCancelBtn" type="button">Cancel</button>
+                <button class="btn-save" id="forgotSubmitBtn" type="button">Send Request</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         var API_BASE = '/api';
 
-        // Auto-fill if remembered
+        // Auto-fill remembered tag
         (function() {
             var remembered = localStorage.getItem('muse_remembered');
             if (remembered) {
-                var data = JSON.parse(remembered);
-                document.getElementById('loginTagName').value = data.tagName || '';
-                document.getElementById('rememberMe').checked = true;
+                try {
+                    var data = JSON.parse(remembered);
+                    document.getElementById('loginTagName').value = data.tagName || '';
+                    document.getElementById('rememberMe').checked = true;
+                } catch(e) {}
             }
         })();
 
@@ -91,7 +139,6 @@
                 var data = await response.json();
                 if (data.success) {
                     localStorage.setItem('muse_user', JSON.stringify(data.user));
-                    // Remember me
                     if (rememberMe) {
                         localStorage.setItem('muse_remembered', JSON.stringify({ tagName: tagName }));
                     } else {
@@ -107,7 +154,77 @@
             btn.disabled = false; text.style.display = 'inline'; spinner.style.display = 'none';
         });
 
-        document.addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('btnLogin').click(); });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('forgotModal').classList.contains('active')) {
+                    document.getElementById('forgotSubmitBtn').click();
+                } else {
+                    document.getElementById('btnLogin').click();
+                }
+            }
+            if (e.key === 'Escape') document.getElementById('forgotModal').classList.remove('active');
+        });
+
+        // Forgot password modal
+        document.getElementById('forgotLink').addEventListener('click', function() {
+            document.getElementById('forgotMsg').className = 'forgot-msg';
+            document.getElementById('forgotMsg').textContent = '';
+            document.getElementById('forgotModal').classList.add('active');
+            var remembered = localStorage.getItem('muse_remembered');
+            if (remembered) {
+                try { document.getElementById('forgotTagName').value = JSON.parse(remembered).tagName || ''; } catch(e) {}
+            } else {
+                document.getElementById('forgotTagName').value = document.getElementById('loginTagName').value.trim();
+            }
+            document.getElementById('forgotEmail').focus();
+        });
+        document.getElementById('forgotCancelBtn').addEventListener('click', function() {
+            document.getElementById('forgotModal').classList.remove('active');
+        });
+        document.getElementById('forgotModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        document.getElementById('forgotSubmitBtn').addEventListener('click', async function() {
+            var tagName = document.getElementById('forgotTagName').value.trim();
+            var email = document.getElementById('forgotEmail').value.trim();
+            var phone = document.getElementById('forgotPhone').value.trim();
+            var memorableWord = document.getElementById('forgotMemorable').value.trim();
+            var msg = document.getElementById('forgotMsg');
+            msg.className = 'forgot-msg'; msg.textContent = '';
+
+            if (!email || !phone || !memorableWord) {
+                msg.textContent = 'Please enter email, phone number, and memorable word.';
+                msg.className = 'forgot-msg err';
+                return;
+            }
+
+            var btn = this;
+            btn.disabled = true; btn.textContent = 'Sending...';
+            try {
+                var res = await fetch(API_BASE + '/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tagName: tagName, email: email, phone: phone, memorableWord: memorableWord })
+                });
+                var result = await res.json();
+                if (result.success) {
+                    msg.textContent = result.message || 'Reset request submitted. An admin will reset your password shortly.';
+                    msg.className = 'forgot-msg ok';
+                    document.getElementById('forgotEmail').value = '';
+                    document.getElementById('forgotPhone').value = '';
+                    document.getElementById('forgotMemorable').value = '';
+                } else {
+                    msg.textContent = result.error || 'Details do not match any account';
+                    msg.className = 'forgot-msg err';
+                }
+            } catch (err) {
+                msg.textContent = 'Cannot connect to server';
+                msg.className = 'forgot-msg err';
+            }
+            btn.disabled = false; btn.textContent = 'Send Request';
+        });
     </script>
+    <script src="i18n.js"></script>
 </body>
 </html>
