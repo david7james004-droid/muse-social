@@ -25,9 +25,6 @@
         .stat-card { background: var(--bg-card); border-radius: var(--radius-sm); padding: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
         .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
         .stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
-        .stat-card.warning .stat-value { color: var(--warning); }
-        .stat-card.danger .stat-value { color: var(--danger); }
-        .stat-card.success .stat-value { color: var(--success); }
         .admin-tabs { display: flex; gap: 4px; padding: 0 16px; margin-bottom: 12px; overflow-x: auto; }
         .admin-tab { padding: 8px 14px; background: rgba(255,255,255,0.04); border: 1px solid #555; border-radius: 20px; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; white-space: nowrap; font-family: inherit; transition: all 0.2s; }
         .admin-tab.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 600; }
@@ -35,12 +32,11 @@
         .admin-panel.active { display: block; }
         .admin-search { padding: 0 16px 12px; }
         .admin-search input { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.08); border: 2px solid #666; border-radius: 25px; color: #fff; font-size: 0.9rem; font-family: inherit; outline: none; }
-        .admin-search input:focus { border-color: var(--gold); }
         .user-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
         .user-table th { text-align: left; padding: 8px 6px; color: var(--accent); font-size: 0.65rem; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .user-table td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.03); }
         .user-table .user-av { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 0.65rem; margin-right: 6px; vertical-align: middle; }
-        .action-btn { padding: 4px 10px; border-radius: 12px; border: none; cursor: pointer; font-size: 0.65rem; font-weight: 600; font-family: inherit; margin: 1px; }
+        .action-btn { padding: 4px 10px; border-radius: 12px; border: none; cursor: pointer; font-size: 0.65rem; font-weight: 600; font-family: inherit; margin: 1px; text-decoration: none; }
         .btn-block { background: var(--danger); color: #fff; }
         .btn-unblock { background: var(--success); color: #fff; }
         .btn-reset { background: var(--warning); color: #000; }
@@ -48,7 +44,7 @@
         .btn-view { background: var(--accent); color: #000; }
         .dispute-card { background: var(--bg-card); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 8px; border-left: 3px solid var(--warning); }
         .dispute-card.resolved { border-left-color: var(--success); opacity: 0.7; }
-        .dispute-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .dispute-header { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 6px; }
         .dispute-reporter { color: var(--accent); font-weight: 600; font-size: 0.8rem; }
         .dispute-status { font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; }
         .status-pending { background: rgba(255,167,38,0.2); color: var(--warning); }
@@ -64,26 +60,21 @@
         .empty-state-icon { font-size: 3rem; margin-bottom: 12px; }
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
         .modal-overlay.active { display: flex; }
-        .modal-box { background: var(--bg-darker); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 400px; }
+        .modal-box { background: var(--bg-darker); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
         .modal-box h3 { color: var(--accent); margin-bottom: 16px; text-align: center; }
         .modal-buttons { display: flex; gap: 8px; margin-top: 16px; }
         .btn-save { flex: 1; padding: 10px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-family: inherit; }
         .btn-cancel { flex: 1; padding: 10px; background: transparent; border: 1px solid #666; color: var(--text-muted); border-radius: 20px; cursor: pointer; font-family: inherit; }
         #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-
         .admin-gate { position: fixed; inset: 0; background: #606060; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .gate-box { background: #404040; border-radius: 16px; padding: 24px; width: 100%; max-width: 360px; text-align: center; }
         .gate-box h2 { color: #ADD8E6; margin-bottom: 8px; font-size: 1.2rem; }
         .gate-box p { color: #999; font-size: 0.85rem; margin-bottom: 16px; line-height: 1.4; }
         .gate-box input { width: 100%; padding: 12px 14px; border: 2px solid #666; border-radius: 12px; background: rgba(255,255,255,0.08); color: #fff; font-size: 1rem; outline: none; margin-bottom: 10px; font-family: inherit; }
-        .gate-box input:focus { border-color: #ADD8E6; }
         .gate-error { color: #FF6B6B; font-size: 0.8rem; min-height: 18px; margin-bottom: 10px; display: none; }
         .gate-btn { width: 100%; padding: 12px; background: #ADD8E6; color: #000; border: none; border-radius: 25px; font-weight: 600; cursor: pointer; font-size: 1rem; font-family: inherit; }
-        .gate-btn:hover { background: #9EC5D6; }
         .gate-back { display: block; margin-top: 14px; color: #999; font-size: 0.8rem; text-decoration: none; }
-        .gate-back:hover { color: #ADD8E6; }
-
-        @media (max-width: 480px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        .admin-item-img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #333; }
     </style>
 </head>
 <body>
@@ -110,11 +101,11 @@
         <div class="nav-right"><span class="admin-badge">ADMIN</span></div>
     </header>
 
-    <div class="stats-grid" id="statsGrid">
+    <div class="stats-grid">
         <div class="stat-card"><div class="stat-value" id="statUsers">0</div><div class="stat-label">Total Users</div></div>
         <div class="stat-card"><div class="stat-value" id="statPosts">0</div><div class="stat-label">Total Posts</div></div>
-        <div class="stat-card warning"><div class="stat-value" id="statDisputes">0</div><div class="stat-label">Open Disputes</div></div>
-        <div class="stat-card success"><div class="stat-value" id="statToday">0</div><div class="stat-label">Active Today</div></div>
+        <div class="stat-card"><div class="stat-value" id="statDisputes">0</div><div class="stat-label">Open Disputes</div></div>
+        <div class="stat-card"><div class="stat-value" id="statToday">0</div><div class="stat-label">Active Today</div></div>
     </div>
 
     <div class="admin-tabs">
@@ -122,16 +113,22 @@
         <button class="admin-tab" data-panel="disputes">⚠️ Disputes</button>
         <button class="admin-tab" data-panel="activity">📊 Activity</button>
         <button class="admin-tab" data-panel="posts-panel">📝 Posts</button>
-        <button class="admin-tab" data-panel="password-resets">🔑 Password Resets</button>
+        <button class="admin-tab" data-panel="groups">👥 Groups</button>
+        <button class="admin-tab" data-panel="events">🎫 Events</button>
+        <button class="admin-tab" data-panel="polls">📊 Polls</button>
+        <button class="admin-tab" data-panel="password-resets">🔑 Resets</button>
     </div>
 
     <div class="admin-search"><input type="text" id="adminSearch" placeholder="Search users by tag name..."></div>
 
-    <div class="admin-panel active" id="panel-users"><div id="usersList"><div class="empty-state"><div class="empty-state-icon">👥</div><h3>Loading users...</h3></div></div></div>
-    <div class="admin-panel" id="panel-disputes"><div id="disputesList"><div class="empty-state"><div class="empty-state-icon">✅</div><h3>No open disputes</h3></div></div></div>
-    <div class="admin-panel" id="panel-activity"><div id="activityList"><div class="empty-state"><div class="empty-state-icon">📊</div><h3>Loading activity...</h3></div></div></div>
-    <div class="admin-panel" id="panel-posts-panel"><div id="postsPanelList"><div class="empty-state"><div class="empty-state-icon">📝</div><h3>Loading posts...</h3></div></div></div>
-    <div class="admin-panel" id="panel-password-resets"><div id="passwordResetsList"><div class="empty-state"><div class="empty-state-icon">🔑</div><h3>Loading reset requests...</h3></div></div></div>
+    <div class="admin-panel active" id="panel-users"><div id="usersList"><div class="empty-state">Loading users...</div></div></div>
+    <div class="admin-panel" id="panel-disputes"><div id="disputesList"><div class="empty-state">Loading disputes...</div></div></div>
+    <div class="admin-panel" id="panel-activity"><div id="activityList"><div class="empty-state">Loading activity...</div></div></div>
+    <div class="admin-panel" id="panel-posts-panel"><div id="postsPanelList"><div class="empty-state">Loading posts...</div></div></div>
+    <div class="admin-panel" id="panel-groups"><div id="groupsAdminList"><div class="empty-state">Loading groups...</div></div></div>
+    <div class="admin-panel" id="panel-events"><div id="eventsAdminList"><div class="empty-state">Loading events...</div></div></div>
+    <div class="admin-panel" id="panel-polls"><div id="pollsAdminList"><div class="empty-state">Loading polls...</div></div></div>
+    <div class="admin-panel" id="panel-password-resets"><div id="passwordResetsList"><div class="empty-state">Loading reset requests...</div></div></div>
 </div>
 
 <div class="modal-overlay" id="confirmModal">
@@ -145,6 +142,14 @@
     </div>
 </div>
 
+<div class="modal-overlay" id="contextModal">
+    <div class="modal-box">
+        <h3 id="contextTitle">Group Context</h3>
+        <div id="contextContent" style="max-height:60vh;overflow-y:auto;text-align:left;font-size:0.8rem;"></div>
+        <div class="modal-buttons"><button class="btn-save" id="contextCloseBtn">Close</button></div>
+    </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -153,6 +158,9 @@ var currentUser = null;
 var adminPassword = 'museadmin2026';
 var allUsers = [];
 var allPosts = [];
+var allGroups = [];
+var allEvents = [];
+var allPolls = [];
 var allPasswordResets = [];
 var pendingAction = null;
 
@@ -160,40 +168,24 @@ document.addEventListener('DOMContentLoaded', function() {
     var stored = localStorage.getItem('muse_user');
     if (!stored) { window.location.href = 'login.html'; return; }
     currentUser = JSON.parse(stored);
-
-    if (currentUser.tag_name === 'museadmin' || currentUser.tag_name === 'admin') {
-        unlockDashboard();
-        return;
-    }
-
+    if (currentUser.tag_name === 'museadmin' || currentUser.tag_name === 'admin') { unlockDashboard(); return; }
     document.getElementById('gatePassword').focus();
     document.getElementById('gateUnlockBtn').addEventListener('click', tryUnlock);
-    document.getElementById('gatePassword').addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') tryUnlock();
-    });
+    document.getElementById('gatePassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') tryUnlock(); });
 });
 
 function tryUnlock() {
     var val = document.getElementById('gatePassword').value;
     var err = document.getElementById('gateError');
-    if (val === adminPassword) {
-        err.style.display = 'none';
-        unlockDashboard();
-    } else {
-        err.textContent = 'Incorrect password';
-        err.style.display = 'block';
-        document.getElementById('gatePassword').value = '';
-        document.getElementById('gatePassword').focus();
-    }
+    if (val === adminPassword) { err.style.display = 'none'; unlockDashboard(); }
+    else { err.textContent = 'Incorrect password'; err.style.display = 'block'; document.getElementById('gatePassword').value = ''; document.getElementById('gatePassword').focus(); }
 }
-
 function unlockDashboard() {
     document.getElementById('adminGate').style.display = 'none';
     document.getElementById('appContainer').style.display = 'block';
     setupUI();
     loadAllData();
 }
-
 function setupUI() {
     document.querySelectorAll('.admin-tab').forEach(function(tab) {
         tab.addEventListener('click', function() {
@@ -203,229 +195,171 @@ function setupUI() {
             document.getElementById('panel-' + this.dataset.panel).classList.add('active');
         });
     });
-
     document.getElementById('adminSearch').addEventListener('input', debounce(function() { renderUsers(this.value); }, 300));
     document.getElementById('confirmCancel').addEventListener('click', function() { document.getElementById('confirmModal').classList.remove('active'); pendingAction = null; });
     document.getElementById('confirmOk').addEventListener('click', function() { if (pendingAction) pendingAction(); document.getElementById('confirmModal').classList.remove('active'); pendingAction = null; });
+    document.getElementById('contextCloseBtn').addEventListener('click', function() { document.getElementById('contextModal').classList.remove('active'); });
+    document.getElementById('contextModal').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
 }
-
 function loadAllData() {
+    var headers = { 'x-admin-key': adminPassword };
     Promise.all([
-        fetch(API_BASE + '/admin/users', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }),
-        fetch(API_BASE + '/admin/posts', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }),
-        fetch(API_BASE + '/admin/disputes', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).catch(function() { return { success: false }; }),
-        fetch(API_BASE + '/admin/password-resets', { headers: { 'x-admin-key': adminPassword } }).then(function(r) { return r.json(); }).catch(function() { return { success: false }; })
+        fetch(API_BASE + '/admin/users', { headers: headers }).then(function(r){return r.json();}),
+        fetch(API_BASE + '/admin/posts', { headers: headers }).then(function(r){return r.json();}),
+        fetch(API_BASE + '/admin/disputes', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
+        fetch(API_BASE + '/admin/password-resets', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
+        fetch(API_BASE + '/admin/groups', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
+        fetch(API_BASE + '/admin/events', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
+        fetch(API_BASE + '/admin/polls', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};})
     ]).then(function(results) {
         if (results[0].success) allUsers = results[0].users || [];
         if (results[1].success) allPosts = results[1].posts || [];
         var disputes = results[2].success ? (results[2].disputes || []) : [];
         allPasswordResets = results[3].success ? (results[3].requests || []) : [];
-
+        allGroups = results[4].success ? (results[4].groups || []) : [];
+        allEvents = results[5].success ? (results[5].events || []) : [];
+        allPolls = results[6].success ? (results[6].polls || []) : [];
         updateStats();
         renderUsers();
         renderDisputes(disputes);
         renderActivity();
         renderPostsPanel();
+        renderGroupsAdmin();
+        renderEventsAdmin();
+        renderPollsAdmin();
         renderPasswordResets();
-    }).catch(function() {
-        showToast('Failed to load admin data');
-    });
+    }).catch(function() { showToast('Failed to load admin data'); });
 }
-
-function getUserDisplayName(userId) {
-    if (!userId) return '@unknown';
-    var user = allUsers.find(function(u) { return u.id === userId; });
-    if (user && user.tag_name) return '@' + user.tag_name;
-    return '@unknown (' + String(userId).slice(0, 10) + '…)';
-}
-function getUserTag(userId) {
-    var user = allUsers.find(function(u) { return u.id === userId; });
-    return user ? user.tag_name : '';
-}
-
-function updateStats() {
-    document.getElementById('statUsers').textContent = allUsers.length;
-    document.getElementById('statPosts').textContent = allPosts.length;
-    var today = new Date().toISOString().split('T')[0];
-    document.getElementById('statToday').textContent = allPosts.filter(function(p) { return (p.created_at || '').startsWith(today); }).length;
-}
-
+function getUserDisplayName(userId) { if (!userId) return '@unknown'; var u = allUsers.find(function(x){return x.id===userId;}); if (u && u.tag_name) return '@'+u.tag_name; return '@unknown ('+String(userId).slice(0,8)+'…)'; }
+function getUserTag(userId) { var u = allUsers.find(function(x){return x.id===userId;}); return u ? u.tag_name : ''; }
+function updateStats() { document.getElementById('statUsers').textContent = allUsers.length; document.getElementById('statPosts').textContent = allPosts.length; var today = new Date().toISOString().split('T')[0]; document.getElementById('statToday').textContent = allPosts.filter(function(p){return (p.created_at||'').startsWith(today);}).length; }
 function renderUsers(filter) {
-    var container = document.getElementById('usersList');
-    var users = allUsers;
-    if (filter) { users = users.filter(function(u) { return (u.tag_name || '').toLowerCase().indexOf(filter.toLowerCase()) !== -1; }); }
-    if (!users.length) { container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><h3>No users found</h3></div>'; return; }
-    container.innerHTML = '<table class="user-table"><thead><tr><th>User</th><th>Posts</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
-        users.map(function(u) {
-            var postCount = allPosts.filter(function(p) { return p.user_id === u.id; }).length;
-            var joinDate = u.join_date ? new Date(u.join_date).toLocaleDateString('en-GB') : 'Unknown';
-            var isBlocked = u.blocked ? true : false;
-            return '<tr><td><span class="user-av">' + (u.tag_name || '?')[0].toUpperCase() + '</span>@' + escHtml(u.tag_name || 'unknown') + '</td><td>' + postCount + '</td><td>' + joinDate + '</td><td><span style="color:' + (isBlocked ? 'var(--danger)' : 'var(--success)') + ';">' + (isBlocked ? '🚫 Blocked' : '✅ Active') + '</span></td><td>' +
-                '<button class="action-btn btn-reset" onclick="resetUserPassword(\'' + u.id + '\')">🔑</button>' +
-                (isBlocked ? '<button class="action-btn btn-unblock" onclick="toggleBlockUser(\'' + u.id + '\', false)">Unblock</button>' : '<button class="action-btn btn-block" onclick="toggleBlockUser(\'' + u.id + '\', true)">Block</button>') +
-                '<button class="action-btn btn-delete" onclick="deleteUser(\'' + u.id + '\')">🗑️</button></td></tr>';
-        }).join('') + '</tbody></table>';
+    var container = document.getElementById('usersList'); var users = allUsers;
+    if (filter) users = users.filter(function(u){return (u.tag_name||'').toLowerCase().indexOf(filter.toLowerCase()) !== -1;});
+    if (!users.length) { container.innerHTML = '<div class="empty-state">No users found</div>'; return; }
+    container.innerHTML = '<table class="user-table"><thead><tr><th>User</th><th>Posts</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>' + users.map(function(u){
+        var postCount = allPosts.filter(function(p){return p.user_id===u.id;}).length;
+        var joinDate = u.join_date ? new Date(u.join_date).toLocaleDateString('en-GB') : 'Unknown';
+        var isBlocked = u.blocked ? true : false;
+        return '<tr><td><span class="user-av">'+(u.tag_name||'?')[0].toUpperCase()+'</span>@'+escHtml(u.tag_name||'unknown')+'</td><td>'+postCount+'</td><td>'+joinDate+'</td><td><span style="color:'+(isBlocked?'var(--danger)':'var(--success)')+';">'+(isBlocked?'🚫 Blocked':'✅ Active')+'</span></td><td>'+
+            '<button class="action-btn btn-reset" onclick="resetUserPassword(\''+u.id+'\')">🔑</button>'+
+            (isBlocked ? '<button class="action-btn btn-unblock" onclick="toggleBlockUser(\''+u.id+'\',false)">Unblock</button>' : '<button class="action-btn btn-block" onclick="toggleBlockUser(\''+u.id+'\',true)">Block</button>')+
+            '<button class="action-btn btn-delete" onclick="deleteUser(\''+u.id+'\')">🗑️</button></td></tr>';
+    }).join('') + '</tbody></table>';
 }
-
 function renderDisputes(disputes) {
     var container = document.getElementById('disputesList');
-    var openDisputes = disputes.filter(function(d) { return d.status === 'open'; });
-    document.getElementById('statDisputes').textContent = openDisputes.length;
-    if (!disputes.length) { container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><h3>No disputes</h3></div>'; return; }
-    container.innerHTML = disputes.map(function(d) {
+    document.getElementById('statDisputes').textContent = disputes.filter(function(d){return d.status==='open';}).length;
+    if (!disputes.length) { container.innerHTML = '<div class="empty-state">No disputes</div>'; return; }
+    container.innerHTML = disputes.map(function(d){
         var statusClass = d.status === 'open' ? 'status-pending' : (d.status === 'dismissed' ? 'status-dismissed' : 'status-resolved');
         var statusLabel = d.status === 'open' ? '⚠️ Open' : (d.status === 'dismissed' ? '✕ Dismissed' : '✅ Resolved');
-        var viewLink = d.post_id ? '<div style="margin-bottom:6px;"><a href="post.html?id=' + encodeURIComponent(d.post_id) + '" target="_blank" style="color:var(--accent);font-size:0.75rem;text-decoration:none;">View reported post →</a></div>' : '';
-        return '<div class="dispute-card ' + (d.status !== 'open' ? 'resolved' : '') + '">' +
-            '<div class="dispute-header"><span class="dispute-reporter">Reporter: @' + escHtml(d.reporter || 'unknown') + '</span><span class="dispute-status ' + statusClass + '">' + statusLabel + '</span></div>' +
-            '<div class="dispute-text"><strong>Reported:</strong> @' + escHtml(d.reported_user || 'unknown') + '<br><strong>Reason:</strong> ' + escHtml(d.reason || 'No reason') + '</div>' +
-            viewLink +
-            '<div style="font-size:0.65rem;color:var(--text-muted);margin-bottom:8px;">' + timeAgo(d.created_at) + '</div>' +
-            (d.status === 'open' ?
-                '<div class="dispute-actions">' +
-                    '<button class="action-btn btn-delete" onclick="resolveDispute(\'' + d.id + '\', \'delete_post\')">🗑️ Delete Post</button>' +
-                    '<button class="action-btn btn-block" onclick="resolveDispute(\'' + d.id + '\', \'block\')">🚫 Block User</button>' +
-                    '<button class="action-btn btn-view" onclick="resolveDispute(\'' + d.id + '\', \'warn\')">⚠️ Warn</button>' +
-                    '<button class="action-btn btn-unblock" onclick="resolveDispute(\'' + d.id + '\', \'dismiss\')">✕ Dismiss</button>' +
-                '</div>' : '') +
+        var viewLink = '';
+        if (d.post_id) viewLink = '<div style="margin-bottom:6px;"><a href="post.html?id=' + encodeURIComponent(d.post_id) + '" target="_blank" style="color:var(--accent);font-size:0.75rem;text-decoration:none;">View reported post →</a></div>';
+        if (d.poll_id) viewLink = '<div style="margin-bottom:6px;"><a href="polls.html?poll=' + encodeURIComponent(d.poll_id) + '" target="_blank" style="color:var(--accent);font-size:0.75rem;text-decoration:none;">View reported poll →</a></div>';
+        var actionButtons = '';
+        if (d.status === 'open') {
+            if (d.post_id) actionButtons += '<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_post\')">🗑️ Delete Post</button>';
+            if (d.poll_id) actionButtons += '<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_poll\')">🗑️ Delete Poll</button>';
+            actionButtons += '<button class="action-btn btn-block" onclick="resolveDispute(\''+d.id+'\',\'block\')">🚫 Block User</button>'+
+                '<button class="action-btn btn-view" onclick="resolveDispute(\''+d.id+'\',\'warn\')">⚠️ Warn</button>'+
+                '<button class="action-btn btn-unblock" onclick="resolveDispute(\''+d.id+'\',\'dismiss\')">✕ Dismiss</button>';
+        }
+        return '<div class="dispute-card '+(d.status!=='open'?'resolved':'')+'">'+
+            '<div class="dispute-header"><span class="dispute-reporter">Reporter: @'+escHtml(d.reporter||'unknown')+'</span><span class="dispute-status '+statusClass+'">'+statusLabel+'</span></div>'+
+            '<div class="dispute-text"><strong>Reported:</strong> @'+escHtml(d.reported_user||'unknown')+'<br><strong>Reason:</strong> '+escHtml(d.reason||'No reason')+'</div>'+
+            viewLink + '<div style="font-size:0.65rem;color:var(--text-muted);margin-bottom:8px;">'+timeAgo(d.created_at)+'</div>'+
+            (actionButtons ? '<div class="dispute-actions">'+actionButtons+'</div>' : '')+
         '</div>';
     }).join('');
 }
-
 function renderActivity() {
-    var container = document.getElementById('activityList');
-    var recent = allPosts.slice().sort(function(a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 30);
-    if (!recent.length) { container.innerHTML = '<div class="empty-state"><h3>No activity yet</h3></div>'; return; }
-    container.innerHTML = recent.map(function(p) {
-        var display = getUserDisplayName(p.user_id);
-        return '<div class="activity-item"><div class="activity-icon">📝</div><div class="activity-text"><strong>' + escHtml(display) + '</strong> posted: "' + escHtml((p.text || '').substring(0, 60)) + (p.text && p.text.length > 60 ? '...' : '') + '"</div><div class="activity-time">' + timeAgo(p.created_at) + '</div></div>';
-    }).join('');
+    var c = document.getElementById('activityList');
+    var recent = allPosts.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,30);
+    if (!recent.length) { c.innerHTML = '<div class="empty-state">No activity</div>'; return; }
+    c.innerHTML = recent.map(function(p){ return '<div class="activity-item"><div class="activity-icon">📝</div><div class="activity-text"><strong>'+escHtml(getUserDisplayName(p.user_id))+'</strong> posted: "'+escHtml((p.text||'').substring(0,60))+(p.text&&p.text.length>60?'...':'')+'"</div><div class="activity-time">'+timeAgo(p.created_at)+'</div></div>'; }).join('');
 }
-
 function renderPostsPanel() {
-    var container = document.getElementById('postsPanelList');
-    var recent = allPosts.slice().sort(function(a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 20);
-    if (!recent.length) { container.innerHTML = '<div class="empty-state"><h3>No posts</h3></div>'; return; }
-    container.innerHTML = recent.map(function(p) {
-        var display = getUserDisplayName(p.user_id);
+    var c = document.getElementById('postsPanelList');
+    var recent = allPosts.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,20);
+    if (!recent.length) { c.innerHTML = '<div class="empty-state">No posts</div>'; return; }
+    c.innerHTML = recent.map(function(p){
         var tag = getUserTag(p.user_id);
-        var profileLink = tag ? ' <a href="profile.html?user=' + escHtml(tag) + '" target="_blank" style="color:var(--accent);font-size:0.7rem;text-decoration:none;">(view profile)</a>' : '';
-        return '<div class="dispute-card" style="border-left-color: var(--accent);"><div class="dispute-header"><span class="dispute-reporter">' + escHtml(display) + profileLink + '</span><span style="font-size:0.65rem;color:var(--text-muted);">' + timeAgo(p.created_at) + '</span></div><div class="dispute-text">' + escHtml(p.text || '(No text)') + '</div><div class="dispute-actions"><button class="action-btn btn-view">❤️ ' + (p.likes_count || 0) + '</button><button class="action-btn btn-view">💬 ' + (p.comments_count || 0) + '</button><a href="post.html?id=' + encodeURIComponent(p.id) + '" target="_blank" class="action-btn btn-view" style="text-decoration:none;">👁️ View</a><button class="action-btn btn-delete" onclick="deletePost(\'' + p.id + '\')">🗑️ Delete</button></div></div>';
+        var profileLink = tag ? ' <a href="profile.html?user='+escHtml(tag)+'" target="_blank" style="color:var(--accent);font-size:0.7rem;text-decoration:none;">(view profile)</a>' : '';
+        return '<div class="dispute-card" style="border-left-color:var(--accent);"><div class="dispute-header"><span class="dispute-reporter">'+escHtml(getUserDisplayName(p.user_id))+profileLink+'</span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(p.created_at)+'</span></div><div class="dispute-text">'+escHtml(p.text||'(No text)')+'</div><div class="dispute-actions"><button class="action-btn btn-view">❤️ '+(p.likes_count||0)+'</button><button class="action-btn btn-view">💬 '+(p.comments_count||0)+'</button><a href="post.html?id='+encodeURIComponent(p.id)+'" target="_blank" class="action-btn btn-view">👁️ View</a><button class="action-btn btn-delete" onclick="deletePost(\''+p.id+'\')">🗑️ Delete</button></div></div>';
     }).join('');
 }
-
+function renderGroupsAdmin() {
+    var c = document.getElementById('groupsAdminList');
+    if (!allGroups.length) { c.innerHTML = '<div class="empty-state">No groups</div>'; return; }
+    c.innerHTML = allGroups.map(function(g){
+        var img = g.image ? '<img class="admin-item-img" src="'+g.image+'">' : '<div class="admin-item-img" style="display:flex;align-items:center;justify-content:center;">👥</div>';
+        return '<div class="dispute-card" style="border-left-color:var(--accent);"><div class="dispute-header"><span class="dispute-reporter">👥 '+escHtml(g.name)+' <span style="font-size:0.65rem;color:var(--text-muted);">('+(g.privacy==='private'?'🔒 Private':'🌍 Public')+')</span></span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(g.created_at)+'</span></div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">'+img+'<div class="dispute-text" style="margin:0;">Creator: @'+escHtml(g.creator_name)+'<br>Members: '+g.member_count+' · Pending requests: '+g.request_count+'<br>'+escHtml(g.description||'')+'</div></div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openGroupContext(\''+g.id+'\')">🔍 View Context</button><button class="action-btn btn-delete" onclick="deleteAdminGroup(\''+g.id+'\')">🗑️ Delete Group</button></div></div>';
+    }).join('');
+}
+function renderEventsAdmin() {
+    var c = document.getElementById('eventsAdminList');
+    if (!allEvents.length) { c.innerHTML = '<div class="empty-state">No events</div>'; return; }
+    c.innerHTML = allEvents.map(function(e){
+        var img = e.image ? '<img class="admin-item-img" src="'+e.image+'">' : '<div class="admin-item-img" style="display:flex;align-items:center;justify-content:center;">🎫</div>';
+        var d = new Date(e.event_date); var ds = isNaN(d.getTime()) ? e.event_date : d.toLocaleString('en-GB');
+        return '<div class="dispute-card" style="border-left-color:var(--gold);"><div class="dispute-header"><span class="dispute-reporter">🎫 '+escHtml(e.title)+' <span style="font-size:0.65rem;color:var(--text-muted);">('+(e.visibility==='friends'?'👫 Friends':'🌍 Public')+')</span></span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(e.created_at)+'</span></div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">'+img+'<div class="dispute-text" style="margin:0;">Creator: @'+escHtml(e.creator_name)+'<br>Date: '+escHtml(ds)+'<br>Location: '+escHtml(e.location||'TBA')+'<br>Attendees: '+e.attendee_count+'<br>'+escHtml(e.description||'')+'</div></div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminEvent(\''+e.id+'\')">🗑️ Delete Event</button></div></div>';
+    }).join('');
+}
+function renderPollsAdmin() {
+    var c = document.getElementById('pollsAdminList');
+    if (!allPolls.length) { c.innerHTML = '<div class="empty-state">No polls</div>'; return; }
+    c.innerHTML = allPolls.map(function(p){
+        var img = p.image ? '<img class="admin-item-img" src="'+p.image+'">' : '<div class="admin-item-img" style="display:flex;align-items:center;justify-content:center;">📊</div>';
+        return '<div class="dispute-card" style="border-left-color:var(--accent);"><div class="dispute-header"><span class="dispute-reporter">📊 '+escHtml(p.question)+' <span style="font-size:0.65rem;color:var(--text-muted);">('+(p.visibility==='friends'?'👫 Friends':'🌍 Public')+')</span></span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(p.created_at)+'</span></div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">'+img+'<div class="dispute-text" style="margin:0;">Creator: @'+escHtml(p.creator_name)+'<br>Votes: '+p.total_votes+'<br>Options: '+escHtml((p.options||[]).join(' · '))+'</div></div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminPoll(\''+p.id+'\')">🗑️ Delete Poll</button></div></div>';
+    }).join('');
+}
+function openGroupContext(groupId) {
+    fetch(API_BASE + '/admin/groups/' + groupId, { headers: { 'x-admin-key': adminPassword } })
+        .then(function(r){return r.json();})
+        .then(function(res){
+            if (!res.success) { showToast(res.error || 'Failed'); return; }
+            var g = res.group;
+            var html = '<div style="margin-bottom:10px;"><strong>Group:</strong> '+escHtml(g.name)+' <span style="color:var(--text-muted);">('+(g.privacy==='private'?'🔒 Private':'🌍 Public')+')</span><br><strong>Creator:</strong> @'+escHtml(g.creator_name)+'<br><strong>Description:</strong> '+escHtml(g.description||'')+'</div>';
+            html += '<div style="margin-bottom:10px;"><strong>Members ('+res.members.length+'):</strong><br>' + res.members.map(function(m){return '@'+escHtml(m.tag_name);}).join(', ') + '</div>';
+            html += '<div><strong>Recent Messages:</strong><br>';
+            if (!res.messages.length) html += '<span style="color:var(--text-muted);">No messages</span>';
+            else html += res.messages.map(function(m){ var media = m.media ? (m.media_type==='video'?'🎬 Video':'🖼️ Image') : ''; return '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><strong>@'+escHtml(m.sender_name||'?')+':</strong> '+escHtml(m.text||'')+' '+media+' <span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(m.created_at)+'</span></div>'; }).join('');
+            html += '</div>';
+            document.getElementById('contextTitle').textContent = '👥 Group Context: ' + g.name;
+            document.getElementById('contextContent').innerHTML = html;
+            document.getElementById('contextModal').classList.add('active');
+        }).catch(function(){ showToast('Cannot connect'); });
+}
+function deleteAdminGroup(groupId) { if (!confirm('Delete this group and all messages?')) return; fetch(API_BASE + '/admin/groups/' + groupId, { method:'DELETE', headers:{'x-admin-key':adminPassword} }).then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Group deleted'); loadAllData(); } else showToast(res.error||'Failed'); }); }
+function deleteAdminEvent(eventId) { if (!confirm('Delete this event?')) return; fetch(API_BASE + '/admin/events/' + eventId, { method:'DELETE', headers:{'x-admin-key':adminPassword} }).then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Event deleted'); loadAllData(); } else showToast(res.error||'Failed'); }); }
+function deleteAdminPoll(pollId) { if (!confirm('Delete this poll?')) return; fetch(API_BASE + '/admin/polls/' + pollId, { method:'DELETE', headers:{'x-admin-key':adminPassword} }).then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Poll deleted'); loadAllData(); } else showToast(res.error||'Failed'); }); }
 function renderPasswordResets() {
-    var container = document.getElementById('passwordResetsList');
-    if (!allPasswordResets || !allPasswordResets.length) {
-        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔑</div><h3>No password reset requests</h3><p style="font-size:0.8rem;">Requests from the "Forgot password?" form appear here.</p></div>';
-        return;
-    }
-    container.innerHTML = allPasswordResets.map(function(req) {
+    var c = document.getElementById('passwordResetsList');
+    if (!allPasswordResets.length) { c.innerHTML = '<div class="empty-state">No reset requests</div>'; return; }
+    c.innerHTML = allPasswordResets.map(function(req){
         var status = req.status || 'pending';
         var statusClass = status === 'pending' ? 'status-pending' : (status === 'resolved' ? 'status-resolved' : 'status-dismissed');
         var statusLabel = status === 'pending' ? '⏳ Pending' : (status === 'resolved' ? '✅ Resolved' : '✕ Dismissed');
-        var tempInfo = '';
-        if (status === 'resolved' && req.temp_password) {
-            tempInfo = '<div style="margin-top:6px;font-size:0.75rem;color:var(--success);"><strong>Temporary password:</strong> ' + escHtml(req.temp_password) + '</div>';
-        }
-        return '<div class="dispute-card ' + (status !== 'pending' ? 'resolved' : '') + '">' +
-            '<div class="dispute-header"><span class="dispute-reporter">@' + escHtml(req.tag_name || 'unknown') + '</span><span class="dispute-status ' + statusClass + '">' + statusLabel + '</span></div>' +
-            '<div class="dispute-text"><strong>Email:</strong> ' + escHtml(req.email || '—') + '<br><strong>Phone:</strong> ' + escHtml(req.phone || '—') + '</div>' +
-            '<div style="font-size:0.65rem;color:var(--text-muted);margin-bottom:8px;">Requested ' + timeAgo(req.created_at) + (req.resolved_at ? ' · Resolved ' + timeAgo(req.resolved_at) : '') + '</div>' +
-            tempInfo +
-            (status === 'pending' ?
-                '<div class="dispute-actions">' +
-                    '<button class="action-btn btn-unblock" onclick="resolvePasswordReset(\'' + req.id + '\', \'resolve\')">🔑 Reset Password</button>' +
-                    '<button class="action-btn btn-delete" onclick="resolvePasswordReset(\'' + req.id + '\', \'dismiss\')">✕ Dismiss</button>' +
-                '</div>' : '') +
-        '</div>';
+        var tempInfo = status === 'resolved' && req.temp_password ? '<div style="margin-top:6px;font-size:0.75rem;color:var(--success);"><strong>Temp password:</strong> '+escHtml(req.temp_password)+'</div>' : '';
+        return '<div class="dispute-card '+(status!=='pending'?'resolved':'')+'"><div class="dispute-header"><span class="dispute-reporter">@'+escHtml(req.tag_name||'unknown')+'</span><span class="dispute-status '+statusClass+'">'+statusLabel+'</span></div><div class="dispute-text"><strong>Email:</strong> '+escHtml(req.email||'—')+'<br><strong>Phone:</strong> '+escHtml(req.phone||'—')+'</div>'+tempInfo+(status==='pending'?'<div class="dispute-actions"><button class="action-btn btn-unblock" onclick="resolvePasswordReset(\''+req.id+'\',\'resolve\')">🔑 Reset Password</button><button class="action-btn btn-delete" onclick="resolvePasswordReset(\''+req.id+'\',\'dismiss\')">✕ Dismiss</button></div>':'')+'</div>';
     }).join('');
 }
-
 function resolvePasswordReset(requestId, action) {
-    var req = allPasswordResets.find(function(r) { return r.id === requestId; });
-    var name = req ? (req.tag_name || 'user') : 'user';
-    if (action === 'resolve') { if (!confirm('Reset password for @' + name + '? A temporary password will be generated.')) return; }
-    else { if (!confirm('Dismiss this reset request for @' + name + '?')) return; }
-    fetch(API_BASE + '/admin/password-resets/' + requestId, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminPassword },
-        body: JSON.stringify({ action: action })
-    }).then(function(r) { return r.json(); }).then(function(result) {
-        if (result.success) {
-            if (action === 'resolve') {
-                var temp = result.temp_password || '(check server logs)';
-                showToast('Password reset for @' + name);
-                alert('Password reset for @' + name + '\n\nTemporary password: ' + temp + '\n\nGive this to the user. They can change it in Settings.');
-            } else { showToast('Request dismissed'); }
-            loadAllData();
-        } else { showToast(result.error || 'Failed'); }
-    }).catch(function() { showToast('Cannot connect to server'); });
+    var req = allPasswordResets.find(function(r){return r.id===requestId;}); var name = req ? (req.tag_name||'user') : 'user';
+    if (!confirm((action==='resolve'?'Reset password for @'+name+'?':'Dismiss request for @'+name+'?'))) return;
+    fetch(API_BASE + '/admin/password-resets/' + requestId, { method:'POST', headers:{'Content-Type':'application/json','x-admin-key':adminPassword}, body:JSON.stringify({action:action}) })
+        .then(function(r){return r.json();}).then(function(res){ if(res.success){ if(action==='resolve') alert('Temporary password for @'+name+': '+res.temp_password); showToast('Done'); loadAllData(); } else showToast(res.error||'Failed'); });
 }
-
-function toggleBlockUser(userId, block) {
-    var user = allUsers.find(function(u) { return u.id === userId; });
-    var name = user ? user.tag_name : 'user';
-    document.getElementById('confirmTitle').textContent = block ? 'Block User?' : 'Unblock User?';
-    document.getElementById('confirmText').textContent = (block ? 'Block' : 'Unblock') + ' @' + name + '?';
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction = function() {
-        fetch(API_BASE + '/admin/user/' + userId, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': adminPassword }, body: JSON.stringify({ action: block ? 'block' : 'unblock' }) })
-        .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast((block ? 'Blocked' : 'Unblocked') + ' @' + name); loadAllData(); } });
-    };
-}
-
-function resetUserPassword(userId) {
-    var user = allUsers.find(function(u) { return u.id === userId; });
-    var name = user ? user.tag_name : 'user';
-    var newPass = prompt('Enter new password for @' + name + ' (min 4 characters):');
-    if (!newPass || newPass.length < 4) { showToast('Password must be at least 4 characters'); return; }
-    fetch(API_BASE + '/admin/user/' + userId, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': adminPassword }, body: JSON.stringify({ action: 'reset_password', password: newPass }) })
-    .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Password reset for @' + name); } });
-}
-
-function deleteUser(userId) {
-    var user = allUsers.find(function(u) { return u.id === userId; });
-    var name = user ? user.tag_name : 'user';
-    document.getElementById('confirmTitle').textContent = 'Delete User?';
-    document.getElementById('confirmText').textContent = 'Permanently delete @' + name + ' and ALL their data?';
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction = function() {
-        fetch(API_BASE + '/admin/user/' + userId, { method: 'DELETE', headers: { 'x-admin-key': adminPassword } })
-        .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Deleted @' + name); loadAllData(); } });
-    };
-}
-
-function resolveDispute(disputeId, action) {
-    var actions = {
-        delete_post: 'Delete the reported post',
-        block: 'Block user and delete ALL their posts',
-        warn: 'Warn the user',
-        dismiss: 'Dismiss this report'
-    };
-    document.getElementById('confirmTitle').textContent = 'Resolve Dispute';
-    document.getElementById('confirmText').textContent = actions[action] + '?';
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction = function() {
-        fetch(API_BASE + '/admin/disputes/' + disputeId, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': adminPassword }, body: JSON.stringify({ action: action }) })
-        .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Dispute resolved'); loadAllData(); } });
-    };
-}
-
-function deletePost(postId) {
-    document.getElementById('confirmTitle').textContent = 'Delete Post?';
-    document.getElementById('confirmText').textContent = 'Remove this post permanently?';
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction = function() {
-        fetch(API_BASE + '/admin/posts/' + postId, { method: 'DELETE', headers: { 'x-admin-key': adminPassword } })
-        .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Post deleted'); loadAllData(); } });
-    };
-}
-
-function timeAgo(d) { if(!d) return ''; var s = Math.floor((new Date() - new Date(d)) / 1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 3000); }
-function debounce(func, wait) { var timeout; return function() { var args = arguments, context = this; clearTimeout(timeout); timeout = setTimeout(function() { func.apply(context, args); }, wait); }; }
+function toggleBlockUser(userId, block) { var u = allUsers.find(function(x){return x.id===userId;}); var name=u?u.tag_name:'user'; document.getElementById('confirmTitle').textContent=block?'Block User?':'Unblock User?'; document.getElementById('confirmText').textContent=(block?'Block':'Unblock')+' @'+name+'?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/user/'+userId,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:block?'block':'unblock'})}).then(function(r){return r.json();}).then(function(res){ if(res.success){showToast((block?'Blocked':'Unblocked')+' @'+name);loadAllData();}}); }; }
+function resetUserPassword(userId) { var u=allUsers.find(function(x){return x.id===userId;}); var name=u?u.tag_name:'user'; var p=prompt('Enter new password for @'+name+' (min 4 chars):'); if(!p||p.length<4){showToast('Password too short');return;} fetch(API_BASE+'/admin/user/'+userId,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:'reset_password',password:p})}).then(function(r){return r.json();}).then(function(res){if(res.success)showToast('Password reset for @'+name);}); }
+function deleteUser(userId) { var u=allUsers.find(function(x){return x.id===userId;}); var name=u?u.tag_name:'user'; document.getElementById('confirmTitle').textContent='Delete User?'; document.getElementById('confirmText').textContent='Permanently delete @'+name+' and all data?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/user/'+userId,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(function(r){return r.json();}).then(function(res){if(res.success){showToast('Deleted @'+name);loadAllData();}}); }; }
+function resolveDispute(disputeId, action) { var labels={delete_post:'Delete the reported post',delete_poll:'Delete the reported poll',block:'Block user and delete all their posts',warn:'Warn the user',dismiss:'Dismiss this report'}; document.getElementById('confirmTitle').textContent='Resolve Dispute'; document.getElementById('confirmText').textContent=labels[action]+'?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/disputes/'+disputeId,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:action})}).then(function(r){return r.json();}).then(function(res){if(res.success){showToast('Dispute resolved');loadAllData();}}); }; }
+function deletePost(postId) { document.getElementById('confirmTitle').textContent='Delete Post?'; document.getElementById('confirmText').textContent='Remove this post permanently?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/posts/'+postId,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(function(r){return r.json();}).then(function(res){if(res.success){showToast('Post deleted');loadAllData();}}); }; }
+function timeAgo(d) { if(!d) return ''; var s=Math.floor((new Date()-new Date(d))/1000); if(s<60)return 'just now'; if(s<3600)return Math.floor(s/60)+'m ago'; if(s<86400)return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
+function escHtml(t) { if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
+function debounce(func, wait) { var timeout; return function(){ var args=arguments, context=this; clearTimeout(timeout); timeout=setTimeout(function(){func.apply(context,args);},wait); }; }
 </script>
 <script src="i18n.js"></script>
 </body>
