@@ -12,7 +12,6 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// ==================== CLOUDINARY CONFIG ====================
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
@@ -26,16 +25,8 @@ const UPLOAD_PRESET = 'moderated uploads';
 function uploadToCloudinary(fileBuffer, folder) {
     return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
-            {
-                upload_preset: UPLOAD_PRESET,
-                folder: folder,
-                resource_type: 'auto',
-                notification_url: MODERATION_WEBHOOK_URL
-            },
-            (error, result) => {
-                if (error) return reject(error);
-                resolve(result);
-            }
+            { upload_preset: UPLOAD_PRESET, folder: folder, resource_type: 'auto', notification_url: MODERATION_WEBHOOK_URL },
+            (error, result) => { if (error) return reject(error); resolve(result); }
         );
         stream.end(fileBuffer);
     });
@@ -55,34 +46,24 @@ uploadDirs.forEach(dir => { if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursi
 
 app.use(cors()); app.use(express.json()); app.use(express.static('public'));
 
-// Use memoryStorage so files are sent straight to Cloudinary (works reliably on Render free tier)
 const storage = multer.memoryStorage();
 const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 function col(name) { return db ? db.collection(name) : null; }
+function escapeRegex(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 // ==================== CLOUDINARY MODERATION WEBHOOK ====================
 app.post('/api/webhook/moderation', async (req, res) => {
     try {
         const { public_id, moderation, notification_type } = req.body;
         console.log('🔔 Cloudinary moderation webhook:', notification_type, public_id);
-
         if (notification_type === 'moderation' && moderation && moderation.length > 0) {
-            const status = moderation[0].status; // "approved" or "rejected"
+            const status = moderation[0].status;
             console.log(`Moderation for ${public_id}: ${status}`);
-
             if (status === 'rejected') {
                 console.log(`🚫 Explicit content rejected! Removing ${public_id}...`);
-
-                // 1. Delete from Cloudinary
-                try {
-                    await cloudinary.uploader.destroy(public_id, { resource_type: 'image', invalidate: true });
-                } catch (e1) {
-                    try { await cloudinary.uploader.destroy(public_id, { resource_type: 'video', invalidate: true }); } catch (e2) {}
-                }
-
-                // 2. Remove / clean up references in MongoDB
+                try { await cloudinary.uploader.destroy(public_id, { resource_type: 'image', invalidate: true }); }
+                catch (e1) { try { await cloudinary.uploader.destroy(public_id, { resource_type: 'video', invalidate: true }); } catch (e2) {} }
                 if (db) {
-                    // Delete posts containing this public_id
                     const badPosts = await col('posts').find({ media: { $regex: public_id, $options: 'i' } }).toArray();
                     for (const p of badPosts) {
                         await col('posts').deleteOne({ id: p.id });
@@ -90,46 +71,90 @@ app.post('/api/webhook/moderation', async (req, res) => {
                         await col('comments').deleteMany({ post_id: p.id });
                         await col('bookmarks').deleteMany({ post_id: p.id });
                     }
-
-                    // Delete messages containing this media
                     await col('messages').deleteMany({ media: { $regex: public_id, $options: 'i' } });
-
-                    // Delete stories containing this media
                     await col('stories').deleteMany({ media: { $regex: public_id, $options: 'i' } });
-
-                    // Clear avatar if matched
-                    await col('users').updateMany(
-                        { avatar: { $regex: public_id, $options: 'i' } },
-                        { $set: { avatar: '' } }
-                    );
+                    await col('users').updateMany({ avatar: { $regex: public_id, $options: 'i' } }, { $set: { avatar: '' } });
                 }
             }
         }
         res.sendStatus(200);
-    } catch (err) {
-        console.error('Webhook error:', err.message);
-        res.sendStatus(200);
-    }
+    } catch (err) { console.error('Webhook error:', err.message); res.sendStatus(200); }
 });
 
 // ==================== AUTO REGISTER ====================
 app.post('/api/auto-register', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const userData = req.body; let user = await col('users').findOne({ id: userData.id }); if (user) { await col('users').updateOne({ id: userData.id }, { $set: { last_seen: new Date().toISOString(), is_online: 1 } }); return res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, country_flag: user.country_flag || '', avatar: user.avatar || '', bio: user.bio || '', muse_coins: user.muse_coins || 0 } }); } const newUser = { id: userData.id, tag_name: userData.tag_name, password_hash: '', email: '', age: null, country: '', country_flag: userData.country_flag || '', bio: userData.bio || '', avatar: userData.avatar || '', join_date: new Date().toISOString(), last_seen: new Date().toISOString(), muse_coins: 100, is_online: 1, is_live: 0 }; await col('users').insertOne(newUser); res.json({ success: true, user: { id: newUser.id, tag_name: newUser.tag_name, country_flag: newUser.country_flag, avatar: newUser.avatar, bio: newUser.bio, muse_coins: newUser.muse_coins } }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const userData = req.body;
+        let user = await col('users').findOne({ id: userData.id });
+        if (user) {
+            await col('users').updateOne({ id: userData.id }, { $set: { last_seen: new Date().toISOString(), is_online: 1 } });
+            return res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, country_flag: user.country_flag || '', avatar: user.avatar || '', bio: user.bio || '', muse_coins: user.muse_coins || 0 } });
+        }
+        const newUser = { id: userData.id, tag_name: userData.tag_name, password_hash: '', email: '', phone: '', memorable_word: '', age: null, country: '', country_flag: userData.country_flag || '', bio: userData.bio || '', avatar: userData.avatar || '', join_date: new Date().toISOString(), last_seen: new Date().toISOString(), muse_coins: 100, is_online: 1, is_live: 0 };
+        await col('users').insertOne(newUser);
+        res.json({ success: true, user: { id: newUser.id, tag_name: newUser.tag_name, country_flag: newUser.country_flag, avatar: newUser.avatar, bio: newUser.bio, muse_coins: newUser.muse_coins } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== REGISTER ====================
 app.post('/api/register', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { tagName, password, email, age, country, countryFlag } = req.body; if (!tagName || tagName.length < 2) return res.json({ success: false, error: 'Tag name too short' }); if (!password || password.length < 4) return res.json({ success: false, error: 'Password too short' }); const exists = await col('users').findOne({ tag_name: tagName }); if (exists) return res.json({ success: false, error: 'Tag name taken' }); const newUser = { id: uuidv4(), tag_name: tagName, password_hash: bcrypt.hashSync(password, 10), email: email || '', age: age || null, country: country || '', country_flag: countryFlag || '', bio: '', avatar: '', join_date: new Date().toISOString(), last_seen: new Date().toISOString(), muse_coins: 100, is_online: 1, is_live: 0 }; await col('users').insertOne(newUser); res.json({ success: true, user: { id: newUser.id, tag_name: newUser.tag_name, country_flag: newUser.country_flag, avatar: newUser.avatar, muse_coins: newUser.muse_coins } }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { tagName, password, email, age, country, countryFlag, phone, memorableWord, memorable_word } = req.body;
+        if (!tagName || tagName.length < 2) return res.json({ success: false, error: 'Tag name too short' });
+        if (!password || password.length < 4) return res.json({ success: false, error: 'Password too short' });
+        const exists = await col('users').findOne({ tag_name: tagName });
+        if (exists) return res.json({ success: false, error: 'Tag name taken' });
+        const newUser = { id: uuidv4(), tag_name: tagName, password_hash: bcrypt.hashSync(password, 10), email: email || '', phone: phone || '', memorable_word: memorableWord || memorable_word || '', age: age || null, country: country || '', country_flag: countryFlag || '', bio: '', avatar: '', join_date: new Date().toISOString(), last_seen: new Date().toISOString(), muse_coins: 100, is_online: 1, is_live: 0 };
+        await col('users').insertOne(newUser);
+        res.json({ success: true, user: { id: newUser.id, tag_name: newUser.tag_name, country_flag: newUser.country_flag, avatar: newUser.avatar, muse_coins: newUser.muse_coins } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== LOGIN ====================
 app.post('/api/login', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { tagName, password } = req.body; const user = await col('users').findOne({ tag_name: tagName }); if (!user) return res.json({ success: false, error: 'User not found' }); if (!bcrypt.compareSync(password, user.password_hash)) return res.json({ success: false, error: 'Invalid password' }); await col('users').updateOne({ id: user.id }, { $set: { is_online: 1, last_seen: new Date().toISOString() } }); res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, country_flag: user.country_flag || '', avatar: user.avatar || '', bio: user.bio || '', muse_coins: user.muse_coins || 0 } }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { tagName, password } = req.body;
+        const user = await col('users').findOne({ tag_name: tagName });
+        if (!user) return res.json({ success: false, error: 'User not found' });
+        if (!user.password_hash || !bcrypt.compareSync(password, user.password_hash)) return res.json({ success: false, error: 'Invalid password' });
+        await col('users').updateOne({ id: user.id }, { $set: { is_online: 1, last_seen: new Date().toISOString() } });
+        res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, country_flag: user.country_flag || '', country: user.country || '', avatar: user.avatar || '', bio: user.bio || '', muse_coins: user.muse_coins || 0 } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== POSTS ====================
 app.get('/api/posts', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { type, userId } = req.query; let query = {}; if (type === 'slideshow') { query.slideshow = true; } else if (type === 'friends' && userId) { const friends = await col('friends').find({ $or: [{ user_id: userId }, { friend_id: userId }], status: 'accepted' }).toArray(); const friendIds = friends.map(f => f.user_id === userId ? f.friend_id : f.user_id); friendIds.push(userId); query.user_id = { $in: friendIds }; } let posts = await col('posts').find(query).sort({ created_at: -1 }).limit(50).toArray(); for (let p of posts) { const u = await col('users').findOne({ id: p.user_id }); p.tag_name = u ? u.tag_name : 'unknown'; p.avatar = u ? u.avatar || '' : ''; p.country_flag = u ? u.country_flag || '' : ''; } res.json({ success: true, posts }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { type, userId, authorId, viewerId } = req.query;
+        let query = {};
+        if (type === 'slideshow') {
+            query = { slideshow: true, media: { $regex: '^https?://' }, visibility: { $ne: 'friends' }, media_type: { $in: ['image', 'video'] } };
+        } else if (type === 'friends' && userId) {
+            const friends = await col('friends').find({ $or: [{ user_id: userId }, { friend_id: userId }], status: 'accepted' }).toArray();
+            const friendIds = friends.map(f => f.user_id === userId ? f.friend_id : f.user_id);
+            friendIds.push(userId);
+            query.user_id = { $in: friendIds };
+        } else if (authorId) {
+            query.user_id = authorId;
+            if (viewerId && viewerId !== authorId) {
+                const friendship = await col('friends').findOne({ $or: [{ user_id: viewerId, friend_id: authorId, status: 'accepted' }, { user_id: authorId, friend_id: viewerId, status: 'accepted' }] });
+                if (!friendship) query.visibility = 'public';
+            }
+        }
+        let posts = await col('posts').find(query).sort({ created_at: -1 }).limit(100).toArray();
+        for (let p of posts) {
+            const u = await col('users').findOne({ id: p.user_id });
+            p.tag_name = u ? u.tag_name : 'unknown';
+            p.avatar = u ? u.avatar || '' : '';
+            p.country_flag = u ? u.country_flag || '' : '';
+            if (p.views_count === undefined) p.views_count = 0;
+        }
+        res.json({ success: true, posts });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/posts', upload.fields([{ name: 'image', maxCount: 4 }, { name: 'video', maxCount: 1 }]), async (req, res) => {
@@ -154,11 +179,25 @@ app.post('/api/posts', upload.fields([{ name: 'image', maxCount: 4 }, { name: 'v
                 mediaType = 'video';
             }
         }
-        const post = { id: uuidv4(), user_id: userId, text: text || '', media, media_type: mediaType, visibility: visibility || 'friends', slideshow: slideshow === 'true' || slideshow === true, created_at: new Date().toISOString(), likes_count: 0, comments_count: 0, shares_count: 0 };
+        const vis = visibility || 'friends';
+        const hasMedia = Boolean(media && mediaType);
+        const slideshowFlag = (slideshow === 'true' || slideshow === true) && hasMedia && vis !== 'friends';
+        const post = { id: uuidv4(), user_id: userId, text: text || '', media, media_type: mediaType, visibility: vis, slideshow: slideshowFlag, views_count: 0, created_at: new Date().toISOString(), likes_count: 0, comments_count: 0, shares_count: 0 };
         await col('posts').insertOne(post);
         await col('users').updateOne({ id: userId }, { $inc: { muse_coins: 5 } });
         const u = await col('users').findOne({ id: userId });
         res.json({ success: true, post: { ...post, tag_name: u ? u.tag_name : 'unknown', avatar: u ? u.avatar || '' : '', country_flag: u ? u.country_flag || '' : '' } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/posts/view', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { postId } = req.body;
+        if (!postId) return res.json({ success: false, error: 'Post ID required' });
+        const updated = await col('posts').findOneAndUpdate({ id: postId }, { $inc: { views_count: 1 } }, { returnDocument: 'after' });
+        if (!updated) return res.json({ success: false, error: 'Post not found' });
+        res.json({ success: true, views_count: updated.views_count || 0 });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
@@ -203,16 +242,8 @@ app.post('/api/messages', upload.fields([{ name: 'image', maxCount: 1 }, { name:
         const { senderId, receiverId, text } = req.body;
         let media = '', mediaType = '';
         if (req.files) {
-            if (req.files.image && req.files.image.length > 0) {
-                const result = await uploadToCloudinary(req.files.image[0].buffer, 'muse-social/messages');
-                media = result.secure_url;
-                mediaType = 'image';
-            }
-            if (req.files.video && req.files.video.length > 0) {
-                const result = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/messages');
-                media = result.secure_url;
-                mediaType = 'video';
-            }
+            if (req.files.image && req.files.image.length > 0) { const result = await uploadToCloudinary(req.files.image[0].buffer, 'muse-social/messages'); media = result.secure_url; mediaType = 'image'; }
+            if (req.files.video && req.files.video.length > 0) { const result = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/messages'); media = result.secure_url; mediaType = 'video'; }
         }
         const msg = { id: uuidv4(), sender_id: senderId, receiver_id: receiverId, text: text || '', media, media_type: mediaType, is_read: false, created_at: new Date().toISOString() };
         await col('messages').insertOne(msg);
@@ -234,24 +265,47 @@ app.post('/api/messages/delete-conversation', async (req, res) => {
 
 // ==================== PROFILE ====================
 app.get('/api/profile/:userId', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const user = await col('users').findOne({ id: req.params.userId }); if (!user) return res.json({ success: false, error: 'User not found' }); const postCount = await col('posts').countDocuments({ user_id: user.id }); const friendCount = await col('friends').countDocuments({ $or: [{ user_id: user.id }, { friend_id: user.id }], status: 'accepted' }); res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, avatar: user.avatar || '', bio: user.bio || '', country_flag: user.country_flag || '', join_date: user.join_date, muse_coins: user.muse_coins || 0 }, stats: { posts: postCount, friends: friendCount } }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        let user = await col('users').findOne({ id: req.params.userId });
+        if (!user) user = await col('users').findOne({ tag_name: { $regex: '^' + escapeRegex(req.params.userId) + '$', $options: 'i' } });
+        if (!user) return res.json({ success: false, error: 'User not found' });
+        const postCount = await col('posts').countDocuments({ user_id: user.id });
+        const friendCount = await col('friends').countDocuments({ $or: [{ user_id: user.id }, { friend_id: user.id }], status: 'accepted' });
+        res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, avatar: user.avatar || '', bio: user.bio || '', country: user.country || '', country_flag: user.country_flag || '', join_date: user.join_date, muse_coins: user.muse_coins || 0 }, stats: { posts: postCount, friends: friendCount } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/account/recovery/:userId', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const user = await col('users').findOne({ id: req.params.userId });
+        if (!user) return res.json({ success: false, error: 'User not found' });
+        res.json({ success: true, email: user.email || '', phone: user.phone || '', memorable_word: user.memorable_word || '', country: user.country || '' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/profile/update', upload.single('avatar'), async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
-        const { userId, bio, tagName, countryFlag } = req.body;
+        const { userId, bio, tagName, countryFlag, country, email, phone, memorableWord, memorable_word } = req.body;
         const update = {};
-        if (req.file) {
-            const result = await uploadToCloudinary(req.file.buffer, 'muse-social/avatars');
-            update.avatar = result.secure_url;
-        }
+        if (req.file) { const result = await uploadToCloudinary(req.file.buffer, 'muse-social/avatars'); update.avatar = result.secure_url; }
         if (bio !== undefined) update.bio = bio;
-        if (tagName) update.tag_name = tagName;
+        if (tagName) {
+            const existing = await col('users').findOne({ tag_name: tagName, id: { $ne: userId } });
+            if (existing) return res.json({ success: false, error: 'Tag name already taken' });
+            update.tag_name = tagName;
+        }
         if (countryFlag !== undefined) update.country_flag = countryFlag;
+        if (country !== undefined) update.country = country;
+        if (email !== undefined) update.email = email;
+        if (phone !== undefined) update.phone = phone;
+        const mw = memorableWord !== undefined ? memorableWord : memorable_word;
+        if (mw !== undefined) update.memorable_word = mw;
         await col('users').updateOne({ id: userId }, { $set: update });
         const user = await col('users').findOne({ id: userId });
-        res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, avatar: user.avatar || '', bio: user.bio || '', country_flag: user.country_flag || '', muse_coins: user.muse_coins || 0 } });
+        res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, avatar: user.avatar || '', bio: user.bio || '', country: user.country || '', country_flag: user.country_flag || '', muse_coins: user.muse_coins || 0, email: user.email || '', phone: user.phone || '', memorable_word: user.memorable_word || '' } });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
@@ -284,12 +338,31 @@ app.post('/api/wallet/send', async (req, res) => {
 app.post('/api/stories', upload.single('story'), async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
-        if (!req.file) return res.json({ success: false, error: 'No story file uploaded' });
-        const { userId } = req.body;
-        const result = await uploadToCloudinary(req.file.buffer, 'muse-social/stories');
-        const story = { id: uuidv4(), user_id: userId, media: result.secure_url, media_type: 'image', text: '', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 86400000).toISOString() };
+        const { userId, type, text } = req.body;
+        if (!userId) return res.json({ success: false, error: 'User ID required' });
+        let media = '', mediaType = 'text';
+        if (req.file) {
+            const result = await uploadToCloudinary(req.file.buffer, 'muse-social/stories');
+            media = result.secure_url;
+            mediaType = (req.file.mimetype || '').startsWith('video/') ? 'video' : 'image';
+        } else if (type === 'text' || text) {
+            if (!text || !text.trim()) return res.json({ success: false, error: 'Story text required' });
+            mediaType = 'text';
+        } else {
+            return res.json({ success: false, error: 'No story file or text uploaded' });
+        }
+        const story = { id: uuidv4(), user_id: userId, media, media_type: mediaType, text: text || '', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 86400000).toISOString() };
         await col('stories').insertOne(story);
         res.json({ success: true, story });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/stories/delete', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, storyId } = req.body;
+        const result = await col('stories').deleteOne({ id: storyId, user_id: userId });
+        res.json({ success: true, deleted: result.deletedCount || 0 });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
@@ -357,9 +430,69 @@ app.post('/api/admin/user/:userId', checkAdmin, async (req, res) => { try { if (
 app.delete('/api/admin/user/:userId', checkAdmin, async (req, res) => { try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const uid = req.params.userId; await col('posts').deleteMany({ user_id: uid }); await col('likes').deleteMany({ user_id: uid }); await col('comments').deleteMany({ user_id: uid }); await col('friends').deleteMany({ $or: [{ user_id: uid }, { friend_id: uid }] }); await col('messages').deleteMany({ $or: [{ sender_id: uid }, { receiver_id: uid }] }); await col('notifications').deleteMany({ user_id: uid }); await col('users').deleteOne({ id: uid }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); } });
 app.delete('/api/admin/posts/:postId', checkAdmin, async (req, res) => { try { if (!db) return res.json({ success: false, error: 'Database not connected' }); await col('posts').deleteOne({ id: req.params.postId }); await col('likes').deleteMany({ post_id: req.params.postId }); await col('comments').deleteMany({ post_id: req.params.postId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); } });
 
+app.get('/api/admin/password-resets', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const requests = await col('password_reset_requests').find({}).sort({ created_at: -1 }).limit(100).toArray();
+        res.json({ success: true, requests });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/admin/password-resets/:requestId', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { action, newPassword } = req.body;
+        const reqDoc = await col('password_reset_requests').findOne({ id: req.params.requestId });
+        if (!reqDoc) return res.json({ success: false, error: 'Request not found' });
+        if (action === 'dismiss') {
+            await col('password_reset_requests').updateOne({ id: reqDoc.id }, { $set: { status: 'dismissed', resolved_at: new Date().toISOString() } });
+            return res.json({ success: true });
+        }
+        if (action === 'resolve') {
+            let pass = newPassword;
+            if (!pass || pass.length < 4) pass = 'Muse' + Math.floor(1000 + Math.random() * 9000);
+            await col('users').updateOne({ id: reqDoc.user_id }, { $set: { password_hash: bcrypt.hashSync(pass, 10) } });
+            await col('password_reset_requests').updateOne({ id: reqDoc.id }, { $set: { status: 'resolved', resolved_at: new Date().toISOString(), temp_password: pass } });
+            return res.json({ success: true, temp_password: pass });
+        }
+        res.json({ success: false, error: 'Invalid action' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// ==================== FORGOT PASSWORD ====================
+app.post('/api/forgot-password', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { email, phone, memorableWord, memorable_word, tagName } = req.body;
+        const mw = memorableWord || memorable_word;
+        if (!email || !phone || !mw) return res.json({ success: false, error: 'Email, number and memorable word are required' });
+        const query = {
+            email: { $regex: '^' + escapeRegex(email.trim()) + '$', $options: 'i' },
+            phone: phone.trim(),
+            memorable_word: { $regex: '^' + escapeRegex(mw.trim()) + '$', $options: 'i' }
+        };
+        if (tagName && tagName.trim()) query.tag_name = tagName.trim();
+        const user = await col('users').findOne(query);
+        if (!user) return res.json({ success: false, error: 'Details do not match any account' });
+        await col('password_reset_requests').insertOne({ id: uuidv4(), user_id: user.id, tag_name: user.tag_name, email: user.email, phone: user.phone, status: 'pending', created_at: new Date().toISOString() });
+        res.json({ success: true, message: 'Reset request submitted. An admin will reset your password shortly.' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
 // ==================== SETTINGS / ACCOUNT ====================
 app.post('/api/settings/password', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, currentPassword, newPassword } = req.body; const user = await col('users').findOne({ id: userId }); if (!user) return res.json({ success: false, error: 'User not found' }); if (!user.password_hash) return res.json({ success: false, error: 'No password set' }); if (!bcrypt.compareSync(currentPassword, user.password_hash)) return res.json({ success: false, error: 'Wrong password' }); if (!newPassword || newPassword.length < 4) return res.json({ success: false, error: 'Password too short' }); await col('users').updateOne({ id: userId }, { $set: { password_hash: bcrypt.hashSync(newPassword, 10) } }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, currentPassword, newPassword } = req.body;
+        const user = await col('users').findOne({ id: userId });
+        if (!user) return res.json({ success: false, error: 'User not found' });
+        if (!newPassword || newPassword.length < 4) return res.json({ success: false, error: 'Password too short' });
+        if (user.password_hash && user.password_hash.length > 0) {
+            if (!currentPassword || !bcrypt.compareSync(currentPassword, user.password_hash)) return res.json({ success: false, error: 'Wrong current password' });
+        }
+        await col('users').updateOne({ id: userId }, { $set: { password_hash: bcrypt.hashSync(newPassword, 10) } });
+        res.json({ success: true });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/account/delete', async (req, res) => {
@@ -387,9 +520,7 @@ app.get('/search.html', (req, res) => { res.sendFile(path.join(__dirname, 'publi
 app.get('/media-uploads.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'media-uploads.html')); });
 app.get('/settings.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'settings.html')); });
 
-// Catch-all
 app.get('*', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
-// ==================== START SERVER ====================
 async function startServer() { await connectDB(); app.listen(PORT, () => { console.log(''); console.log('🎭  MUSE SOCIAL MEDIA SERVER'); console.log('    Port: ' + PORT + ' | MongoDB Atlas | Cloudinary Moderation'); console.log(''); }); }
 startServer();
