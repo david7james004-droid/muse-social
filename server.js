@@ -50,17 +50,20 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 function col(name) { return db ? db.collection(name) : null; }
 function escapeRegex(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function parseOptionsField(v) {
+    if (Array.isArray(v)) return v;
+    if (!v) return [];
+    try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; }
+    catch (e) { return String(v).split('\n').map(s => s.trim()).filter(Boolean); }
+}
 
-// ==================== CLOUDINARY MODERATION WEBHOOK ====================
+// ==================== MODERATION WEBHOOK ====================
 app.post('/api/webhook/moderation', async (req, res) => {
     try {
         const { public_id, moderation, notification_type } = req.body;
-        console.log('🔔 Cloudinary moderation webhook:', notification_type, public_id);
         if (notification_type === 'moderation' && moderation && moderation.length > 0) {
             const status = moderation[0].status;
-            console.log(`Moderation for ${public_id}: ${status}`);
             if (status === 'rejected') {
-                console.log(`🚫 Explicit content rejected! Removing ${public_id}...`);
                 try { await cloudinary.uploader.destroy(public_id, { resource_type: 'image', invalidate: true }); }
                 catch (e1) { try { await cloudinary.uploader.destroy(public_id, { resource_type: 'video', invalidate: true }); } catch (e2) {} }
                 if (db) {
@@ -78,10 +81,10 @@ app.post('/api/webhook/moderation', async (req, res) => {
             }
         }
         res.sendStatus(200);
-    } catch (err) { console.error('Webhook error:', err.message); res.sendStatus(200); }
+    } catch (err) { res.sendStatus(200); }
 });
 
-// ==================== AUTO REGISTER ====================
+// ==================== AUTH ====================
 app.post('/api/auto-register', async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
@@ -97,7 +100,6 @@ app.post('/api/auto-register', async (req, res) => {
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-// ==================== REGISTER ====================
 app.post('/api/register', async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
@@ -112,7 +114,6 @@ app.post('/api/register', async (req, res) => {
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-// ==================== LOGIN ====================
 app.post('/api/login', async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
@@ -166,10 +167,7 @@ app.post('/api/posts', upload.fields([{ name: 'image', maxCount: 4 }, { name: 'v
         if (req.files) {
             if (req.files.image && req.files.image.length > 0) {
                 const urls = [];
-                for (const f of req.files.image) {
-                    const result = await uploadToCloudinary(f.buffer, 'muse-social/images');
-                    urls.push(result.secure_url);
-                }
+                for (const f of req.files.image) { const result = await uploadToCloudinary(f.buffer, 'muse-social/images'); urls.push(result.secure_url); }
                 media = urls.join(',');
                 mediaType = 'image';
             }
@@ -212,11 +210,7 @@ app.get('/api/post/:postId', async (req, res) => {
         post.country_flag = u ? u.country_flag || '' : '';
         if (post.views_count === undefined) post.views_count = 0;
         const comments = await col('comments').find({ post_id: post.id }).sort({ created_at: 1 }).toArray();
-        for (const c of comments) {
-            const cu = await col('users').findOne({ id: c.user_id });
-            c.tag_name = cu ? cu.tag_name : '?';
-            c.avatar = cu ? cu.avatar || '' : '';
-        }
+        for (const c of comments) { const cu = await col('users').findOne({ id: c.user_id }); c.tag_name = cu ? cu.tag_name : '?'; c.avatar = cu ? cu.avatar || '' : ''; }
         res.json({ success: true, post, comments });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -232,17 +226,7 @@ app.post('/api/posts/report', async (req, res) => {
         const reported = await col('users').findOne({ id: post.user_id });
         const existing = await col('disputes').findOne({ post_id: postId, reporter_id: userId, status: 'open' });
         if (existing) return res.json({ success: true, message: 'Already reported' });
-        await col('disputes').insertOne({
-            id: uuidv4(),
-            post_id: postId,
-            reporter_id: userId,
-            reporter: reporter ? reporter.tag_name : 'unknown',
-            reported_user_id: post.user_id,
-            reported_user: reported ? reported.tag_name : 'unknown',
-            reason: reason || 'No reason provided',
-            status: 'open',
-            created_at: new Date().toISOString()
-        });
+        await col('disputes').insertOne({ id: uuidv4(), type: 'post', post_id: postId, reporter_id: userId, reporter: reporter ? reporter.tag_name : 'unknown', reported_user_id: post.user_id, reported_user: reported ? reported.tag_name : 'unknown', reason: reason || 'No reason provided', status: 'open', created_at: new Date().toISOString() });
         res.json({ success: true, message: 'Post reported to admin' });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -373,26 +357,12 @@ app.get('/api/search', async (req, res) => {
         const qNoHash = q.startsWith('#') ? q.substring(1) : q;
         const users = await col('users').find({ tag_name: { $regex: escapeRegex(qNoHash), $options: 'i' } }).limit(20).toArray();
         const matchingUserIds = users.map(u => u.id);
-        const postQuery = {
-            $or: [
-                { text: { $regex: escapeRegex(q), $options: 'i' } },
-                { text: { $regex: escapeRegex(qNoHash), $options: 'i' } }
-            ]
-        };
+        const postQuery = { $or: [{ text: { $regex: escapeRegex(q), $options: 'i' } }, { text: { $regex: escapeRegex(qNoHash), $options: 'i' } }] };
         if (matchingUserIds.length > 0) postQuery.$or.push({ user_id: { $in: matchingUserIds } });
         const posts = await col('posts').find(postQuery).sort({ created_at: -1 }).limit(30).toArray();
-        for (let p of posts) {
-            const u = await col('users').findOne({ id: p.user_id });
-            p.tag_name = u ? u.tag_name : 'unknown';
-            p.avatar = u ? u.avatar || '' : '';
-            p.country_flag = u ? u.country_flag || '' : '';
-        }
-        res.json({
-            success: true,
-            users: users.map(u => ({ id: u.id, tag_name: u.tag_name, avatar: u.avatar || '', country_flag: u.country_flag || '' })),
-            posts
-        });
-    } catch (err) { console.error('Search error:', err); res.json({ success: false, error: err.message }); }
+        for (let p of posts) { const u = await col('users').findOne({ id: p.user_id }); p.tag_name = u ? u.tag_name : 'unknown'; p.avatar = u ? u.avatar || '' : ''; p.country_flag = u ? u.country_flag || '' : ''; }
+        res.json({ success: true, users: users.map(u => ({ id: u.id, tag_name: u.tag_name, avatar: u.avatar || '', country_flag: u.country_flag || '' })), posts });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== BOOKMARKS ====================
@@ -435,16 +405,9 @@ app.post('/api/stories', upload.single('story'), async (req, res) => {
         const { userId, type, text } = req.body;
         if (!userId) return res.json({ success: false, error: 'User ID required' });
         let media = '', mediaType = 'text';
-        if (req.file) {
-            const result = await uploadToCloudinary(req.file.buffer, 'muse-social/stories');
-            media = result.secure_url;
-            mediaType = (req.file.mimetype || '').startsWith('video/') ? 'video' : 'image';
-        } else if (type === 'text' || text) {
-            if (!text || !text.trim()) return res.json({ success: false, error: 'Story text required' });
-            mediaType = 'text';
-        } else {
-            return res.json({ success: false, error: 'No story file or text uploaded' });
-        }
+        if (req.file) { const result = await uploadToCloudinary(req.file.buffer, 'muse-social/stories'); media = result.secure_url; mediaType = (req.file.mimetype || '').startsWith('video/') ? 'video' : 'image'; }
+        else if (type === 'text' || text) { if (!text || !text.trim()) return res.json({ success: false, error: 'Story text required' }); mediaType = 'text'; }
+        else return res.json({ success: false, error: 'No story file or text uploaded' });
         const story = { id: uuidv4(), user_id: userId, media, media_type: mediaType, text: text || '', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 86400000).toISOString() };
         await col('stories').insertOne(story);
         res.json({ success: true, story });
@@ -452,12 +415,7 @@ app.post('/api/stories', upload.single('story'), async (req, res) => {
 });
 
 app.post('/api/stories/delete', async (req, res) => {
-    try {
-        if (!db) return res.json({ success: false, error: 'Database not connected' });
-        const { userId, storyId } = req.body;
-        const result = await col('stories').deleteOne({ id: storyId, user_id: userId });
-        res.json({ success: true, deleted: result.deletedCount || 0 });
-    } catch (err) { res.json({ success: false, error: err.message }); }
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, storyId } = req.body; const result = await col('stories').deleteOne({ id: storyId, user_id: userId }); res.json({ success: true, deleted: result.deletedCount || 0 }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.get('/api/stories/:userId', async (req, res) => {
@@ -466,53 +424,336 @@ app.get('/api/stories/:userId', async (req, res) => {
 
 // ==================== GROUPS ====================
 app.get('/api/groups', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const groups = await col('groups').find({}).sort({ created_at: -1 }).toArray(); for (let g of groups) { const creator = await col('users').findOne({ id: g.creator_id }); g.creator_name = creator ? creator.tag_name : 'unknown'; g.member_count = g.members ? g.members.length : 0; } res.json({ success: true, groups }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const userId = req.query.userId || '';
+        const groups = await col('groups').find({}).sort({ created_at: -1 }).toArray();
+        const result = [];
+        for (const g of groups) {
+            const creator = await col('users').findOne({ id: g.creator_id });
+            const members = g.members || [];
+            const requests = g.join_requests || [];
+            const isMember = members.indexOf(userId) !== -1;
+            const isCreator = g.creator_id === userId;
+            const pending = requests.find(r => r.user_id === userId);
+            const out = {
+                id: g.id,
+                creator_id: g.creator_id,
+                creator_name: creator ? creator.tag_name : 'unknown',
+                name: g.name,
+                description: g.description || '',
+                privacy: g.privacy || 'public',
+                image: g.image || '',
+                member_count: members.length,
+                is_member: isMember,
+                is_creator: isCreator,
+                is_pending: !!pending,
+                pending_count: requests.length,
+                join_requests: isCreator ? requests : []
+            };
+            result.push(out);
+        }
+        res.json({ success: true, groups: result });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-app.post('/api/groups', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, name, description } = req.body; const group = { id: uuidv4(), creator_id: userId, name, description: description || '', members: [userId], created_at: new Date().toISOString() }; await col('groups').insertOne(group); res.json({ success: true, group }); } catch (err) { res.json({ success: false, error: err.message }); }
+app.post('/api/groups', upload.single('image'), async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, name, description, privacy } = req.body;
+        if (!userId || !name || !name.trim()) return res.json({ success: false, error: 'Group name required' });
+        let image = '';
+        if (req.file) { const result = await uploadToCloudinary(req.file.buffer, 'muse-social/groups'); image = result.secure_url; }
+        const group = {
+            id: uuidv4(),
+            creator_id: userId,
+            name: name.trim(),
+            description: description || '',
+            privacy: privacy === 'private' ? 'private' : 'public',
+            image,
+            members: [userId],
+            join_requests: [],
+            created_at: new Date().toISOString()
+        };
+        await col('groups').insertOne(group);
+        res.json({ success: true, group });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/groups/:groupId/join', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId } = req.body;
+        const group = await col('groups').findOne({ id: req.params.groupId });
+        if (!group) return res.json({ success: false, error: 'Group not found' });
+        const members = group.members || [];
+        if (members.indexOf(userId) !== -1) return res.json({ success: true, status: 'joined', message: 'Already a member' });
+        if ((group.privacy || 'public') === 'public') {
+            await col('groups').updateOne({ id: group.id }, { $addToSet: { members: userId } });
+            const requester = await col('users').findOne({ id: userId });
+            await col('notifications').insertOne({ id: uuidv4(), user_id: group.creator_id, from_user_id: userId, type: 'group_join', text: (requester ? requester.tag_name : 'Someone') + ' joined your group ' + group.name, is_read: false, created_at: new Date().toISOString() });
+            return res.json({ success: true, status: 'joined', message: 'Joined group' });
+        }
+        const requests = group.join_requests || [];
+        if (requests.find(r => r.user_id === userId)) return res.json({ success: true, status: 'pending', message: 'Request already pending' });
+        const requester = await col('users').findOne({ id: userId });
+        const reqEntry = { user_id: userId, tag_name: requester ? requester.tag_name : 'unknown', created_at: new Date().toISOString() };
+        await col('groups').updateOne({ id: group.id }, { $push: { join_requests: reqEntry } });
+        await col('notifications').insertOne({ id: uuidv4(), user_id: group.creator_id, from_user_id: userId, type: 'group_request', text: (requester ? requester.tag_name : 'Someone') + ' requested to join ' + group.name, is_read: false, created_at: new Date().toISOString() });
+        res.json({ success: true, status: 'pending', message: 'Join request sent' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/groups/:groupId/requests/:requesterId/respond', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { creatorId, action } = req.body;
+        const group = await col('groups').findOne({ id: req.params.groupId });
+        if (!group) return res.json({ success: false, error: 'Group not found' });
+        if (group.creator_id !== creatorId) return res.json({ success: false, error: 'Only the creator can respond' });
+        const requesterId = req.params.requesterId;
+        if (action === 'accept') {
+            await col('groups').updateOne({ id: group.id }, { $addToSet: { members: requesterId }, $pull: { join_requests: { user_id: requesterId } } });
+            await col('notifications').insertOne({ id: uuidv4(), user_id: requesterId, from_user_id: creatorId, type: 'group_accepted', text: 'Your request to join ' + group.name + ' was accepted', is_read: false, created_at: new Date().toISOString() });
+            return res.json({ success: true, message: 'Request accepted' });
+        }
+        await col('groups').updateOne({ id: group.id }, { $pull: { join_requests: { user_id: requesterId } } });
+        res.json({ success: true, message: 'Request rejected' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.get('/api/groups/:groupId/messages', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const messages = await col('group_messages').find({ group_id: req.params.groupId }).sort({ created_at: 1 }).limit(100).toArray(); for (let m of messages) { const u = await col('users').findOne({ id: m.sender_id }); m.sender_name = u ? u.tag_name : 'unknown'; } res.json({ success: true, messages }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const userId = req.query.userId || '';
+        const group = await col('groups').findOne({ id: req.params.groupId });
+        if (!group) return res.json({ success: false, error: 'Group not found' });
+        const members = group.members || [];
+        const isMember = members.indexOf(userId) !== -1;
+        if ((group.privacy || 'public') === 'private' && !isMember && group.creator_id !== userId) {
+            return res.json({ success: false, error: 'Join the group to view messages' });
+        }
+        const messages = await col('group_messages').find({ group_id: group.id }).sort({ created_at: 1 }).limit(100).toArray();
+        for (let m of messages) {
+            const u = await col('users').findOne({ id: m.sender_id });
+            m.sender_name = u ? u.tag_name : 'unknown';
+            m.sender_avatar = u ? u.avatar || '' : '';
+        }
+        res.json({ success: true, messages });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-app.post('/api/groups/:groupId/messages', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, text } = req.body; const msg = { id: uuidv4(), group_id: req.params.groupId, sender_id: userId, text, created_at: new Date().toISOString() }; await col('group_messages').insertOne(msg); res.json({ success: true, message: msg }); } catch (err) { res.json({ success: false, error: err.message }); }
+app.post('/api/groups/:groupId/messages', upload.fields([{ name: 'image', maxCount: 1 }, { name: 'video', maxCount: 1 }]), async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, text } = req.body;
+        const group = await col('groups').findOne({ id: req.params.groupId });
+        if (!group) return res.json({ success: false, error: 'Group not found' });
+        const members = group.members || [];
+        if (members.indexOf(userId) === -1) return res.json({ success: false, error: 'Join the group to post messages' });
+        let media = '', mediaType = '';
+        if (req.files) {
+            if (req.files.image && req.files.image.length > 0) { const result = await uploadToCloudinary(req.files.image[0].buffer, 'muse-social/group-messages'); media = result.secure_url; mediaType = 'image'; }
+            if (req.files.video && req.files.video.length > 0) { const result = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/group-messages'); media = result.secure_url; mediaType = 'video'; }
+        }
+        if (!text && !media) return res.json({ success: false, error: 'Message required' });
+        const msg = { id: uuidv4(), group_id: group.id, sender_id: userId, text: text || '', media, media_type: mediaType, created_at: new Date().toISOString() };
+        await col('group_messages').insertOne(msg);
+        const u = await col('users').findOne({ id: userId });
+        msg.sender_name = u ? u.tag_name : 'unknown';
+        res.json({ success: true, message: msg });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/groups/:groupId/leave', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId } = req.body; await col('groups').updateOne({ id: req.params.groupId }, { $pull: { members: userId } }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-// ==================== EVENTS ====================
-app.get('/api/events', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const events = await col('events').find({}).sort({ event_date: 1 }).toArray(); for (let e of events) { const u = await col('users').findOne({ id: e.user_id }); e.tag_name = u ? u.tag_name : 'unknown'; e.attendees = e.attendees || []; } res.json({ success: true, events }); } catch (err) { res.json({ success: false, error: err.message }); }
-});
-
-app.post('/api/events', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, title, description, eventDate, location } = req.body; if (!title) return res.json({ success: false, error: 'Title required' }); const event = { id: uuidv4(), user_id: userId, title, description: description || '', event_date: eventDate || new Date().toISOString(), location: location || '', attendees: [userId], created_at: new Date().toISOString() }; await col('events').insertOne(event); res.json({ success: true, event }); } catch (err) { res.json({ success: false, error: err.message }); }
-});
-
-app.post('/api/events/:eventId/rsvp', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId } = req.body; const event = await col('events').findOne({ id: req.params.eventId }); if (!event) return res.json({ success: false, error: 'Event not found' }); const attendees = event.attendees || []; const idx = attendees.indexOf(userId); if (idx > -1) { attendees.splice(idx, 1); await col('events').updateOne({ id: req.params.eventId }, { $set: { attendees } }); res.json({ success: true, going: false }); } else { attendees.push(userId); await col('events').updateOne({ id: req.params.eventId }, { $set: { attendees } }); res.json({ success: true, going: true }); } } catch (err) { res.json({ success: false, error: err.message }); }
-});
-
-app.delete('/api/events/:eventId', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId } = req.body; const event = await col('events').findOne({ id: req.params.eventId }); if (!event) return res.json({ success: false, error: 'Event not found' }); if (event.user_id !== userId) return res.json({ success: false, error: 'Not your event' }); await col('events').deleteOne({ id: req.params.eventId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+app.delete('/api/groups/:groupId', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId } = req.body;
+        const group = await col('groups').findOne({ id: req.params.groupId });
+        if (!group) return res.json({ success: false, error: 'Group not found' });
+        if (group.creator_id !== userId) return res.json({ success: false, error: 'Only the creator can delete the group' });
+        await col('groups').deleteOne({ id: group.id });
+        await col('group_messages').deleteMany({ group_id: group.id });
+        res.json({ success: true });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== POLLS ====================
 app.get('/api/polls', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const polls = await col('polls').find({}).sort({ created_at: -1 }).limit(30).toArray(); for (let p of polls) { const u = await col('users').findOne({ id: p.user_id }); p.tag_name = u ? u.tag_name : 'unknown'; const votes = await col('poll_votes').find({ poll_id: p.id }).toArray(); const counts = {}; votes.forEach(v => { counts[v.option_index] = (counts[v.option_index] || 0) + 1; }); p.votes = Object.entries(counts).map(e => ({ option_index: parseInt(e[0]), count: e[1] })); } res.json({ success: true, polls }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const userId = req.query.userId || '';
+        let friendIds = [];
+        if (userId) {
+            const friends = await col('friends').find({ $or: [{ user_id: userId }, { friend_id: userId }], status: 'accepted' }).toArray();
+            friendIds = friends.map(f => f.user_id === userId ? f.friend_id : f.user_id);
+        }
+        const polls = await col('polls').find({}).sort({ created_at: -1 }).limit(50).toArray();
+        const out = [];
+        for (let p of polls) {
+            const visibility = p.visibility || 'public';
+            if (visibility === 'friends' && userId && p.user_id !== userId && friendIds.indexOf(p.user_id) === -1) continue;
+            if (visibility === 'friends' && !userId) continue;
+            const u = await col('users').findOne({ id: p.user_id });
+            const votes = await col('poll_votes').find({ poll_id: p.id }).toArray();
+            const counts = {};
+            votes.forEach(v => { counts[v.option_index] = (counts[v.option_index] || 0) + 1; });
+            const votedDoc = userId ? await col('poll_votes').findOne({ user_id: userId, poll_id: p.id }) : null;
+            out.push({
+                id: p.id,
+                user_id: p.user_id,
+                question: p.question,
+                options: p.options || [],
+                image: p.image || '',
+                visibility,
+                tag_name: u ? u.tag_name : 'unknown',
+                created_at: p.created_at,
+                votes: Object.entries(counts).map(e => ({ option_index: parseInt(e[0]), count: e[1] })),
+                voted: !!votedDoc,
+                myVote: votedDoc ? votedDoc.option_index : null
+            });
+        }
+        res.json({ success: true, polls: out });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-app.post('/api/polls', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, question, options } = req.body; const poll = { id: uuidv4(), user_id: userId, question, options, created_at: new Date().toISOString() }; await col('polls').insertOne(poll); res.json({ success: true, poll }); } catch (err) { res.json({ success: false, error: err.message }); }
+app.post('/api/polls', upload.single('image'), async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, question, visibility } = req.body;
+        const options = parseOptionsField(req.body.options).filter(x => x && String(x).trim());
+        if (!userId || !question || !question.trim()) return res.json({ success: false, error: 'Question required' });
+        if (options.length < 2) return res.json({ success: false, error: 'At least 2 options required' });
+        if (options.length > 8) return res.json({ success: false, error: 'Max 8 options' });
+        let image = '';
+        if (req.file) { const result = await uploadToCloudinary(req.file.buffer, 'muse-social/polls'); image = result.secure_url; }
+        const poll = { id: uuidv4(), user_id: userId, question: question.trim(), options: options.map(s => String(s).trim()), image, visibility: visibility === 'friends' ? 'friends' : 'public', created_at: new Date().toISOString() };
+        await col('polls').insertOne(poll);
+        res.json({ success: true, poll });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/polls/vote', async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, pollId, optionIndex } = req.body; const existing = await col('poll_votes').findOne({ user_id: userId, poll_id: pollId }); if (existing) return res.json({ success: false, error: 'Already voted' }); await col('poll_votes').insertOne({ id: uuidv4(), user_id: userId, poll_id: pollId, option_index: optionIndex, created_at: new Date().toISOString() }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, pollId, optionIndex } = req.body; const poll = await col('polls').findOne({ id: pollId }); if (!poll) return res.json({ success: false, error: 'Poll not found' }); const existing = await col('poll_votes').findOne({ user_id: userId, poll_id: pollId }); if (existing) return res.json({ success: false, error: 'Already voted' }); await col('poll_votes').insertOne({ id: uuidv4(), user_id: userId, poll_id: pollId, option_index: optionIndex, created_at: new Date().toISOString() }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.delete('/api/polls/:pollId', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId } = req.body;
+        const poll = await col('polls').findOne({ id: req.params.pollId });
+        if (!poll) return res.json({ success: false, error: 'Poll not found' });
+        if (poll.user_id !== userId) return res.json({ success: false, error: 'Only the creator can delete this poll' });
+        await col('polls').deleteOne({ id: poll.id });
+        await col('poll_votes').deleteMany({ poll_id: poll.id });
+        res.json({ success: true });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/polls/report', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, pollId, reason } = req.body;
+        const poll = await col('polls').findOne({ id: pollId });
+        if (!poll) return res.json({ success: false, error: 'Poll not found' });
+        const reporter = await col('users').findOne({ id: userId });
+        const reported = await col('users').findOne({ id: poll.user_id });
+        const existing = await col('disputes').findOne({ poll_id: pollId, reporter_id: userId, status: 'open' });
+        if (existing) return res.json({ success: true, message: 'Already reported' });
+        await col('disputes').insertOne({ id: uuidv4(), type: 'poll', poll_id: pollId, reporter_id: userId, reporter: reporter ? reporter.tag_name : 'unknown', reported_user_id: poll.user_id, reported_user: reported ? reported.tag_name : 'unknown', reason: reason || 'No reason provided', status: 'open', created_at: new Date().toISOString() });
+        res.json({ success: true, message: 'Poll reported to admin' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// ==================== EVENTS ====================
+app.get('/api/events', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const userId = req.query.userId || '';
+        let friendIds = [];
+        if (userId) {
+            const friends = await col('friends').find({ $or: [{ user_id: userId }, { friend_id: userId }], status: 'accepted' }).toArray();
+            friendIds = friends.map(f => f.user_id === userId ? f.friend_id : f.user_id);
+        }
+        const events = await col('events').find({}).sort({ event_date: 1 }).toArray();
+        const out = [];
+        for (const e of events) {
+            const visibility = e.visibility || 'public';
+            const isCreator = e.user_id === userId;
+            const isFriend = friendIds.indexOf(e.user_id) !== -1;
+            if (visibility === 'friends' && !isCreator && !isFriend) continue;
+            const u = await col('users').findOne({ id: e.user_id });
+            const attendeeIds = e.attendees || [];
+            let attendeeDetails = [];
+            if (isCreator) {
+                for (const aid of attendeeIds) {
+                    const au = await col('users').findOne({ id: aid });
+                    if (au) attendeeDetails.push({ id: au.id, tag_name: au.tag_name });
+                }
+            }
+            out.push({
+                id: e.id,
+                user_id: e.user_id,
+                tag_name: u ? u.tag_name : 'unknown',
+                title: e.title,
+                description: e.description || '',
+                image: e.image || '',
+                event_date: e.event_date,
+                location: e.location || '',
+                visibility,
+                attendees: attendeeIds,
+                attendee_count: attendeeIds.length,
+                attendee_details: attendeeDetails,
+                created_at: e.created_at
+            });
+        }
+        res.json({ success: true, events: out });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/events', upload.single('image'), async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, title, description, eventDate, location, visibility } = req.body;
+        if (!userId || !title || !title.trim()) return res.json({ success: false, error: 'Title required' });
+        let image = '';
+        if (req.file) { const result = await uploadToCloudinary(req.file.buffer, 'muse-social/events'); image = result.secure_url; }
+        const event = { id: uuidv4(), user_id: userId, title: title.trim(), description: description || '', image, event_date: eventDate || new Date().toISOString(), location: location || '', visibility: visibility === 'friends' ? 'friends' : 'public', attendees: [userId], created_at: new Date().toISOString() };
+        await col('events').insertOne(event);
+        res.json({ success: true, event });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/events/:eventId/rsvp', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId } = req.body;
+        const event = await col('events').findOne({ id: req.params.eventId });
+        if (!event) return res.json({ success: false, error: 'Event not found' });
+        const attendees = event.attendees || [];
+        const idx = attendees.indexOf(userId);
+        if (idx > -1) {
+            attendees.splice(idx, 1);
+            await col('events').updateOne({ id: event.id }, { $set: { attendees } });
+            res.json({ success: true, going: false });
+        } else {
+            attendees.push(userId);
+            await col('events').updateOne({ id: event.id }, { $set: { attendees } });
+            if (event.user_id !== userId) {
+                const u = await col('users').findOne({ id: userId });
+                await col('notifications').insertOne({ id: uuidv4(), user_id: event.user_id, from_user_id: userId, type: 'event_rsvp', text: (u ? u.tag_name : 'Someone') + ' is attending ' + event.title, is_read: false, created_at: new Date().toISOString() });
+            }
+            res.json({ success: true, going: true });
+        }
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.delete('/api/events/:eventId', async (req, res) => {
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId } = req.body; const event = await col('events').findOne({ id: req.params.eventId }); if (!event) return res.json({ success: false, error: 'Event not found' }); if (event.user_id !== userId) return res.json({ success: false, error: 'Not your event' }); await col('events').deleteOne({ id: event.id }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== ADMIN ====================
@@ -526,11 +767,7 @@ app.delete('/api/admin/user/:userId', checkAdmin, async (req, res) => { try { if
 app.delete('/api/admin/posts/:postId', checkAdmin, async (req, res) => { try { if (!db) return res.json({ success: false, error: 'Database not connected' }); await col('posts').deleteOne({ id: req.params.postId }); await col('likes').deleteMany({ post_id: req.params.postId }); await col('comments').deleteMany({ post_id: req.params.postId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); } });
 
 app.get('/api/admin/disputes', checkAdmin, async (req, res) => {
-    try {
-        if (!db) return res.json({ success: false, error: 'Database not connected' });
-        const disputes = await col('disputes').find({}).sort({ created_at: -1 }).limit(100).toArray();
-        res.json({ success: true, disputes });
-    } catch (err) { res.json({ success: false, error: err.message }); }
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const disputes = await col('disputes').find({}).sort({ created_at: -1 }).limit(100).toArray(); res.json({ success: true, disputes }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/admin/disputes/:disputeId', checkAdmin, async (req, res) => {
@@ -539,14 +776,16 @@ app.post('/api/admin/disputes/:disputeId', checkAdmin, async (req, res) => {
         const { action } = req.body;
         const dispute = await col('disputes').findOne({ id: req.params.disputeId });
         if (!dispute) return res.json({ success: false, error: 'Dispute not found' });
-
         if (action === 'delete_post' && dispute.post_id) {
             await col('posts').deleteOne({ id: dispute.post_id });
             await col('likes').deleteMany({ post_id: dispute.post_id });
             await col('comments').deleteMany({ post_id: dispute.post_id });
             await col('bookmarks').deleteMany({ post_id: dispute.post_id });
         }
-
+        if (action === 'delete_poll' && dispute.poll_id) {
+            await col('polls').deleteOne({ id: dispute.poll_id });
+            await col('poll_votes').deleteMany({ poll_id: dispute.poll_id });
+        }
         if (action === 'block' && dispute.reported_user_id) {
             await col('users').updateOne({ id: dispute.reported_user_id }, { $set: { blocked: true } });
             const badPosts = await col('posts').find({ user_id: dispute.reported_user_id }).toArray();
@@ -557,46 +796,57 @@ app.post('/api/admin/disputes/:disputeId', checkAdmin, async (req, res) => {
                 await col('bookmarks').deleteMany({ post_id: p.id });
             }
         }
-
-        await col('disputes').updateOne({ id: dispute.id }, {
-            $set: {
-                status: action === 'dismiss' ? 'dismissed' : 'resolved',
-                resolution: action,
-                resolved_at: new Date().toISOString()
-            }
-        });
+        await col('disputes').updateOne({ id: dispute.id }, { $set: { status: action === 'dismiss' ? 'dismissed' : 'resolved', resolution: action, resolved_at: new Date().toISOString() } });
         res.json({ success: true });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-app.get('/api/admin/password-resets', checkAdmin, async (req, res) => {
+app.get('/api/admin/password-resets', checkAdmin, async (req, res) => { try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const requests = await col('password_reset_requests').find({}).sort({ created_at: -1 }).limit(100).toArray(); res.json({ success: true, requests }); } catch (err) { res.json({ success: false, error: err.message }); } });
+app.post('/api/admin/password-resets/:requestId', checkAdmin, async (req, res) => { try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { action, newPassword } = req.body; const reqDoc = await col('password_reset_requests').findOne({ id: req.params.requestId }); if (!reqDoc) return res.json({ success: false, error: 'Request not found' }); if (action === 'dismiss') { await col('password_reset_requests').updateOne({ id: reqDoc.id }, { $set: { status: 'dismissed', resolved_at: new Date().toISOString() } }); return res.json({ success: true }); } if (action === 'resolve') { let pass = newPassword; if (!pass || pass.length < 4) pass = 'Muse' + Math.floor(1000 + Math.random() * 9000); await col('users').updateOne({ id: reqDoc.user_id }, { $set: { password_hash: bcrypt.hashSync(pass, 10) } }); await col('password_reset_requests').updateOne({ id: reqDoc.id }, { $set: { status: 'resolved', resolved_at: new Date().toISOString(), temp_password: pass } }); return res.json({ success: true, temp_password: pass }); } res.json({ success: false, error: 'Invalid action' }); } catch (err) { res.json({ success: false, error: err.message }); } });
+
+app.get('/api/admin/groups', checkAdmin, async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
-        const requests = await col('password_reset_requests').find({}).sort({ created_at: -1 }).limit(100).toArray();
-        res.json({ success: true, requests });
+        const groups = await col('groups').find({}).sort({ created_at: -1 }).limit(100).toArray();
+        const out = [];
+        for (const g of groups) {
+            const creator = await col('users').findOne({ id: g.creator_id });
+            out.push({ id: g.id, name: g.name, description: g.description || '', privacy: g.privacy || 'public', image: g.image || '', creator_name: creator ? creator.tag_name : 'unknown', member_count: (g.members || []).length, request_count: (g.join_requests || []).length, created_at: g.created_at });
+        }
+        res.json({ success: true, groups: out });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-app.post('/api/admin/password-resets/:requestId', checkAdmin, async (req, res) => {
+app.get('/api/admin/groups/:groupId', checkAdmin, async (req, res) => {
     try {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
-        const { action, newPassword } = req.body;
-        const reqDoc = await col('password_reset_requests').findOne({ id: req.params.requestId });
-        if (!reqDoc) return res.json({ success: false, error: 'Request not found' });
-        if (action === 'dismiss') {
-            await col('password_reset_requests').updateOne({ id: reqDoc.id }, { $set: { status: 'dismissed', resolved_at: new Date().toISOString() } });
-            return res.json({ success: true });
+        const g = await col('groups').findOne({ id: req.params.groupId });
+        if (!g) return res.json({ success: false, error: 'Group not found' });
+        const members = [];
+        for (const uid of (g.members || [])) {
+            const u = await col('users').findOne({ id: uid });
+            if (u) members.push({ id: u.id, tag_name: u.tag_name, avatar: u.avatar || '' });
         }
-        if (action === 'resolve') {
-            let pass = newPassword;
-            if (!pass || pass.length < 4) pass = 'Muse' + Math.floor(1000 + Math.random() * 9000);
-            await col('users').updateOne({ id: reqDoc.user_id }, { $set: { password_hash: bcrypt.hashSync(pass, 10) } });
-            await col('password_reset_requests').updateOne({ id: reqDoc.id }, { $set: { status: 'resolved', resolved_at: new Date().toISOString(), temp_password: pass } });
-            return res.json({ success: true, temp_password: pass });
-        }
-        res.json({ success: false, error: 'Invalid action' });
+        const msgs = await col('group_messages').find({ group_id: g.id }).sort({ created_at: -1 }).limit(30).toArray();
+        for (const m of msgs) { const u = await col('users').findOne({ id: m.sender_id }); m.sender_name = u ? u.tag_name : 'unknown'; }
+        const creator = await col('users').findOne({ id: g.creator_id });
+        res.json({ success: true, group: { id: g.id, name: g.name, description: g.description || '', privacy: g.privacy || 'public', image: g.image || '', creator_name: creator ? creator.tag_name : 'unknown', join_requests: g.join_requests || [] }, members, messages: msgs.reverse() });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
+
+app.delete('/api/admin/groups/:groupId', checkAdmin, async (req, res) => {
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); await col('groups').deleteOne({ id: req.params.groupId }); await col('group_messages').deleteMany({ group_id: req.params.groupId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/admin/events', checkAdmin, async (req, res) => {
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const events = await col('events').find({}).sort({ event_date: 1 }).limit(100).toArray(); const out = []; for (const e of events) { const u = await col('users').findOne({ id: e.user_id }); out.push({ id: e.id, title: e.title, description: e.description || '', image: e.image || '', event_date: e.event_date, location: e.location || '', visibility: e.visibility || 'public', creator_name: u ? u.tag_name : 'unknown', attendee_count: (e.attendees || []).length, created_at: e.created_at }); } res.json({ success: true, events: out }); } catch (err) { res.json({ success: false, error: err.message }); }
+});
+app.delete('/api/admin/events/:eventId', checkAdmin, async (req, res) => { try { if (!db) return res.json({ success: false, error: 'Database not connected' }); await col('events').deleteOne({ id: req.params.eventId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); } });
+
+app.get('/api/admin/polls', checkAdmin, async (req, res) => {
+    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const polls = await col('polls').find({}).sort({ created_at: -1 }).limit(100).toArray(); const out = []; for (const p of polls) { const u = await col('users').findOne({ id: p.user_id }); const total = await col('poll_votes').countDocuments({ poll_id: p.id }); out.push({ id: p.id, question: p.question, options: p.options || [], image: p.image || '', visibility: p.visibility || 'public', creator_name: u ? u.tag_name : 'unknown', total_votes: total, created_at: p.created_at }); } res.json({ success: true, polls: out }); } catch (err) { res.json({ success: false, error: err.message }); }
+});
+app.delete('/api/admin/polls/:pollId', checkAdmin, async (req, res) => { try { if (!db) return res.json({ success: false, error: 'Database not connected' }); await col('polls').deleteOne({ id: req.params.pollId }); await col('poll_votes').deleteMany({ poll_id: req.params.pollId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); } });
 
 // ==================== FORGOT PASSWORD ====================
 app.post('/api/forgot-password', async (req, res) => {
@@ -605,11 +855,7 @@ app.post('/api/forgot-password', async (req, res) => {
         const { email, phone, memorableWord, memorable_word, tagName } = req.body;
         const mw = memorableWord || memorable_word;
         if (!email || !phone || !mw) return res.json({ success: false, error: 'Email, number and memorable word are required' });
-        const query = {
-            email: { $regex: '^' + escapeRegex(email.trim()) + '$', $options: 'i' },
-            phone: phone.trim(),
-            memorable_word: { $regex: '^' + escapeRegex(mw.trim()) + '$', $options: 'i' }
-        };
+        const query = { email: { $regex: '^' + escapeRegex(email.trim()) + '$', $options: 'i' }, phone: phone.trim(), memorable_word: { $regex: '^' + escapeRegex(mw.trim()) + '$', $options: 'i' } };
         if (tagName && tagName.trim()) query.tag_name = tagName.trim();
         const user = await col('users').findOne(query);
         if (!user) return res.json({ success: false, error: 'Details do not match any account' });
@@ -638,11 +884,14 @@ app.post('/api/account/delete', async (req, res) => {
     try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId } = req.body; await col('posts').deleteMany({ user_id: userId }); await col('likes').deleteMany({ user_id: userId }); await col('comments').deleteMany({ user_id: userId }); await col('friends').deleteMany({ $or: [{ user_id: userId }, { friend_id: userId }] }); await col('messages').deleteMany({ $or: [{ sender_id: userId }, { receiver_id: userId }] }); await col('notifications').deleteMany({ user_id: userId }); await col('bookmarks').deleteMany({ user_id: userId }); await col('users').deleteOne({ id: userId }); res.json({ success: true }); } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-// ==================== SHAREABLE REDIRECTS ====================
+// ==================== SHAREABLE LINKS ====================
 app.get('/p/:postId', (req, res) => { res.redirect('/post.html?id=' + encodeURIComponent(req.params.postId)); });
 app.get('/u/:tagName', (req, res) => { res.redirect('/profile.html?user=' + encodeURIComponent(req.params.tagName)); });
+app.get('/g/:groupId', (req, res) => { res.redirect('/groups.html?group=' + encodeURIComponent(req.params.groupId)); });
+app.get('/poll/:pollId', (req, res) => { res.redirect('/polls.html?poll=' + encodeURIComponent(req.params.pollId)); });
+app.get('/e/:eventId', (req, res) => { res.redirect('/events.html?event=' + encodeURIComponent(req.params.eventId)); });
 
-// ==================== ROUTING (ALL HTML PAGES) ====================
+// ==================== PAGES ====================
 app.get('/admin.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'admin.html')); });
 app.get('/index.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 app.get('/login.html', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'login.html')); });
@@ -667,6 +916,5 @@ app.get('/bookmarks.html', (req, res) => { res.sendFile(path.join(__dirname, 'pu
 
 app.get('*', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
-// ==================== START SERVER ====================
 async function startServer() { await connectDB(); app.listen(PORT, () => { console.log(''); console.log('🎭  MUSE SOCIAL MEDIA SERVER'); console.log('    Port: ' + PORT + ' | MongoDB Atlas | Cloudinary Moderation'); console.log(''); }); }
 startServer();
