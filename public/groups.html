@@ -56,7 +56,9 @@
         .msg-bubble { max-width: 78%; padding: 10px 14px; border-radius: 18px; font-size: 0.85rem; word-wrap: break-word; }
         .msg-own { align-self: flex-end; background: var(--accent); color: #000; border-bottom-right-radius: 4px; }
         .msg-other { align-self: flex-start; background: var(--bg-card); color: #fff; border-bottom-left-radius: 4px; }
-        .msg-sender { font-size: 0.65rem; font-weight: 600; color: var(--gold); margin-bottom: 2px; }
+        .msg-sender { font-size: 0.7rem; font-weight: 600; color: var(--gold); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .msg-sender-av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 0.65rem; overflow: hidden; flex-shrink: 0; }
+        .msg-sender-av img { width: 100%; height: 100%; object-fit: cover; }
         .msg-time { font-size: 0.6rem; opacity: 0.6; text-align: right; margin-top: 2px; }
         .msg-media img, .msg-media video { max-width: 220px; max-height: 220px; border-radius: 8px; margin-top: 4px; display: block; }
         .chat-input-bar { display: flex; gap: 8px; padding: 10px 12px; background: var(--bg-dark); border-top: 1px solid rgba(255,255,255,0.1); align-items: center; }
@@ -76,6 +78,12 @@
         .btn-cancel { flex: 1; padding: 10px; background: transparent; border: 1px solid #666; color: var(--text-muted); border-radius: 20px; cursor: pointer; font-family: inherit; }
         .btn-save { flex: 1; padding: 10px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-family: inherit; }
         .request-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+        .member-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: background 0.2s; border-radius: 8px; }
+        .member-row:hover { background: rgba(173,216,230,0.08); }
+        .member-av { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; overflow: hidden; flex-shrink: 0; font-size: 0.85rem; }
+        .member-av img { width: 100%; height: 100%; object-fit: cover; }
+        .member-tag { color: var(--accent); font-weight: 600; font-size: 0.85rem; }
+        .member-flag { font-size: 0.85rem; margin-left: 4px; }
         .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
         .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
         .footer-handle { text-align: center; padding: 6px; cursor: pointer; }
@@ -112,7 +120,7 @@
     <div class="chat-header">
         <button class="chat-back-btn" id="chatBackBtn">←</button>
         <div class="group-icon" id="chatGroupIcon">👥</div>
-        <div style="flex:1;"><span style="color:var(--accent);font-weight:600;" id="chatGroupName">Group</span><br><span style="font-size:0.65rem;color:var(--text-muted);" id="chatMembersCount">0 members</span></div>
+        <div style="flex:1;cursor:pointer;" onclick="openMembersModal()"><span style="color:var(--accent);font-weight:600;" id="chatGroupName">Group</span><br><span style="font-size:0.65rem;color:var(--text-muted);text-decoration:underline;" id="chatMembersCount">0 members ▾</span></div>
         <button class="btn-share group-btn" id="shareGroupBtn">🔗</button>
         <button class="btn-delete group-btn" id="leaveGroupBtn">Leave</button>
     </div>
@@ -142,6 +150,14 @@
         <h3>Join Requests</h3>
         <div id="requestsList"></div>
         <div class="modal-buttons"><button class="btn-save" id="requestsCloseBtn">Close</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="membersModal">
+    <div class="modal-box">
+        <h3>👥 Group Members</h3>
+        <div id="membersList" style="max-height:60vh;overflow-y:auto;"></div>
+        <div class="modal-buttons"><button class="btn-save" id="membersCloseBtn">Close</button></div>
     </div>
 </div>
 
@@ -188,6 +204,8 @@ function setupUI() {
     document.getElementById('createGroupSubmit').addEventListener('click', createGroup);
     document.getElementById('requestsCloseBtn').addEventListener('click', function() { document.getElementById('requestsModal').classList.remove('active'); });
     document.getElementById('requestsModal').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+    document.getElementById('membersCloseBtn').addEventListener('click', function() { document.getElementById('membersModal').classList.remove('active'); });
+    document.getElementById('membersModal').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
     document.getElementById('chatBackBtn').addEventListener('click', closeGroupChat);
     document.getElementById('chatSendBtn').addEventListener('click', sendGroupMsg);
     document.getElementById('chatInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') sendGroupMsg(); });
@@ -241,7 +259,7 @@ function loadGroups() {
                 }
                 return '<div class="group-card" data-group-id="' + g.id + '">' +
                     '<div class="group-head"><div class="group-icon">' + icon + '</div><div><div class="group-name">' + escHtml(g.name) + privacyBadge + '</div><div class="group-desc">' + escHtml(g.description || '') + '</div></div></div>' +
-                    '<div class="group-meta">👥 ' + g.member_count + ' members · Created by @' + escHtml(g.creator_name || 'unknown') + '</div>' +
+                    '<div class="group-meta">👥 ' + g.member_count + ' members · Created by <span style="cursor:pointer;color:var(--accent);" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(g.creator_id) + '\'">@' + escHtml(g.creator_name || 'unknown') + '</span></div>' +
                     '<div class="group-actions">' + actions + '</div>' +
                 '</div>';
             }).join('');
@@ -311,7 +329,7 @@ function openRequests(groupId) {
     if (!reqs.length) { list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">No pending requests</div>'; }
     else {
         list.innerHTML = reqs.map(function(r) {
-            return '<div class="request-item"><span>@' + escHtml(r.tag_name) + '</span><span><button class="group-btn btn-join" onclick="respondRequest(\'' + groupId + '\',\'' + r.user_id + '\',\'accept\')">✓ Accept</button> <button class="group-btn btn-delete" onclick="respondRequest(\'' + groupId + '\',\'' + r.user_id + '\',\'reject\')">✕ Reject</button></span></div>';
+            return '<div class="request-item"><span style="cursor:pointer;color:var(--accent);" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(r.user_id) + '\'">@' + escHtml(r.tag_name) + '</span><span><button class="group-btn btn-join" onclick="respondRequest(\'' + groupId + '\',\'' + r.user_id + '\',\'accept\')">✓ Accept</button> <button class="group-btn btn-delete" onclick="respondRequest(\'' + groupId + '\',\'' + r.user_id + '\',\'reject\')">✕ Reject</button></span></div>';
         }).join('');
     }
     document.getElementById('requestsModal').classList.add('active');
@@ -324,6 +342,27 @@ function respondRequest(groupId, requesterId, action) {
             else showToast(result.error || 'Failed');
         });
 }
+
+function openMembersModal() {
+    if (!activeGroupId) return;
+    document.getElementById('membersModal').classList.add('active');
+    document.getElementById('membersList').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;">Loading...</div>';
+    fetch(API_BASE + '/groups/' + activeGroupId + '/members')
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+            if (!res.success || !res.members) { document.getElementById('membersList').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;">Cannot load members</div>'; return; }
+            if (!res.members.length) { document.getElementById('membersList').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;">No members</div>'; return; }
+            document.getElementById('membersList').innerHTML = res.members.map(function(m) {
+                var av = m.avatar ? '<img src="' + m.avatar + '">' : escHtml((m.tag_name || '?')[0].toUpperCase());
+                return '<div class="member-row" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(m.id) + '\'">' +
+                    '<div class="member-av">' + av + '</div>' +
+                    '<span class="member-tag">@' + escHtml(m.tag_name) + '</span>' +
+                    '<span class="member-flag">' + (m.country_flag || '') + '</span>' +
+                '</div>';
+            }).join('');
+        }).catch(function() { document.getElementById('membersList').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;">Cannot load</div>'; });
+}
+
 function openGroupChat(groupId) {
     var g = groupsMap[groupId];
     if (!g) return;
@@ -332,7 +371,7 @@ function openGroupChat(groupId) {
     document.getElementById('groupsMain').style.display = 'none';
     document.getElementById('chatView').classList.add('active');
     document.getElementById('chatGroupName').textContent = g.name;
-    document.getElementById('chatMembersCount').textContent = g.member_count + ' members';
+    document.getElementById('chatMembersCount').textContent = g.member_count + ' members ▾';
     var icon = document.getElementById('chatGroupIcon');
     icon.innerHTML = g.image ? '<img src="' + g.image + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">' : '👥';
     document.getElementById('leaveGroupBtn').style.display = (g.is_member && !g.is_creator) ? 'inline-block' : 'none';
@@ -369,8 +408,12 @@ function loadGroupMessages() {
                     if (m.media_type === 'video') media = '<div class="msg-media"><video src="' + m.media + '" controls></video></div>';
                     else media = '<div class="msg-media"><img src="' + m.media + '" alt=""></div>';
                 }
+                var senderAv = m.sender_avatar ? '<img src="' + m.sender_avatar + '">' : escHtml((m.sender_name || '?')[0].toUpperCase());
                 return '<div class="msg-bubble ' + (isOwn ? 'msg-own' : 'msg-other') + '">' +
-                    (isOwn ? '' : '<div class="msg-sender">@' + escHtml(m.sender_name || '?') + '</div>') +
+                    (isOwn ? '' : '<div class="msg-sender" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(m.sender_id) + '\'">' +
+                        '<span class="msg-sender-av">' + senderAv + '</span>' +
+                        '<span>@' + escHtml(m.sender_name || '?') + '</span>' +
+                    '</div>') +
                     (m.text ? '<div>' + escHtml(m.text) + '</div>' : '') + media +
                     '<div class="msg-time">' + timeAgo(m.created_at) + '</div></div>';
             }).join('');
@@ -405,7 +448,7 @@ function sendGroupMsg() {
 function timeAgo(d) { if(!d) return ''; var s = Math.floor((new Date() - new Date(d)) / 1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
 function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
-window.openGroupChat = openGroupChat; window.joinGroup = joinGroup; window.shareGroupLink = shareGroupLink; window.deleteGroup = deleteGroup; window.openRequests = openRequests; window.respondRequest = respondRequest;
+window.openGroupChat = openGroupChat; window.joinGroup = joinGroup; window.shareGroupLink = shareGroupLink; window.deleteGroup = deleteGroup; window.openRequests = openRequests; window.respondRequest = respondRequest; window.openMembersModal = openMembersModal;
 </script>
 <script src="i18n.js"></script>
 </body>
