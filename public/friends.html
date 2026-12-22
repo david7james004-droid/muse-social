@@ -37,6 +37,7 @@
         .tab-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
         .tab-badge { background: var(--danger); color: #fff; border-radius: 50%; padding: 2px 7px; font-size: 0.7rem; margin-left: 4px; }
         .friend-card { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-card); border-radius: var(--radius-sm); margin: 0 16px 8px; transition: background 0.2s; }
+        .friend-card.highlight { outline: 2px solid var(--gold); }
         .friend-av { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 1.2rem; flex-shrink: 0; overflow: hidden; }
         .friend-av img { width: 100%; height: 100%; object-fit: cover; }
         .friend-info { flex: 1; min-width: 0; }
@@ -64,7 +65,7 @@
         .footer-muse-btn { width: 56px; height: 56px; border-radius: 50%; background: #000; border: 3px solid var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); flex-shrink: 0; margin: 0 6px; padding: 0; }
         .footer-muse-btn:hover { transform: scale(1.1); }
         .footer-muse-btn svg { width: 30px; height: 30px; }
-        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
         @media (max-width: 480px) { .footer-muse-btn { width: 46px; height: 46px; } .footer-muse-btn svg { width: 24px; height: 24px; } }
     </style>
 </head>
@@ -74,7 +75,7 @@
         <div class="nav-left">
             <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
             </ul>
         </div>
         <div class="nav-center"><h1 class="page-title">Friends</h1></div>
@@ -101,19 +102,156 @@
 var API_BASE = '/api';
 var currentUser = null;
 var currentTab = 'myfriends';
-document.addEventListener('DOMContentLoaded', function() { var stored = localStorage.getItem('muse_user'); if (!stored) { window.location.href = 'index.html'; return; } currentUser = JSON.parse(stored); setupUI(); loadMyFriends(); checkUnread(); setInterval(checkUnread, 15000); });
-function setupUI() { document.getElementById('museMenuBtn').addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('dropdownMenu').classList.toggle('show'); }); document.addEventListener('click', function() { document.getElementById('dropdownMenu').classList.remove('show'); }); document.getElementById('addFriendBtn').addEventListener('click', addFriend); document.getElementById('addFriendInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') addFriend(); }); document.querySelectorAll('.tab-btn').forEach(function(btn) { btn.addEventListener('click', function() { document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); }); this.classList.add('active'); currentTab = this.dataset.tab; if (currentTab === 'myfriends') loadMyFriends(); else if (currentTab === 'requests') loadRequests(); else if (currentTab === 'find') showFindPeople(); }); }); document.getElementById('footerHandle').addEventListener('click', function() { document.getElementById('footerDashboard').classList.toggle('collapsed'); }); var startY = 0; var footer = document.getElementById('footerDashboard'); footer.addEventListener('touchstart', function(e) { startY = e.touches[0].clientY; }); footer.addEventListener('touchmove', function(e) { var diff = startY - e.touches[0].clientY; if (diff > 30) footer.classList.remove('collapsed'); else if (diff < -30) footer.classList.add('collapsed'); }); }
-function checkUnread() { fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0){d.classList.add('has-unread');}else{d.classList.remove('has-unread');}}); fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0){d.classList.add('has-unread');}else{d.classList.remove('has-unread');}}}); }
-function loadMyFriends() { fetch(API_BASE+'/friends/'+currentUser.id).then(function(r){return r.json();}).then(function(result) { var container = document.getElementById('friendsContainer'); if (result.success && result.friends.length > 0) { container.innerHTML = result.friends.map(function(f) { return '<div class="friend-card"><div class="friend-av">'+(f.avatar?'<img src="'+f.avatar+'" alt="'+f.tag_name+'">':f.tag_name[0].toUpperCase())+'</div><div class="friend-info"><div class="friend-name">@'+f.tag_name+' <span>'+(f.country_flag||'')+'</span></div><div class="friend-status">'+(f.is_online?'<span class="online-dot"></span>Online':'Offline')+' · Friends since '+new Date(f.friends_since).toLocaleDateString()+'</div></div><div class="friend-actions"><button class="btn-icon btn-msg" onclick="window.location.href=\'messages.html?friend='+f.id+'\'" title="Message">💬</button><button class="btn-icon btn-remove" onclick="removeFriend(\''+f.id+'\')" title="Remove">✕</button></div></div>'; }).join(''); } else { container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👫</div><h3>No friends yet</h3><p>Add friends to see their posts!</p></div>'; } }); }
-function loadRequests() { fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(result) { var container = document.getElementById('friendsContainer'); var requests = result.success && result.notifications ? result.notifications.filter(function(n) { return n.type === 'friend_request'; }) : []; document.getElementById('requestBadge').textContent = requests.length; document.getElementById('requestBadge').style.display = requests.length > 0 ? 'inline' : 'none'; if (requests.length > 0) { container.innerHTML = requests.map(function(n) { return '<div class="friend-card"><div class="friend-av">'+(n.from_tag_name||'?')[0].toUpperCase()+'</div><div class="friend-info"><div class="friend-name">@'+(n.from_tag_name||'unknown')+'</div><div class="friend-status">Wants to be your friend</div></div><div class="friend-actions"><button class="btn-icon btn-accept" onclick="respondRequest(\''+n.from_user_id+'\',\'accept\')">✓</button><button class="btn-icon btn-reject" onclick="respondRequest(\''+n.from_user_id+'\',\'reject\')">✕</button></div></div>'; }).join(''); } else { container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><h3>No pending requests</h3></div>'; } }); }
-function showFindPeople() { var container = document.getElementById('friendsContainer'); container.innerHTML = '<div style="padding:0 16px 12px;"><input type="text" id="searchPeopleInput" class="add-friend-input" placeholder="Search by tag name..." style="width:100%;"></div><div class="search-results" id="searchResults"><div class="empty-state"><div class="empty-state-icon">🔍</div><h3>Find People</h3></div></div>'; document.getElementById('searchPeopleInput').addEventListener('input', debounce(searchPeople, 300)); document.getElementById('searchPeopleInput').focus(); }
-function searchPeople() { var q = document.getElementById('searchPeopleInput').value.trim(); var container = document.getElementById('searchResults'); if (!q) { container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><h3>Find People</h3></div>'; return; } fetch(API_BASE+'/search?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(result) { if (result.success && result.users.length > 0) { container.innerHTML = result.users.filter(function(u) { return u.id !== currentUser.id; }).map(function(u) { return '<div class="friend-card" style="margin:0 0 8px 0;"><div class="friend-av">'+(u.avatar?'<img src="'+u.avatar+'">':u.tag_name[0].toUpperCase())+'</div><div class="friend-info"><div class="friend-name">@'+u.tag_name+' <span>'+(u.country_flag||'')+'</span></div></div><button class="btn-add" onclick="addFriendByName(\''+u.tag_name+'\')" style="padding:8px 16px;font-size:0.8rem;">+ Add</button></div>'; }).join(''); } else { container.innerHTML = '<div class="empty-state"><p>No users found</p></div>'; } }); }
+var highlightRequestFrom = '';
+
+document.addEventListener('DOMContentLoaded', function() {
+    var stored = localStorage.getItem('muse_user');
+    if (!stored) { window.location.href = 'index.html'; return; }
+    currentUser = JSON.parse(stored);
+    setupUI();
+    var params = new URLSearchParams(window.location.search);
+    var tabParam = params.get('tab');
+    highlightRequestFrom = params.get('from') || '';
+    if (tabParam === 'requests' || highlightRequestFrom) {
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'requests'); });
+        currentTab = 'requests';
+        loadRequests();
+    } else {
+        loadMyFriends();
+    }
+    checkUnread();
+    setInterval(checkUnread, 15000);
+});
+
+function setupUI() {
+    document.getElementById('museMenuBtn').addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('dropdownMenu').classList.toggle('show'); });
+    document.addEventListener('click', function() { document.getElementById('dropdownMenu').classList.remove('show'); });
+    document.getElementById('addFriendBtn').addEventListener('click', addFriend);
+    document.getElementById('addFriendInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') addFriend(); });
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+            this.classList.add('active');
+            currentTab = this.dataset.tab;
+            if (currentTab === 'myfriends') loadMyFriends();
+            else if (currentTab === 'requests') loadRequests();
+            else if (currentTab === 'find') showFindPeople();
+        });
+    });
+    document.getElementById('footerHandle').addEventListener('click', function() { document.getElementById('footerDashboard').classList.toggle('collapsed'); });
+    var startY = 0;
+    var footer = document.getElementById('footerDashboard');
+    footer.addEventListener('touchstart', function(e) { startY = e.touches[0].clientY; });
+    footer.addEventListener('touchmove', function(e) { var diff = startY - e.touches[0].clientY; if (diff > 30) footer.classList.remove('collapsed'); else if (diff < -30) footer.classList.add('collapsed'); });
+}
+
+function checkUnread() {
+    fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0){d.classList.add('has-unread');}else{d.classList.remove('has-unread');}});
+    fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0){d.classList.add('has-unread');}else{d.classList.remove('has-unread');}}});
+}
+
+function loadMyFriends() {
+    fetch(API_BASE+'/friends/'+currentUser.id).then(function(r){return r.json();}).then(function(result) {
+        var container = document.getElementById('friendsContainer');
+        if (result.success && result.friends.length > 0) {
+            container.innerHTML = result.friends.map(function(f) {
+                var avatarHtml = f.avatar ? '<img src="' + f.avatar + '" alt="">' : escHtml((f.tag_name || '?')[0].toUpperCase());
+                return '<div class="friend-card">' +
+                    '<div class="friend-av" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(f.id) + '\'" style="cursor:pointer;">' + avatarHtml + '</div>' +
+                    '<div class="friend-info">' +
+                        '<div class="friend-name" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(f.id) + '\'" style="cursor:pointer;">@' + escHtml(f.tag_name) + ' <span>' + (f.country_flag||'') + '</span></div>' +
+                        '<div class="friend-status">' + (f.is_online ? '<span class="online-dot"></span>Online' : 'Offline') + ' · Friends since ' + new Date(f.friends_since).toLocaleDateString() + '</div>' +
+                    '</div>' +
+                    '<div class="friend-actions">' +
+                        '<button class="btn-icon btn-msg" onclick="window.location.href=\'messages.html?friend=' + f.id + '\'" title="Message">💬</button>' +
+                        '<button class="btn-icon btn-remove" onclick="removeFriend(\'' + f.id + '\')" title="Remove">✕</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        } else {
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👫</div><h3>No friends yet</h3><p>Add friends to see their posts!</p></div>';
+        }
+    });
+}
+
+function loadRequests() {
+    fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(result) {
+        var container = document.getElementById('friendsContainer');
+        var requests = result.success && result.notifications ? result.notifications.filter(function(n) { return n.type === 'friend_request'; }) : [];
+        document.getElementById('requestBadge').textContent = requests.length;
+        document.getElementById('requestBadge').style.display = requests.length > 0 ? 'inline' : 'none';
+        if (requests.length > 0) {
+            container.innerHTML = requests.map(function(n) {
+                var avatarText = (n.from_tag_name || '?')[0].toUpperCase();
+                return '<div class="friend-card" data-request-from="' + n.from_user_id + '">' +
+                    '<div class="friend-av" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(n.from_user_id) + '\'" style="cursor:pointer;">' + escHtml(avatarText) + '</div>' +
+                    '<div class="friend-info">' +
+                        '<div class="friend-name" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(n.from_user_id) + '\'" style="cursor:pointer;">@' + escHtml(n.from_tag_name || 'unknown') + '</div>' +
+                        '<div class="friend-status">Wants to be your friend</div>' +
+                    '</div>' +
+                    '<div class="friend-actions">' +
+                        '<button class="btn-icon btn-accept" onclick="respondRequest(\'' + n.from_user_id + '\',\'accept\')">✓</button>' +
+                        '<button class="btn-icon btn-reject" onclick="respondRequest(\'' + n.from_user_id + '\',\'reject\')">✕</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+            if (highlightRequestFrom) {
+                var target = container.querySelector('[data-request-from="' + highlightRequestFrom + '"]');
+                if (target) { target.classList.add('highlight'); target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            }
+        } else {
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><h3>No pending requests</h3></div>';
+        }
+    });
+}
+
+function showFindPeople() {
+    var container = document.getElementById('friendsContainer');
+    container.innerHTML = '<div style="padding:0 16px 12px;"><input type="text" id="searchPeopleInput" class="add-friend-input" placeholder="Search by tag name..." style="width:100%;"></div><div class="search-results" id="searchResults"><div class="empty-state"><div class="empty-state-icon">🔍</div><h3>Find People</h3></div></div>';
+    document.getElementById('searchPeopleInput').addEventListener('input', debounce(searchPeople, 300));
+    document.getElementById('searchPeopleInput').focus();
+}
+
+function searchPeople() {
+    var q = document.getElementById('searchPeopleInput').value.trim();
+    var container = document.getElementById('searchResults');
+    if (!q) { container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><h3>Find People</h3></div>'; return; }
+    fetch(API_BASE+'/search?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(result) {
+        if (result.success && result.users.length > 0) {
+            container.innerHTML = result.users.filter(function(u) { return u.id !== currentUser.id; }).map(function(u) {
+                var avatarHtml = u.avatar ? '<img src="' + u.avatar + '">' : escHtml((u.tag_name || '?')[0].toUpperCase());
+                return '<div class="friend-card" style="margin:0 0 8px 0;">' +
+                    '<div class="friend-av" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(u.id) + '\'" style="cursor:pointer;">' + avatarHtml + '</div>' +
+                    '<div class="friend-info"><div class="friend-name" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(u.id) + '\'" style="cursor:pointer;">@' + escHtml(u.tag_name) + ' <span>' + (u.country_flag||'') + '</span></div></div>' +
+                    '<button class="btn-add" onclick="addFriendByName(\'' + u.tag_name + '\')" style="padding:8px 16px;font-size:0.8rem;">+ Add</button>' +
+                '</div>';
+            }).join('');
+        } else { container.innerHTML = '<div class="empty-state"><p>No users found</p></div>'; }
+    });
+}
+
 function addFriend() { var tagName = document.getElementById('addFriendInput').value.trim(); if (!tagName) return; fetch(API_BASE+'/friends/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, friendTagName: tagName }) }).then(function(r){return r.json();}).then(function(result) { if (result.success) { document.getElementById('addFriendInput').value = ''; showToast('Friend request sent! ✅'); } else { showToast(result.error || 'Failed'); } }); }
 function addFriendByName(tagName) { fetch(API_BASE+'/friends/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, friendTagName: tagName }) }).then(function(r){return r.json();}).then(function(result) { showToast(result.success ? 'Friend request sent! ✅' : (result.error || 'Failed')); }); }
-function respondRequest(fromUserId, action) { fetch(API_BASE+'/friends/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, friendId: fromUserId, action: action }) }).then(function(r){return r.json();}).then(function(result) { if (result.success) { showToast(action === 'accept' ? 'Friend added! 🎉' : 'Request rejected'); loadRequests(); loadMyFriends(); } }); }
+
+function respondRequest(fromUserId, action) {
+    fetch(API_BASE+'/friends/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, friendId: fromUserId, action: action }) })
+        .then(function(r){return r.json();})
+        .then(function(result) {
+            if (result.success) {
+                showToast(action === 'accept' ? 'Friend added! 🎉' : 'Request rejected');
+                highlightRequestFrom = '';
+                loadRequests();
+                loadMyFriends();
+            }
+        });
+}
+
 function removeFriend(friendId) { if (!confirm('Remove this friend?')) return; fetch(API_BASE+'/friends/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, friendId: friendId, action: 'reject' }) }).then(function(r){return r.json();}).then(function(result) { if (result.success) { showToast('Friend removed'); loadMyFriends(); } }); }
+
 function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 3000); }
 function debounce(func, wait) { var timeout; return function() { var args = arguments, context = this; clearTimeout(timeout); timeout = setTimeout(function() { func.apply(context, args); }, wait); }; }
+function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
