@@ -4,75 +4,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Stories | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="manifest" href="manifest.json">
     <style>
-        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; --radius: 16px; --radius-sm: 8px; --footer-height: 70px; --nav-height: 50px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding-bottom: calc(var(--footer-height) + 100px); }
-        .app-container { max-width: 600px; margin: 0 auto; min-height: 100vh; }
-        .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-dark); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1); height: var(--nav-height); }
-        .nav-left { position: relative; }
-        .muse-menu-btn { background: none; border: none; cursor: pointer; padding: 4px; }
-        .nav-logo-icon { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); }
-        .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: var(--bg-darker); border-radius: var(--radius-sm); min-width: 200px; max-height: 350px; overflow-y: auto; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.4); list-style: none; }
-        .dropdown-menu.show { display: block; }
-        .dropdown-menu li a { display: block; padding: 10px 16px; color: var(--text); text-decoration: none; font-size: 0.9rem; transition: background 0.2s; }
-        .dropdown-menu li a:hover { background: var(--accent); color: #000; }
-        .nav-center .page-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
-        .nav-right { display: flex; gap: 12px; align-items: center; }
-        .nav-icon { text-decoration: none; font-size: 1.3rem; position: relative; }
-        .notification-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
-        .notification-dot.has-unread { display: block; animation: blink 1s infinite; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .create-btns { display: flex; gap: 8px; padding: 12px 16px; }
-        .create-btn { flex: 1; padding: 14px; border: 2px dashed rgba(255,255,255,0.2); border-radius: 14px; background: rgba(0,0,0,0.1); color: #fff; cursor: pointer; text-align: center; font-size: 0.8rem; font-family: inherit; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .create-btn:hover { border-color: var(--accent); background: rgba(173,216,230,0.08); }
-        .create-btn span { font-size: 1.5rem; }
-        .story-grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
-        .story-card { width: calc(33.33% - 6px); aspect-ratio: 9/16; background: rgba(0,0,0,0.15); border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; border: 1px solid rgba(255,255,255,0.04); }
-        .story-card img, .story-card video { width: 100%; height: 100%; object-fit: cover; }
-        .story-card-text { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ADD8E6,#FF6B8A); color: #fff; font-size: 0.85rem; text-align: center; height: 100%; padding: 8px; word-break: break-word; }
-        .story-card-user { position: absolute; bottom: 6px; left: 6px; color: #fff; font-size: 0.6rem; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 10px; }
-        .story-card-time { position: absolute; bottom: 6px; right: 6px; color: #fff; font-size: 0.55rem; background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 8px; }
-
-        /* Story viewer */
-        .story-viewer { display: none; position: fixed; inset: 0; background: #000; z-index: 1000; flex-direction: column; }
-        .story-viewer.active { display: flex; }
-        .story-progress-row { display: flex; gap: 4px; padding: 10px 10px 0; position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
-        .story-progress-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; }
-        .story-progress-fill { height: 100%; width: 0%; background: #fff; border-radius: 2px; }
-        .story-header { position: absolute; top: 20px; left: 0; right: 0; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
-        .story-header-left { color: #fff; font-size: 0.85rem; display: flex; gap: 8px; align-items: center; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
-        .story-header-av { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; overflow: hidden; }
-        .story-header-av img { width: 100%; height: 100%; object-fit: cover; }
-        .story-header-right { display: flex; gap: 8px; align-items: center; }
-        .story-header-btn { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; font-family: inherit; }
-        .story-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .story-stage img, .story-stage video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; background: #000; }
-        .story-stage-text { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ADD8E6,#FF6B8A); color: #fff; font-size: 1.4rem; padding: 30px; text-align: center; word-break: break-word; }
-        .story-tap-zone { position: absolute; top: 0; bottom: 0; width: 35%; z-index: 10; }
-        .story-tap-left { left: 0; }
-        .story-tap-right { right: 0; }
-        .story-footer { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #fff; font-size: 0.75rem; z-index: 20; text-shadow: 0 1px 3px #000; }
-
-        .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
-        .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
-        .footer-handle { text-align: center; padding: 6px; cursor: pointer; }
-        .footer-handle-bar { display: inline-block; width: 40px; height: 4px; background: var(--text-muted); border-radius: 2px; }
-        .footer-paths { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px 12px; gap: 4px; }
-        .footer-path { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--text-muted); font-size: 0.65rem; padding: 6px 8px; border-radius: var(--radius-sm); transition: all 0.2s; min-width: 50px; }
-        .footer-path:hover, .footer-path.active { color: var(--accent); background: rgba(173,216,230,0.1); }
-        .footer-path-icon { font-size: 1.3rem; }
-        .footer-path-label { font-size: 0.6rem; text-align: center; }
-        .footer-muse-btn { width: 56px; height: 56px; border-radius: 50%; background: #000; border: 3px solid var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); flex-shrink: 0; margin: 0 6px; padding: 0; }
-        .footer-muse-btn:hover { transform: scale(1.1); }
-        .footer-muse-btn svg { width: 30px; height: 30px; }
-        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-        @media (max-width: 480px) { .footer-muse-btn { width: 46px; height: 46px; } .footer-muse-btn svg { width: 24px; height: 24px; } }
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--radius:16px;--radius-sm:8px;--footer-height:70px;--nav-height:50px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
+        .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu li a:hover{background:var(--accent);color:#000;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
+        .create-btns{display:flex;gap:8px;padding:12px 16px;}
+        .create-btn{flex:1;padding:14px;border:2px dashed rgba(255,255,255,0.2);border-radius:14px;background:rgba(0,0,0,0.1);color:#fff;cursor:pointer;text-align:center;font-size:0.8rem;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;}
+        .create-btn:hover{border-color:var(--accent);background:rgba(173,216,230,0.08);}.create-btn span{font-size:1.5rem;}
+        .story-grid{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px;}
+        .story-card{width:calc(33.33% - 6px);aspect-ratio:9/16;background:rgba(0,0,0,0.15);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;border:1px solid rgba(255,255,255,0.04);}
+        .story-card img,.story-card video{width:100%;height:100%;object-fit:cover;}
+        .story-card-text{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ADD8E6,#FF6B8A);color:#fff;font-size:0.85rem;text-align:center;height:100%;padding:8px;word-break:break-word;}
+        .story-card-user{position:absolute;bottom:6px;left:6px;color:#fff;font-size:0.6rem;background:rgba(0,0,0,0.6);padding:2px 8px;border-radius:10px;}
+        .story-card-time{position:absolute;bottom:6px;right:6px;color:#fff;font-size:0.55rem;background:rgba(0,0,0,0.5);padding:2px 6px;border-radius:8px;}
+        .story-viewer{display:none;position:fixed;inset:0;background:#000;z-index:1000;flex-direction:column;}
+        .story-viewer.active{display:flex;}
+        .story-progress-row{display:flex;gap:4px;padding:10px 10px 0;position:absolute;top:0;left:0;right:0;z-index:20;}
+        .story-progress-bar{flex:1;height:3px;background:rgba(255,255,255,0.3);border-radius:2px;overflow:hidden;}
+        .story-progress-fill{height:100%;width:0%;background:#fff;border-radius:2px;}
+        .story-header{position:absolute;top:20px;left:0;right:0;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;z-index:20;}
+        .story-header-left{color:#fff;font-size:0.85rem;display:flex;gap:8px;align-items:center;text-shadow:0 1px 3px #000;}
+        .story-header-av{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;overflow:hidden;}
+        .story-header-av img{width:100%;height:100%;object-fit:cover;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 12px #4CAF50;}
+        .story-header-btn{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.3);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:0.95rem;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+        .story-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+        .story-stage img,.story-stage video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000;}
+        .story-stage-text{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ADD8E6,#FF6B8A);color:#fff;font-size:1.3rem;padding:30px;text-align:center;word-break:break-word;}
+        .story-caption{position:absolute;bottom:60px;left:0;right:0;padding:12px 20px;background:linear-gradient(transparent,rgba(0,0,0,0.85));color:#fff;font-size:0.9rem;text-align:center;z-index:15;}
+        .story-tap-zone{position:absolute;top:0;bottom:0;width:35%;z-index:10;}.story-tap-left{left:0;}.story-tap-right{right:0;}
+        .story-footer{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:0.75rem;z-index:20;text-shadow:0 1px 3px #000;}
+        .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
+        .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
+        .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);min-width:50px;}
+        .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
+        .footer-muse-btn svg{width:30px;height:30px;}
+        #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
     </style>
 </head>
 <body>
@@ -81,13 +65,12 @@
         <div class="nav-left">
             <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Muse Search</a></li><li><a href="explore.html">🌐 Explore Web</a></li><li><a href="channels.html">📺 Channels</a></li><li><a href="shops.html">🛍️ Shops</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
             </ul>
         </div>
         <div class="nav-center"><h1 class="page-title">📖 Stories</h1></div>
-        <div class="nav-right"><a href="messages.html" class="nav-icon" id="msgIcon">💬<span class="notification-dot" id="msgDot"></span></a><a href="notifications.html" class="nav-icon" id="notifIcon">🔔<span class="notification-dot" id="notifDot"></span></a></div>
+        <div class="nav-right"><a href="notifications.html" class="nav-icon">🔔</a></div>
     </header>
-
     <div class="create-btns">
         <button class="create-btn" id="btnPhotoStory"><span>🖼️</span> Photo</button>
         <button class="create-btn" id="btnVideoStory"><span>🎬</span> Video</button>
@@ -95,12 +78,10 @@
     </div>
     <input type="file" id="photoInput" accept="image/*" style="display:none;">
     <input type="file" id="videoInput" accept="video/*" style="display:none;">
-
     <h3 style="color:var(--accent);padding:0 16px;font-size:0.9rem;">Active Stories</h3>
     <div class="story-grid" id="storyGrid"><div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">Loading stories...</div></div>
 </div>
 
-<!-- Fullscreen story viewer -->
 <div class="story-viewer" id="storyViewer">
     <div class="story-progress-row" id="storyProgressRow"></div>
     <div class="story-header">
@@ -109,15 +90,9 @@
             <span id="storyHeaderName">@user</span>
             <span id="storyHeaderTime" style="font-size:0.7rem;opacity:0.8;"></span>
         </div>
-        <div class="story-header-right">
-            <button class="story-header-btn" id="storySoundBtn" title="Sound">🔇</button>
-            <button class="story-header-btn" id="storyCloseBtn" title="Close">✕</button>
-        </div>
+        <div class="story-header-right"><button class="story-header-btn" id="storyCloseBtn">✕</button></div>
     </div>
-    <div class="story-stage" id="storyStage">
-        <div class="story-tap-zone story-tap-left" id="storyTapLeft"></div>
-        <div class="story-tap-zone story-tap-right" id="storyTapRight"></div>
-    </div>
+    <div class="story-stage" id="storyStage"></div>
     <div class="story-footer" id="storyFooter"></div>
 </div>
 
@@ -134,372 +109,86 @@
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-var activeStories = [];
-var viewerIndex = 0;
-var storyRAF = null;
-var viewerOpen = false;
-
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'index.html'; return; }
-    currentUser = JSON.parse(stored);
-    setupUI();
-    loadStories();
-    checkUnread();
-    setInterval(checkUnread, 15000);
+var API_BASE='/api', currentUser=null, activeStories=[], viewerIndex=0, storyRAF=null, viewerOpen=false;
+document.addEventListener('DOMContentLoaded', function(){
+    var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
+    setupUI(); loadStories();
 });
-
-function setupUI() {
-    document.getElementById('museMenuBtn').addEventListener('click', function(e) {
-        e.stopPropagation();
-        document.getElementById('dropdownMenu').classList.toggle('show');
+function setupUI(){
+    document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
+    document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
+    document.getElementById('btnPhotoStory').addEventListener('click',()=>document.getElementById('photoInput').click());
+    document.getElementById('btnVideoStory').addEventListener('click',()=>document.getElementById('videoInput').click());
+    document.getElementById('btnTextStory').addEventListener('click',function(){
+        var text=prompt('Write your story text (disappears in 24 hours):'); if(text&&text.trim()) postStory('text',text.trim(),null);
     });
-    document.addEventListener('click', function() {
-        document.getElementById('dropdownMenu').classList.remove('show');
+    document.getElementById('photoInput').addEventListener('change',function(){
+        var f=this.files[0]; if(!f)return; if(f.size>10*1024*1024){showToast('Image must be under 10MB');this.value='';return;}
+        var caption=prompt('Add a caption to your photo story (optional):')||'';
+        postStory('image',caption,f); this.value='';
     });
-
-    document.getElementById('btnPhotoStory').addEventListener('click', function() {
-        document.getElementById('photoInput').click();
+    document.getElementById('videoInput').addEventListener('change',function(){
+        var f=this.files[0]; if(!f)return; if(f.size>50*1024*1024){showToast('Video must be under 50MB');this.value='';return;}
+        var caption=prompt('Add a caption to your video story (optional):')||'';
+        postStory('video',caption,f); this.value='';
     });
-    document.getElementById('btnVideoStory').addEventListener('click', function() {
-        document.getElementById('videoInput').click();
-    });
-    document.getElementById('btnTextStory').addEventListener('click', function() {
-        var text = prompt('Write your story text (disappears in 24 hours):');
-        if (text && text.trim()) postTextStory(text.trim());
-    });
-
-    document.getElementById('photoInput').addEventListener('change', function() {
-        var file = this.files[0];
-        if (!file) return;
-        if (file.size > 10 * 1024 * 1024) { showToast('Image must be under 10MB'); this.value = ''; return; }
-        postMediaStory(file, 'image');
-        this.value = '';
-    });
-
-    document.getElementById('videoInput').addEventListener('change', function() {
-        var file = this.files[0];
-        if (!file) return;
-        if (file.size > 50 * 1024 * 1024) { showToast('Video must be under 50MB'); this.value = ''; return; }
-        postMediaStory(file, 'video');
-        this.value = '';
-    });
-
-    // Story viewer controls
-    document.getElementById('storyCloseBtn').addEventListener('click', closeStoryViewer);
-    document.getElementById('storyTapLeft').addEventListener('click', function() {
-        if (viewerIndex > 0) showStoryAt(viewerIndex - 1);
-    });
-    document.getElementById('storyTapRight').addEventListener('click', function() {
-        if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
-        else closeStoryViewer();
-    });
-    document.getElementById('storySoundBtn').addEventListener('click', function(e) {
-        e.stopPropagation();
-        var video = document.querySelector('#storyStage video');
-        if (!video) return;
-        video.muted = !video.muted;
-        this.textContent = video.muted ? '🔇' : '🔊';
-    });
-
-    document.getElementById('footerHandle').addEventListener('click', function() {
-        document.getElementById('footerDashboard').classList.toggle('collapsed');
-    });
-    var startY = 0, footer = document.getElementById('footerDashboard');
-    footer.addEventListener('touchstart', function(e) { startY = e.touches[0].clientY; });
-    footer.addEventListener('touchmove', function(e) {
-        var diff = startY - e.touches[0].clientY;
-        if (diff > 30) footer.classList.remove('collapsed');
-        else if (diff < -30) footer.classList.add('collapsed');
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (!viewerOpen) return;
-        if (e.key === 'Escape') closeStoryViewer();
-        if (e.key === 'ArrowRight') { if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1); else closeStoryViewer(); }
-        if (e.key === 'ArrowLeft' && viewerIndex > 0) showStoryAt(viewerIndex - 1);
+    document.getElementById('storyCloseBtn').addEventListener('click',closeStoryViewer);
+    document.getElementById('footerHandle').addEventListener('click',()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
+}
+function postStory(type,text,file){
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('type',type); fd.append('text',text||'');
+    if(file) fd.append('story',file);
+    fetch(API_BASE+'/stories',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){loadStories();showToast('Story posted! 📖');}else showToast(res.error||'Failed');
     });
 }
-
-function checkUnread() {
-    fetch(API_BASE + '/notifications/' + currentUser.id).then(function(r){return r.json();}).then(function(r){
-        var d = document.getElementById('notifDot');
-        if (r.unread > 0) d.classList.add('has-unread'); else d.classList.remove('has-unread');
-    });
-    fetch(API_BASE + '/conversations/' + currentUser.id).then(function(r){return r.json();}).then(function(r){
-        var d = document.getElementById('msgDot');
-        if (r.success && r.conversations) {
-            var t = r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);
-            if (t > 0) d.classList.add('has-unread'); else d.classList.remove('has-unread');
-        }
-    });
-}
-
-function postMediaStory(file, type) {
-    var formData = new FormData();
-    formData.append('userId', currentUser.id);
-    formData.append('type', type);
-    formData.append('story', file);
-    fetch(API_BASE + '/stories', { method: 'POST', body: formData })
-        .then(function(r) { return r.json(); })
-        .then(function(result) {
-            if (result.success) {
-                loadStories();
-                showToast(type === 'video' ? 'Video story posted! 🎬' : 'Photo story posted! 📖');
-            } else {
-                showToast(result.error || 'Failed to post story');
-            }
-        })
-        .catch(function() { showToast('Cannot connect to server'); });
-}
-
-function postTextStory(text) {
-    var formData = new FormData();
-    formData.append('userId', currentUser.id);
-    formData.append('type', 'text');
-    formData.append('text', text);
-    fetch(API_BASE + '/stories', { method: 'POST', body: formData })
-        .then(function(r) { return r.json(); })
-        .then(function(result) {
-            if (result.success) {
-                loadStories();
-                showToast('Text story posted! 📝');
-            } else {
-                showToast(result.error || 'Failed to post story');
-            }
-        })
-        .catch(function() { showToast('Cannot connect to server'); });
-}
-
-function loadStories() {
-    fetch(API_BASE + '/stories/' + currentUser.id)
-        .then(function(r) { return r.json(); })
-        .then(function(result) {
-            var grid = document.getElementById('storyGrid');
-            if (result.success && result.stories && result.stories.length) {
-                var now = Date.now();
-                activeStories = result.stories.filter(function(s) {
-                    return (now - new Date(s.created_at).getTime()) < 86400000;
-                });
-                if (!activeStories.length) {
-                    grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No active stories</div>';
-                    return;
-                }
-                grid.innerHTML = activeStories.map(function(s, idx) {
-                    var remaining = 86400000 - (now - new Date(s.created_at).getTime());
-                    var hrs = Math.floor(remaining / 3600000);
-                    var timeLeft = hrs <= 0 ? 'Expiring' : (hrs < 1 ? '<1h' : hrs + 'h left');
-                    var isOwn = s.user_id === currentUser.id;
-                    var mediaType = s.media_type || (s.media ? 'image' : 'text');
-                    var content = '';
-                    if (mediaType === 'video' && s.media) {
-                        content = '<video src="' + s.media + '" muted playsinline loop autoplay></video>';
-                    } else if (mediaType === 'image' && s.media) {
-                        content = '<img src="' + s.media + '" alt="Story">';
-                    } else {
-                        content = '<div class="story-card-text">' + escHtml((s.text || '').substring(0, 100)) + '</div>';
-                    }
-                    return '<div class="story-card" onclick="openStoryViewer(' + idx + ')">' + content +
-                        '<div class="story-card-user">' + (isOwn ? 'You' : '@' + escHtml((s.tag_name || '').substring(0, 8))) + '</div>' +
-                        '<div class="story-card-time">' + timeLeft + '</div></div>';
-                }).join('');
-            } else {
-                activeStories = [];
-                grid.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No stories yet</div>';
-            }
-        })
-        .catch(function() {
-            document.getElementById('storyGrid').innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">Cannot load stories</div>';
-        });
-}
-
-/* ===================== STORY VIEWER ===================== */
-function openStoryViewer(index) {
-    if (!activeStories.length) return;
-    viewerOpen = true;
-    document.querySelectorAll('.story-card video').forEach(function(v) { try { v.pause(); } catch(e){} });
-    document.getElementById('storyViewer').classList.add('active');
-    document.body.style.overflow = 'hidden';
-    showStoryAt(index || 0);
-}
-
-function closeStoryViewer() {
-    viewerOpen = false;
-    cancelStoryTimer();
-    var stage = document.getElementById('storyStage');
-    var v = stage.querySelector('video');
-    if (v) { try { v.pause(); v.onended = null; v.ontimeupdate = null; v.onerror = null; } catch(e){} }
-    document.getElementById('storyViewer').classList.remove('active');
-    document.body.style.overflow = '';
-    document.querySelectorAll('.story-card video').forEach(function(v) { try { v.play().catch(function(){}); } catch(e){} });
-}
-
-function cancelStoryTimer() {
-    if (storyRAF) { cancelAnimationFrame(storyRAF); storyRAF = null; }
-}
-
-function buildProgressBars() {
-    var row = document.getElementById('storyProgressRow');
-    row.innerHTML = '';
-    activeStories.forEach(function() {
-        var bar = document.createElement('div');
-        bar.className = 'story-progress-bar';
-        var fill = document.createElement('div');
-        fill.className = 'story-progress-fill';
-        bar.appendChild(fill);
-        row.appendChild(bar);
+function loadStories(){
+    fetch(API_BASE+'/stories/'+currentUser.id).then(r=>r.json()).then(res=>{
+        var grid=document.getElementById('storyGrid');
+        if(!res.success||!res.stories||!res.stories.length){activeStories=[];grid.innerHTML='<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No stories yet</div>';return;}
+        var now=Date.now(); activeStories=res.stories.filter(s=>(now-new Date(s.created_at).getTime())<86400000);
+        if(!activeStories.length){grid.innerHTML='<div style="width:100%;text-align:center;color:var(--text-muted);padding:40px;">No active stories</div>';return;}
+        grid.innerHTML=activeStories.map(function(s,idx){
+            var isOwn=s.user_id===currentUser.id; var content='';
+            if(s.media_type==='video'&&s.media) content='<video src="'+s.media+'" muted playsinline loop autoplay></video>';
+            else if(s.media_type==='image'&&s.media) content='<img src="'+s.media+'">';
+            else content='<div class="story-card-text">'+escHtml((s.text||'').substring(0,100))+'</div>';
+            return '<div class="story-card" onclick="openStoryViewer('+idx+')">'+content+
+                '<div class="story-card-user">'+(isOwn?'You':'@'+escHtml((s.tag_name||'').substring(0,8)))+'</div>'+
+                '<div class="story-card-time">'+(s.text&&s.media?'📝 ':'')+(s.media?'24h':'Text')+'</div></div>';
+        }).join('');
     });
 }
-
-function setProgressFill(index, pct) {
-    var fills = document.querySelectorAll('.story-progress-fill');
-    fills.forEach(function(f, i) {
-        if (i < index) f.style.width = '100%';
-        else if (i > index) f.style.width = '0%';
-    });
-    if (fills[index]) fills[index].style.width = (pct * 100) + '%';
+function openStoryViewer(index){
+    if(!activeStories.length)return; viewerOpen=true; document.getElementById('storyViewer').classList.add('active'); showStoryAt(index||0);
 }
-
-function showStoryAt(index) {
-    if (index < 0) index = 0;
-    if (index >= activeStories.length) { closeStoryViewer(); return; }
-    viewerIndex = index;
-    cancelStoryTimer();
-
-    var s = activeStories[index];
-    var mediaType = s.media_type || (s.media ? 'image' : 'text');
-    var now = Date.now();
-    var remaining = 86400000 - (now - new Date(s.created_at).getTime());
-    var hrs = Math.floor(remaining / 3600000);
-    var timeLeft = hrs <= 0 ? 'Expiring soon' : (hrs < 1 ? '<1h left' : hrs + 'h left');
-
-    // Header
-    var name = s.tag_name || 'unknown';
-    document.getElementById('storyHeaderName').textContent = '@' + name;
-    document.getElementById('storyHeaderTime').textContent = '· ' + timeLeft;
-    var av = document.getElementById('storyHeaderAv');
-    if (s.avatar) av.innerHTML = '<img src="' + s.avatar + '">';
-    else av.textContent = (name || '?')[0].toUpperCase();
-
-    // Sound button only for video
-    var soundBtn = document.getElementById('storySoundBtn');
-    soundBtn.style.display = mediaType === 'video' ? 'flex' : 'none';
-
-    // Progress bars
-    buildProgressBars();
-    setProgressFill(index, 0);
-
-    // Stage content
-    var stage = document.getElementById('storyStage');
-    stage.innerHTML = '<div class="story-tap-zone story-tap-left" id="storyTapLeft"></div>' +
-                      '<div class="story-tap-zone story-tap-right" id="storyTapRight"></div>';
-
-    if (mediaType === 'video' && s.media) {
-        var video = document.createElement('video');
-        video.src = s.media;
-        video.playsInline = true;
-        video.muted = true;
-        video.setAttribute('playsinline', '');
-        stage.insertBefore(video, stage.firstChild);
-
-        document.getElementById('storyTapLeft').addEventListener('click', function() {
-            if (viewerIndex > 0) showStoryAt(viewerIndex - 1);
-        });
-        document.getElementById('storyTapRight').addEventListener('click', function() {
-            if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
-            else closeStoryViewer();
-        });
-
-        soundBtn.textContent = '🔇';
-        video.ontimeupdate = function() {
-            if (video.duration && isFinite(video.duration)) {
-                setProgressFill(viewerIndex, Math.min(1, video.currentTime / video.duration));
-            }
-        };
-        video.onended = function() {
-            if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
-            else closeStoryViewer();
-        };
-        video.onerror = function() {
-            // fallback advance
-            setTimeout(function() {
-                if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
-                else closeStoryViewer();
-            }, 3000);
-        };
-        var p = video.play();
-        if (p && p.catch) p.catch(function() {
-            // autoplay blocked; still progress timer fallback
-            var start = performance.now();
-            function step(t) {
-                var pct = Math.min(1, (t - start) / 8000);
-                setProgressFill(viewerIndex, pct);
-                if (pct < 1) storyRAF = requestAnimationFrame(step);
-                else { if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1); else closeStoryViewer(); }
-            }
-            storyRAF = requestAnimationFrame(step);
-        });
-    } else if (mediaType === 'image' && s.media) {
-        var img = document.createElement('img');
-        img.src = s.media;
-        img.alt = 'Story';
-        stage.insertBefore(img, stage.firstChild);
-        bindTapZones();
-        startTimedProgress(5000);
-    } else {
-        var txt = document.createElement('div');
-        txt.className = 'story-stage-text';
-        txt.textContent = s.text || '';
-        stage.insertBefore(txt, stage.firstChild);
-        bindTapZones();
-        startTimedProgress(5000);
-    }
-
-    // Footer hint
-    document.getElementById('storyFooter').textContent = (viewerIndex + 1) + ' / ' + activeStories.length + '  ·  Tap right for next, left for previous';
+function closeStoryViewer(){ viewerOpen=false; if(storyRAF)cancelAnimationFrame(storyRAF); var v=document.querySelector('#storyStage video'); if(v)v.pause(); document.getElementById('storyViewer').classList.remove('active'); }
+function buildProgressBars(){ var row=document.getElementById('storyProgressRow'); row.innerHTML=''; activeStories.forEach(()=>{ var b=document.createElement('div');b.className='story-progress-bar'; var f=document.createElement('div');f.className='story-progress-fill';b.appendChild(f);row.appendChild(b); }); }
+function setProgressFill(i,pct){ var fs=document.querySelectorAll('.story-progress-fill'); fs.forEach((f,idx)=>{ if(idx<i)f.style.width='100%'; else if(idx>i)f.style.width='0%'; }); if(fs[i])fs[i].style.width=(pct*100)+'%'; }
+function showStoryAt(index){
+    if(index<0)index=0; if(index>=activeStories.length){closeStoryViewer();return;} viewerIndex=index;
+    var s=activeStories[index]; var mt=s.media_type||(s.media?'image':'text');
+    var now=Date.now(), rem=86400000-(now-new Date(s.created_at).getTime()), hrs=Math.floor(rem/3600000);
+    document.getElementById('storyHeaderName').textContent='@'+(s.tag_name||'unknown');
+    document.getElementById('storyHeaderTime').textContent='· '+(hrs<=0?'Expiring soon':hrs+'h left');
+    var av=document.getElementById('storyHeaderAv'); av.className='story-header-av '+(s.is_registered?'avatar-reg':'');
+    if(s.avatar)av.innerHTML='<img src="'+s.avatar+'">'; else av.textContent=(s.tag_name||'?')[0].toUpperCase();
+    buildProgressBars(); setProgressFill(index,0);
+    var stage=document.getElementById('storyStage');
+    stage.innerHTML='<div class="story-tap-zone story-tap-left" id="storyTapLeft"></div><div class="story-tap-zone story-tap-right" id="storyTapRight"></div>';
+    if(mt==='video'&&s.media){ var v=document.createElement('video'); v.src=s.media; v.playsInline=true; v.muted=true; v.autoplay=true; stage.insertBefore(v,stage.firstChild); v.ontimeupdate=()=>{ if(v.duration)setProgressFill(viewerIndex,v.currentTime/v.duration); }; v.onended=()=>nextStory(); }
+    else if(mt==='image'&&s.media){ var img=document.createElement('img'); img.src=s.media; stage.insertBefore(img,stage.firstChild); startTimedProgress(5000); }
+    else { var txt=document.createElement('div');txt.className='story-stage-text';txt.textContent=s.text||'';stage.insertBefore(txt,stage.firstChild); startTimedProgress(5000); }
+    if(s.text&&s.media){ var cap=document.createElement('div');cap.className='story-caption';cap.textContent=s.text;stage.appendChild(cap); }
+    document.getElementById('storyTapLeft').addEventListener('click',()=>{if(viewerIndex>0)showStoryAt(viewerIndex-1);});
+    document.getElementById('storyTapRight').addEventListener('click',()=>nextStory());
+    document.getElementById('storyFooter').textContent=(viewerIndex+1)+' / '+activeStories.length;
 }
-
-function bindTapZones() {
-    var l = document.getElementById('storyTapLeft');
-    var r = document.getElementById('storyTapRight');
-    if (l) l.addEventListener('click', function() { if (viewerIndex > 0) showStoryAt(viewerIndex - 1); });
-    if (r) r.addEventListener('click', function() {
-        if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
-        else closeStoryViewer();
-    });
-}
-
-function startTimedProgress(durationMs) {
-    var start = performance.now();
-    function step(now) {
-        var pct = Math.min(1, (now - start) / durationMs);
-        setProgressFill(viewerIndex, pct);
-        if (pct < 1) {
-            storyRAF = requestAnimationFrame(step);
-        } else {
-            if (viewerIndex < activeStories.length - 1) showStoryAt(viewerIndex + 1);
-            else closeStoryViewer();
-        }
-    }
-    storyRAF = requestAnimationFrame(step);
-}
-
-function escHtml(t) {
-    if (!t) return '';
-    var d = document.createElement('div');
-    d.textContent = t;
-    return d.innerHTML;
-}
-
-function showToast(msg) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.opacity = '1';
-    setTimeout(function() { t.style.opacity = '0'; }, 3000);
-}
-window.openStoryViewer = openStoryViewer;
+function nextStory(){ if(viewerIndex<activeStories.length-1) showStoryAt(viewerIndex+1); else closeStoryViewer(); }
+function startTimedProgress(ms){ var start=performance.now(); function step(now){ var pct=Math.min(1,(now-start)/ms); setProgressFill(viewerIndex,pct); if(pct<1)storyRAF=requestAnimationFrame(step); else nextStory(); } storyRAF=requestAnimationFrame(step); }
+function escHtml(t){if(!t)return'';var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',3000);}
+window.openStoryViewer=openStoryViewer;
 </script>
 <script src="i18n.js"></script>
 </body>
