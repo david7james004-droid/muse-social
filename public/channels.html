@@ -13,19 +13,13 @@
         body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
         .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
         .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
-        .nav-left{position:relative;}
-        .muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
         .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
         .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
-        .dropdown-menu.show{display:block;}
-        .dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
         .dropdown-menu li a:hover{background:var(--accent);color:#000;}
         .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
-        .nav-right{display:flex;gap:12px;align-items:center;}
-        .nav-icon{text-decoration:none;font-size:1.3rem;position:relative;}
-        .notification-dot{position:absolute;top:-4px;right:-4px;width:8px;height:8px;background:var(--danger);border-radius:50%;display:none;}
-        .notification-dot.has-unread{display:block;animation:blink 1s infinite;}
-        @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
         .tabs{display:flex;gap:6px;padding:10px 16px;}
         .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
         .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
@@ -33,23 +27,20 @@
         .channel-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin:0 16px 10px;display:flex;gap:10px;align-items:flex-start;}
         .ch-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;overflow:hidden;flex-shrink:0;cursor:pointer;}
         .ch-avatar img{width:100%;height:100%;object-fit:cover;}
-        .ch-info{flex:1;min-width:0;}
-        .ch-name{font-weight:700;color:#fff;font-size:0.95rem;cursor:pointer;}
-        .ch-bio{font-size:0.75rem;color:var(--text-muted);margin:3px 0;}
-        .ch-owner{font-size:0.7rem;color:var(--accent);cursor:pointer;}
-        .ch-meta{font-size:0.7rem;color:#888;margin-top:4px;}
-        .ch-actions{display:flex;flex-direction:column;gap:6px;}
+        .owner-row{display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:2px;}
+        .owner-av{width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.6rem;overflow:hidden;flex-shrink:0;}
+        .owner-av img{width:100%;height:100%;object-fit:cover;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 12px #4CAF50;}
+        .ch-info{flex:1;min-width:0;}.ch-name{font-weight:700;color:#fff;font-size:0.95rem;cursor:pointer;}
+        .ch-bio{font-size:0.75rem;color:var(--text-muted);margin:3px 0;}.ch-owner{font-size:0.7rem;color:var(--accent);cursor:pointer;}
+        .ch-meta{font-size:0.7rem;color:#888;margin-top:4px;}.ch-actions{display:flex;flex-direction:column;gap:6px;}
         .ch-btn{padding:6px 10px;border-radius:14px;border:none;cursor:pointer;font-size:0.72rem;font-weight:600;font-family:inherit;white-space:nowrap;}
-        .btn-sub{background:var(--success);color:#fff;}
-        .btn-unsub{background:rgba(255,255,255,0.1);color:#ddd;border:1px solid #555;}
-        .btn-view{background:var(--accent);color:#000;}
+        .btn-sub{background:var(--success);color:#fff;}.btn-unsub{background:rgba(255,255,255,0.1);color:#ddd;border:1px solid #555;}.btn-view{background:var(--accent);color:#000;}
         #channelDetail{display:none;padding:0 16px;}
         .channel-header{background:var(--bg-card);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center;}
         .channel-header .ch-avatar{width:80px;height:80px;font-size:2rem;margin:0 auto 8px;}
         .channel-header h2{color:var(--accent);font-size:1.2rem;}
         .channel-header .bio{font-size:0.85rem;color:var(--text-muted);margin:8px 0;}
-        .channel-header .owner{font-size:0.8rem;color:var(--accent);cursor:pointer;}
-        .channel-header .meta{font-size:0.75rem;color:#999;margin:6px 0;}
         .channel-header .actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
         .back-btn{padding:8px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;border-radius:20px;cursor:pointer;font-family:inherit;margin-bottom:12px;}
         .cpost{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;}
@@ -59,12 +50,13 @@
         .cpost-actions{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:0.75rem;color:#aaa;flex-wrap:wrap;}
         .cpost-like{background:rgba(255,255,255,0.08);border:1px solid #555;color:#fff;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
         .cpost-like.liked{color:#FF6B6B;border-color:#FF6B6B;}
+        .report-btn{background:rgba(255,167,38,0.15);border:1px solid #FFA726;color:#FFA726;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
+        .delete-btn{background:rgba(255,107,107,0.2);border:1px solid var(--danger);color:var(--danger);padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
         .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
         .modal-overlay.active{display:flex;}
         .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;}
         .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
-        .input-group{margin-bottom:10px;}
-        .input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
+        .input-group{margin-bottom:10px;}.input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
         .input-group input,.input-group textarea{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
         .modal-buttons{display:flex;gap:8px;margin-top:12px;}
         .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
@@ -72,14 +64,12 @@
         #mediaModal .modal-box{max-width:600px;background:#000;}
         #mediaModal video,#mediaModal img{width:100%;max-height:70vh;object-fit:contain;border-radius:8px;}
         .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
-        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}
-        .footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
         .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
         .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
         .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);min-width:50px;}
         .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
-        .footer-path-icon{font-size:1.3rem;}
-        .footer-path-label{font-size:0.6rem;}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;}
         .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
         .footer-muse-btn svg{width:30px;height:30px;}
         #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
@@ -105,9 +95,8 @@
             <button class="tab-btn" data-tab="subscribed">Subscribed</button>
         </div>
         <button class="btn-primary" id="createChannelBtn">+ Create Channel</button>
-        <div id="channelsList"><div class="empty" style="text-align:center;color:var(--text-muted);padding:40px;">Loading channels...</div></div>
+        <div id="channelsList"><div style="text-align:center;color:var(--text-muted);padding:40px;">Loading channels...</div></div>
     </div>
-
     <div id="channelDetail"></div>
 </div>
 
@@ -126,7 +115,7 @@
         <h3>Upload Channel Post</h3>
         <div class="input-group"><label>Title</label><input type="text" id="postTitle" maxlength="80"></div>
         <div class="input-group"><label>Description</label><textarea id="postDesc" rows="2" maxlength="300"></textarea></div>
-        <div class="input-group"><label>Video or Image *</label><input type="file" id="postMedia" accept="video/*,image/*"></div>
+        <div class="input-group"><label>Video or Image * (video up to 150MB)</label><input type="file" id="postMedia" accept="video/*,image/*"></div>
         <div class="modal-buttons"><button class="btn-cancel" id="uploadPostCancel">Cancel</button><button class="btn-save" id="uploadPostSubmit">Upload</button></div>
     </div>
 </div>
@@ -151,223 +140,157 @@
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-var currentTab = 'browse';
-var activeChannelId = null;
-var activeChannel = null;
-var activePosts = [];
-var viewedPostsLocal = {};
-
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'index.html'; return; }
-    currentUser = JSON.parse(stored);
-    setupUI();
-    var params = new URLSearchParams(window.location.search);
-    var ch = params.get('channel');
-    if (ch) openChannel(ch); else loadChannels('browse');
+var API_BASE='/api', currentUser=null, currentTab='browse', activeChannelId=null, activeChannel=null, activePosts=[], viewed={};
+document.addEventListener('DOMContentLoaded', function(){
+    var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
+    setupUI(); var ch=new URLSearchParams(location.search).get('channel'); if(ch) openChannel(ch); else loadChannels('browse');
 });
-
-function setupUI() {
-    document.getElementById('museMenuBtn').addEventListener('click', function(e){e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
-    document.addEventListener('click', function(){document.getElementById('dropdownMenu').classList.remove('show');});
-    document.querySelectorAll('.tab-btn').forEach(function(tab){
-        tab.addEventListener('click', function(){
-            document.querySelectorAll('.tab-btn').forEach(function(t){t.classList.remove('active');});
-            this.classList.add('active');
-            currentTab = this.dataset.tab;
-            loadChannels(currentTab);
-        });
-    });
-    document.getElementById('createChannelBtn').addEventListener('click', function(){ document.getElementById('createChannelModal').classList.add('active'); });
-    document.getElementById('createChannelCancel').addEventListener('click', function(){ document.getElementById('createChannelModal').classList.remove('active'); });
-    document.getElementById('createChannelSubmit').addEventListener('click', createChannel);
-    document.getElementById('uploadPostCancel').addEventListener('click', function(){ document.getElementById('uploadPostModal').classList.remove('active'); });
-    document.getElementById('uploadPostSubmit').addEventListener('click', uploadPost);
-    document.getElementById('mediaModalClose').addEventListener('click', function(){ document.getElementById('mediaModal').classList.remove('active'); document.getElementById('mediaModalContent').innerHTML = ''; });
-    document.getElementById('mediaModal').addEventListener('click', function(e){ if(e.target===this){ this.classList.remove('active'); document.getElementById('mediaModalContent').innerHTML = ''; } });
-    document.getElementById('footerHandle').addEventListener('click', function(){ document.getElementById('footerDashboard').classList.toggle('collapsed'); });
+function setupUI(){
+    document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
+    document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
+        document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
+        currentTab=this.dataset.tab; loadChannels(currentTab);
+    }));
+    document.getElementById('createChannelBtn').addEventListener('click',()=>document.getElementById('createChannelModal').classList.add('active'));
+    document.getElementById('createChannelCancel').addEventListener('click',()=>document.getElementById('createChannelModal').classList.remove('active'));
+    document.getElementById('createChannelSubmit').addEventListener('click',createChannel);
+    document.getElementById('uploadPostCancel').addEventListener('click',()=>document.getElementById('uploadPostModal').classList.remove('active'));
+    document.getElementById('uploadPostSubmit').addEventListener('click',uploadPost);
+    document.getElementById('mediaModalClose').addEventListener('click',()=>{document.getElementById('mediaModal').classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';});
+    document.getElementById('mediaModal').addEventListener('click',function(e){if(e.target===this){this.classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';}});
+    document.getElementById('footerHandle').addEventListener('click',()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
 }
-
-function loadChannels(tab) {
-    var url = tab === 'subscribed' ? API_BASE + '/channels/subscribed/' + currentUser.id : API_BASE + '/channels?userId=' + currentUser.id;
-    fetch(url).then(function(r){return r.json();}).then(function(res){
-        var c = document.getElementById('channelsList');
-        if (!res.success || !res.channels || !res.channels.length) { c.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">No channels yet. Create one!</div>'; return; }
-        c.innerHTML = res.channels.map(function(ch){
-            var av = ch.avatar ? '<img src="' + ch.avatar + '">' : escHtml((ch.name || '?')[0].toUpperCase());
-            return '<div class="channel-card">' +
-                '<div class="ch-avatar" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(ch.user_id) + '\'">' + av + '</div>' +
-                '<div class="ch-info">' +
-                    '<div class="ch-name" onclick="openChannel(\'' + ch.id + '\')">' + escHtml(ch.name) + '</div>' +
-                    '<div class="ch-bio">' + escHtml(ch.bio || '') + '</div>' +
-                    '<div class="ch-owner" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(ch.user_id) + '\'">@' + escHtml(ch.owner_tag) + '</div>' +
-                    '<div class="ch-meta">👥 ' + ch.subscriber_count + ' subs · 🎬 ' + ch.post_count + ' posts</div>' +
-                '</div>' +
-                '<div class="ch-actions">' +
-                    '<button class="ch-btn btn-view" onclick="openChannel(\'' + ch.id + '\')">View</button>' +
-                    (ch.is_owner ? '' : '<button class="ch-btn ' + (ch.is_subscribed ? 'btn-unsub' : 'btn-sub') + '" onclick="toggleSubscribe(\'' + ch.id + '\', this)">' + (ch.is_subscribed ? 'Unsubscribe' : 'Subscribe') + '</button>') +
-                '</div>' +
+function ownerRow(av, tag, isReg){
+    var inner=av?'<img src="'+av+'">':escHtml((tag||'?')[0].toUpperCase());
+    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+inner+'</div><span class="ch-owner">@'+escHtml(tag)+'</span></div>';
+}
+function loadChannels(tab){
+    var url=tab==='subscribed'?API_BASE+'/channels/subscribed/'+currentUser.id:API_BASE+'/channels?userId='+currentUser.id;
+    fetch(url).then(r=>r.json()).then(res=>{
+        var c=document.getElementById('channelsList');
+        if(!res.success||!res.channels||!res.channels.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">No channels yet. Create one!</div>';return;}
+        c.innerHTML=res.channels.map(function(ch){
+            var av=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+            return '<div class="channel-card">'+
+                '<div class="ch-avatar" onclick="window.location.href=\'profile.html?user='+encodeURIComponent(ch.user_id)+'\'">'+av+'</div>'+
+                '<div class="ch-info">'+
+                    '<div class="ch-name" onclick="openChannel(\''+ch.id+'\')">'+escHtml(ch.name)+'</div>'+
+                    '<div class="ch-bio">'+escHtml(ch.bio||'')+'</div>'+
+                    ownerRow(ch.owner_avatar, ch.owner_tag, ch.owner_is_registered)+
+                    '<div class="ch-meta">👥 '+ch.subscriber_count+' subs · 🎬 '+ch.post_count+' posts</div>'+
+                '</div>'+
+                '<div class="ch-actions">'+
+                    '<button class="ch-btn btn-view" onclick="openChannel(\''+ch.id+'\')">View</button>'+
+                    (ch.is_owner?'':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="toggleSubscribe(\''+ch.id+'\',this)">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
+                '</div>'+
             '</div>';
         }).join('');
     });
 }
-
-function toggleSubscribe(channelId, btn) {
-    fetch(API_BASE + '/channels/' + channelId + '/subscribe', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
-        .then(function(r){return r.json();}).then(function(res){
-            if (res.success) {
-                btn.textContent = res.subscribed ? 'Unsubscribe' : 'Subscribe';
-                btn.className = 'ch-btn ' + (res.subscribed ? 'btn-unsub' : 'btn-sub');
-                showToast(res.subscribed ? 'Subscribed! 🎉' : 'Unsubscribed');
-                if (activeChannelId === channelId) loadChannelDetail(channelId);
-            } else showToast(res.error || 'Failed');
-        });
+function toggleSubscribe(id,btn){
+    fetch(API_BASE+'/channels/'+id+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){btn.textContent=res.subscribed?'Unsubscribe':'Subscribe';btn.className='ch-btn '+(res.subscribed?'btn-unsub':'btn-sub');showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');if(activeChannelId===id)loadChannelDetail(id);}else showToast(res.error||'Failed');
+    });
 }
-
-function createChannel() {
-    var name = document.getElementById('newChannelName').value.trim();
-    if (!name) { showToast('Enter channel name'); return; }
-    var fd = new FormData();
-    fd.append('userId', currentUser.id);
-    fd.append('name', name);
-    fd.append('bio', document.getElementById('newChannelBio').value.trim());
-    var file = document.getElementById('newChannelAvatar').files[0];
-    if (file) fd.append('avatar', file);
-    fetch(API_BASE + '/channels', { method:'POST', body: fd })
-        .then(function(r){return r.json();}).then(function(res){
-            if (res.success) { document.getElementById('createChannelModal').classList.remove('active'); document.getElementById('newChannelName').value=''; document.getElementById('newChannelBio').value=''; document.getElementById('newChannelAvatar').value=''; loadChannels(currentTab); showToast('Channel created! 📺'); }
-            else showToast(res.error || 'Failed');
-        });
+function createChannel(){
+    var name=document.getElementById('newChannelName').value.trim(); if(!name){showToast('Enter channel name');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('name',name); fd.append('bio',document.getElementById('newChannelBio').value.trim());
+    var f=document.getElementById('newChannelAvatar').files[0]; if(f)fd.append('avatar',f);
+    fetch(API_BASE+'/channels',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){document.getElementById('createChannelModal').classList.remove('active');document.getElementById('newChannelName').value='';document.getElementById('newChannelBio').value='';document.getElementById('newChannelAvatar').value='';loadChannels(currentTab);showToast('Channel created! 📺');}else showToast(res.error||'Failed');
+    });
 }
-
-function openChannel(id) {
-    activeChannelId = id;
-    document.getElementById('channelsMain').style.display = 'none';
-    document.getElementById('channelDetail').style.display = 'block';
-    document.getElementById('channelDetail').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Loading channel...</div>';
-    loadChannelDetail(id);
-    loadChannelPosts(id);
+function openChannel(id){
+    activeChannelId=id; document.getElementById('channelsMain').style.display='none'; document.getElementById('channelDetail').style.display='block';
+    document.getElementById('channelDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Loading channel...</div>';
+    loadChannelDetail(id); loadChannelPosts(id);
 }
-
-function loadChannelDetail(id) {
-    fetch(API_BASE + '/channels/' + id + '?userId=' + encodeURIComponent(currentUser.id))
-        .then(function(r){return r.json();}).then(function(res){
-            if (!res.success) { document.getElementById('channelDetail').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Channel not found</div>'; return; }
-            activeChannel = res.channel;
-            var ch = res.channel;
-            var av = ch.avatar ? '<img src="' + ch.avatar + '">' : escHtml((ch.name || '?')[0].toUpperCase());
-            var html = '<button class="back-btn" onclick="closeChannel()">← All Channels</button>' +
-                '<div class="channel-header">' +
-                    '<div class="ch-avatar">' + av + '</div>' +
-                    '<h2>' + escHtml(ch.name) + '</h2>' +
-                    '<div class="bio">' + escHtml(ch.bio || '') + '</div>' +
-                    '<div class="owner" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(ch.user_id) + '\'">Owner: @' + escHtml(ch.owner_tag) + '</div>' +
-                    '<div class="meta">👥 ' + ch.subscriber_count + ' subscribers · 🎬 ' + ch.post_count + ' posts</div>' +
-                    '<div class="actions">' +
-                        (ch.is_owner ? '<button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>' : '<button class="ch-btn ' + (ch.is_subscribed ? 'btn-unsub' : 'btn-sub') + '" id="detailSubBtn" onclick="detailToggleSub()">' + (ch.is_subscribed ? 'Unsubscribe' : 'Subscribe') + '</button>') +
-                        '<button class="ch-btn btn-view" onclick="copyChannelLink()">🔗 Share</button>' +
-                    '</div>' +
-                '</div>' +
-                '<div id="channelPostsList"></div>';
-            document.getElementById('channelDetail').innerHTML = html;
-            renderChannelPosts(activePosts);
-        });
+function loadChannelDetail(id){
+    fetch(API_BASE+'/channels/'+id+'?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        if(!res.success){document.getElementById('channelDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Channel not found</div>';return;}
+        activeChannel=res.channel; var ch=res.channel; var av=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+        var html='<button class="back-btn" onclick="closeChannel()">← All Channels</button>'+
+            '<div class="channel-header">'+
+                '<div class="ch-avatar">'+av+'</div>'+
+                '<h2>'+escHtml(ch.name)+'</h2>'+
+                '<div class="bio">'+escHtml(ch.bio||'')+'</div>'+
+                ownerRow(ch.owner_avatar, ch.owner_tag, ch.owner_is_registered)+
+                '<div class="meta" style="font-size:0.75rem;color:#999;margin:6px 0;">👥 '+ch.subscriber_count+' subscribers · 🎬 '+ch.post_count+' posts</div>'+
+                '<div class="actions">'+
+                    (ch.is_owner?'<button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="detailToggleSub()">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
+                    '<button class="ch-btn btn-view" onclick="copyChannelLink()">🔗 Share</button>'+
+                '</div>'+
+            '</div>'+
+            '<div id="channelPostsList"></div>';
+        document.getElementById('channelDetail').innerHTML=html;
+        renderChannelPosts(activePosts);
+    });
 }
-function loadChannelPosts(id) {
-    fetch(API_BASE + '/channels/' + id + '/posts?viewerId=' + encodeURIComponent(currentUser.id))
-        .then(function(r){return r.json();}).then(function(res){
-            if (res.success) { activePosts = res.posts || []; renderChannelPosts(activePosts); }
-        });
+function loadChannelPosts(id){
+    fetch(API_BASE+'/channels/'+id+'/posts?viewerId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        if(res.success){activePosts=res.posts||[];renderChannelPosts(activePosts);}
+    });
 }
-function renderChannelPosts(posts) {
-    var c = document.getElementById('channelPostsList');
-    if (!c) return;
-    if (!posts || !posts.length) { c.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:30px;">No posts yet.</div>'; return; }
-    c.innerHTML = posts.map(function(p){
-        var mediaHtml = '';
-        if (p.media_type === 'video') mediaHtml = '<video class="cpost-media" src="' + p.media + '" controls preload="metadata" onclick="watchChannelPost(\'' + p.id + '\')"></video>';
-        else mediaHtml = '<img class="cpost-media" src="' + p.media + '" onclick="watchChannelPost(\'' + p.id + '\')">';
-        return '<div class="cpost">' +
-            '<div class="cpost-title">' + escHtml(p.title || 'Untitled') + '</div>' +
-            (p.description ? '<div class="cpost-desc">' + escHtml(p.description) + '</div>' : '') +
-            mediaHtml +
-            '<div class="cpost-actions">' +
-                '<span>👁️ ' + (p.views_count || 0) + ' views</span>' +
-                '<button class="cpost-like ' + (p.liked ? 'liked' : '') + '" onclick="likeChannelPost(\'' + p.id + '\', this)">❤️ ' + (p.likes_count || 0) + '</button>' +
-            '</div>' +
+function renderChannelPosts(posts){
+    var c=document.getElementById('channelPostsList'); if(!c)return;
+    if(!posts||!posts.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:30px;">No posts yet.</div>';return;}
+    var isOwner=activeChannel && activeChannel.is_owner;
+    c.innerHTML=posts.map(function(p){
+        var media=p.media_type==='video'?'<video class="cpost-media" src="'+p.media+'" controls preload="metadata" onclick="watchChannelPost(\''+p.id+'\')"></video>':'<img class="cpost-media" src="'+p.media+'" onclick="watchChannelPost(\''+p.id+'\')">';
+        return '<div class="cpost">'+
+            '<div class="cpost-title">'+escHtml(p.title||'Untitled')+'</div>'+
+            (p.description?'<div class="cpost-desc">'+escHtml(p.description)+'</div>':'')+
+            media+
+            '<div class="cpost-actions">'+
+                '<span>👁️ '+(p.views_count||0)+' views</span>'+
+                '<button class="cpost-like '+(p.liked?'liked':'')+'" onclick="likeChannelPost(\''+p.id+'\',this)">❤️ '+(p.likes_count||0)+'</button>'+
+                '<button class="report-btn" onclick="reportChannelPost(\''+p.id+'\')">🚩 Report</button>'+
+                (isOwner?'<button class="delete-btn" onclick="deleteChannelPost(\''+p.id+'\')">🗑️ Delete</button>':'')+
+            '</div>'+
         '</div>';
     }).join('');
 }
-function watchChannelPost(postId) {
-    var post = activePosts.find(function(p){return p.id===postId;});
-    if (!post) return;
-    if (!viewedPostsLocal[postId]) {
-        viewedPostsLocal[postId] = true;
-        fetch(API_BASE + '/channels/posts/' + postId + '/view', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
-            .then(function(r){return r.json();}).then(function(res){
-                if (res.success) { post.views_count = res.views_count; }
-            });
-    }
-    var content = document.getElementById('mediaModalContent');
-    if (post.media_type === 'video') content.innerHTML = '<video src="' + post.media + '" controls autoplay playsinline></video>';
-    else content.innerHTML = '<img src="' + post.media + '">';
+function watchChannelPost(postId){
+    var post=activePosts.find(p=>p.id===postId); if(!post)return;
+    if(!viewed[postId]){viewed[postId]=true;fetch(API_BASE+'/channels/posts/'+postId+'/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{if(res.success)post.views_count=res.views_count;});}
+    var content=document.getElementById('mediaModalContent');
+    content.innerHTML=post.media_type==='video'?'<video src="'+post.media+'" controls autoplay playsinline></video>':'<img src="'+post.media+'">';
     document.getElementById('mediaModal').classList.add('active');
 }
-function likeChannelPost(postId, btn) {
-    fetch(API_BASE + '/channels/posts/' + postId + '/like', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
-        .then(function(r){return r.json();}).then(function(res){
-            if (res.success) {
-                var post = activePosts.find(function(p){return p.id===postId;});
-                if (post) { post.liked = res.liked; post.likes_count = res.likes_count; }
-                btn.classList.toggle('liked', res.liked);
-                btn.innerHTML = '❤️ ' + res.likes_count;
-            }
-        });
+function likeChannelPost(postId,btn){
+    fetch(API_BASE+'/channels/posts/'+postId+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){var p=activePosts.find(x=>x.id===postId);if(p){p.liked=res.liked;p.likes_count=res.likes_count;}btn.classList.toggle('liked',res.liked);btn.innerHTML='❤️ '+res.likes_count;}
+    });
 }
-function detailToggleSub() {
-    if (!activeChannelId) return;
-    fetch(API_BASE + '/channels/' + activeChannelId + '/subscribe', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
-        .then(function(r){return r.json();}).then(function(res){
-            if (res.success) { showToast(res.subscribed ? 'Subscribed! 🎉' : 'Unsubscribed'); loadChannelDetail(activeChannelId); }
-        });
+function reportChannelPost(postId){
+    var reason=prompt('Report this channel post. Reason:'); if(reason===null)return;
+    fetch(API_BASE+'/channels/posts/'+postId+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,reason:reason||'Offensive content'})}).then(r=>r.json()).then(res=>showToast(res.success?'Reported to admin 🚩':(res.error||'Failed')));
 }
-function openUploadPost() { document.getElementById('uploadPostModal').classList.add('active'); }
-function uploadPost() {
-    if (!activeChannelId) return;
-    var file = document.getElementById('postMedia').files[0];
-    if (!file) { showToast('Choose a video or image'); return; }
-    var fd = new FormData();
-    fd.append('userId', currentUser.id);
-    fd.append('title', document.getElementById('postTitle').value.trim());
-    fd.append('description', document.getElementById('postDesc').value.trim());
-    fd.append('media', file);
-    fetch(API_BASE + '/channels/' + activeChannelId + '/posts', { method:'POST', body: fd })
-        .then(function(r){return r.json();}).then(function(res){
-            if (res.success) {
-                document.getElementById('uploadPostModal').classList.remove('active');
-                document.getElementById('postTitle').value=''; document.getElementById('postDesc').value=''; document.getElementById('postMedia').value='';
-                loadChannelPosts(activeChannelId); loadChannelDetail(activeChannelId);
-                showToast('Post uploaded! 🎬');
-            } else showToast(res.error || 'Failed');
-        });
+function deleteChannelPost(postId){
+    if(!confirm('Delete this channel post?'))return;
+    fetch(API_BASE+'/channels/posts/'+postId,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){showToast('Post deleted 🗑️');loadChannelPosts(activeChannelId);loadChannelDetail(activeChannelId);}else showToast(res.error||'Failed');
+    });
 }
-function closeChannel() {
-    activeChannelId = null;
-    document.getElementById('channelDetail').style.display = 'none';
-    document.getElementById('channelsMain').style.display = 'block';
-    loadChannels(currentTab);
+function detailToggleSub(){
+    if(!activeChannelId)return;
+    fetch(API_BASE+'/channels/'+activeChannelId+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{if(res.success){showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');loadChannelDetail(activeChannelId);}});
 }
-function copyChannelLink() {
-    var url = window.location.origin + '/channels.html?channel=' + activeChannelId;
-    if (navigator.share) navigator.share({ title: 'Muse Channel', url: url });
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Channel link copied!'); });
-    else showToast(url);
+function openUploadPost(){document.getElementById('uploadPostModal').classList.add('active');}
+function uploadPost(){
+    if(!activeChannelId)return; var f=document.getElementById('postMedia').files[0]; if(!f){showToast('Choose a video or image');return;}
+    if(f.type.startsWith('video/') && f.size>150*1024*1024){showToast('Video must be under 150MB');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',document.getElementById('postTitle').value.trim()); fd.append('description',document.getElementById('postDesc').value.trim()); fd.append('media',f);
+    fetch(API_BASE+'/channels/'+activeChannelId+'/posts',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){document.getElementById('uploadPostModal').classList.remove('active');document.getElementById('postTitle').value='';document.getElementById('postDesc').value='';document.getElementById('postMedia').value='';loadChannelPosts(activeChannelId);loadChannelDetail(activeChannelId);showToast('Post uploaded! 🎬');}else showToast(res.error||'Failed');
+    });
 }
+function closeChannel(){activeChannelId=null;activeChannel=null;activePosts=[];document.getElementById('channelDetail').style.display='none';document.getElementById('channelsMain').style.display='block';loadChannels(currentTab);}
+function copyChannelLink(){var url=location.origin+'/channels.html?channel='+activeChannelId;if(navigator.share)navigator.share({title:'Muse Channel',url:url});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Channel link copied!'));else showToast(url);}
 function escHtml(t){if(!t)return'';var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
-function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},3000);}
-window.openChannel=openChannel;window.toggleSubscribe=toggleSubscribe;window.detailToggleSub=detailToggleSub;window.closeChannel=closeChannel;window.watchChannelPost=watchChannelPost;window.likeChannelPost=likeChannelPost;window.openUploadPost=openUploadPost;window.copyChannelLink=copyChannelLink;
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',3000);}
+window.openChannel=openChannel;window.toggleSubscribe=toggleSubscribe;window.detailToggleSub=detailToggleSub;window.closeChannel=closeChannel;window.watchChannelPost=watchChannelPost;window.likeChannelPost=likeChannelPost;window.reportChannelPost=reportChannelPost;window.deleteChannelPost=deleteChannelPost;window.openUploadPost=openUploadPost;window.copyChannelLink=copyChannelLink;
 </script>
 <script src="i18n.js"></script>
 </body>
