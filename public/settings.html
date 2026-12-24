@@ -120,9 +120,7 @@
         <div class="input-group"><label>Tag Name</label><input type="text" id="editTagName" maxlength="30"></div>
         <div class="input-group"><label>Bio</label><textarea id="editBio" maxlength="160" rows="3"></textarea></div>
         <div class="input-group"><label>Profile Picture</label><input type="file" id="editAvatarInput" accept="image/*" style="color:#fff;"></div>
-        <div class="input-group">
-            <label>Country</label>
-            <select id="editCountrySelect"><option value="">🌍 Select Country</option></select>
+       <div class="input-group"><label>Country Flag</label><select id="editCountrySelect"><option value="">No flag</option><option value="🇬🇧">🇬🇧 UK</option><option value="🇺🇸">🇺🇸 USA</option><option value="🇨🇦">🇨🇦 Canada</option><option value="🇦🇺">🇦🇺 Australia</option><option value="🇩🇪">🇩🇪 Germany</option><option value="🇫🇷">🇫🇷 France</option><option value="🇮🇹">🇮🇹 Italy</option><option value="🇪🇸">🇪🇸 Spain</option><option value="🇯🇵">🇯🇵 Japan</option><option value="🇧🇷">🇧🇷 Brazil</option><option value="🇮🇳">🇮🇳 India</option><option value="🌍">🌍 Other</option></select></div><div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="editPrivate" style="width:auto;height:auto;"> <span>🔒 Make my profile private (only friends see my posts)</span></label></div><p id="editProfileError" style="color:var(--danger);display:none;font-size:0.8rem;text-align:center;"></p>
         </div>
         <div class="input-group">
             <label>Email Address (for account recovery)</label>
@@ -272,18 +270,7 @@ function logoutUser() {
     });
 }
 
-function openEditProfileModal() {
-    document.getElementById('editTagName').value = currentUser.tag_name || '';
-    document.getElementById('editBio').value = currentUser.bio || '';
-    document.getElementById('editEmail').value = recoveredProfile.email || '';
-    document.getElementById('editPhone').value = recoveredProfile.phone || '';
-    document.getElementById('editMemorable').value = recoveredProfile.memorable_word || '';
-    document.getElementById('editAvatarInput').value = '';
-    if (window.populateCountrySelect) {
-        window.populateCountrySelect(document.getElementById('editCountrySelect'), true, currentUser.country || currentUser.country_flag || '');
-    }
-    document.getElementById('editProfileError').style.display = 'none';
-    document.getElementById('editProfileModal').classList.add('active');
+function openEditProfileModal() { document.getElementById('editTagName').value = currentUser.tag_name || ''; document.getElementById('editBio').value = currentUser.bio || ''; if (window.populateCountrySelect) { window.populateCountrySelect(document.getElementById('editCountrySelect'), true, currentUser.country || currentUser.country_flag || ''); } document.getElementById('editPrivate').checked = !!currentUser.private_profile; document.getElementById('editProfileModal').classList.add('active'); fetch(API_BASE + '/profile/' + encodeURIComponent(currentUser.id)).then(function(r){return r.json();}).then(function(res){ if(res.success && res.user){ currentUser.private_profile = !!res.user.private_profile; document.getElementById('editPrivate').checked = currentUser.private_profile; } }).catch(function(){}); }
     // Refresh recovery info in background in case it changed
     fetch(API_BASE + '/account/recovery/' + currentUser.id)
         .then(function(r) { return r.json(); })
@@ -314,14 +301,11 @@ function saveProfileFromSettings() {
     errorEl.style.display = 'none';
 
     var formData = new FormData();
-    formData.append('userId', currentUser.id);
+       formData.append('userId', currentUser.id);
     formData.append('bio', bio);
     formData.append('tagName', tagName);
-    formData.append('country', country);
     formData.append('countryFlag', countryFlag);
-    formData.append('email', email);
-    formData.append('phone', phone);
-    formData.append('memorableWord', memorableWord);
+    formData.append('privateProfile', document.getElementById('editPrivate').checked ? 'true' : 'false');
     if (avatarFile) formData.append('avatar', avatarFile);
 
     fetch(API_BASE + '/profile/update', { method: 'POST', body: formData })
@@ -444,6 +428,7 @@ function showToast(msg) {
     setTimeout(function() { t.style.opacity = '0'; }, 3000);
 }
 </script>
+<link rel="stylesheet" href="muse-ui.css">
 <script src="i18n.js"></script>
 </body>
 </html>
