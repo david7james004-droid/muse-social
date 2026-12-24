@@ -42,11 +42,11 @@ function uploadAudioToCloudinary(fileBuffer, mimetype) {
     });
 }
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://museadmin:9753124680musesocial1@muse-social-db.lnhptcr.mongodb.net/?appName=muse-social-db';
-const DB_NAME = 'muse-social';
+const MONGO_URI = process.env.MONGO_URI;
 let db;
 
 async function connectDB() {
+    if (!MONGO_URI) { console.error('❌ MONGO_URI env var missing. Set it in Render → Environment.'); return null; }
     try { const client = new MongoClient(MONGO_URI); await client.connect(); db = client.db(DB_NAME); console.log('✅ MongoDB connected!'); return db; }
     catch (err) { console.error('❌ MongoDB error:', err.message); return null; }
 }
