@@ -23,29 +23,41 @@
         .tabs{display:flex;gap:6px;padding:10px 16px;}
         .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
         .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
-        .btn-primary{margin:0 16px 12px;width:calc(100% - 32px);padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
-        .channel-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin:0 16px 10px;display:flex;gap:10px;align-items:flex-start;}
-        .ch-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;overflow:hidden;flex-shrink:0;cursor:pointer;}
-        .ch-avatar img{width:100%;height:100%;object-fit:cover;}
-        .owner-row{display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:2px;}
-        .owner-av{width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.6rem;overflow:hidden;flex-shrink:0;}
+        .search-bar{padding:0 16px 8px;display:flex;gap:6px;flex-wrap:wrap;}
+        .search-bar input{flex:1;min-width:160px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
+        .search-bar select{padding:9px 10px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.8rem;outline:none;}
+        .search-bar select option{background:#404040;color:#fff;}
+        .channels-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .channel-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
+        .ch-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
+        .ch-cover img{width:100%;height:100%;object-fit:cover;}
+        .ch-cover span{font-size:1.8rem;font-weight:700;color:#000;}
+        .ch-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
+        .ch-name{font-weight:700;color:#fff;font-size:0.85rem;cursor:pointer;line-height:1.2;}
+        .ch-cat{font-size:0.62rem;color:var(--accent);background:rgba(173,216,230,0.15);padding:2px 6px;border-radius:8px;display:inline-block;width:fit-content;}
+        .ch-bio{font-size:0.68rem;color:var(--text-muted);line-height:1.25;max-height:2.5em;overflow:hidden;}
+        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;}
+        .owner-av{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.55rem;overflow:hidden;flex-shrink:0;}
         .owner-av img{width:100%;height:100%;object-fit:cover;}
-        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 12px #4CAF50;}
-        .ch-info{flex:1;min-width:0;}.ch-name{font-weight:700;color:#fff;font-size:0.95rem;cursor:pointer;}
-        .ch-bio{font-size:0.75rem;color:var(--text-muted);margin:3px 0;}.ch-owner{font-size:0.7rem;color:var(--accent);cursor:pointer;}
-        .ch-meta{font-size:0.7rem;color:#888;margin-top:4px;}.ch-actions{display:flex;flex-direction:column;gap:6px;}
-        .ch-btn{padding:6px 10px;border-radius:14px;border:none;cursor:pointer;font-size:0.72rem;font-weight:600;font-family:inherit;white-space:nowrap;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .owner-tag{font-size:0.65rem;color:var(--accent);font-weight:600;}
+        .ch-stats{font-size:0.62rem;color:#888;}
+        .ch-actions{display:flex;gap:4px;margin-top:4px;}
+        .ch-btn{flex:1;padding:5px 6px;border-radius:10px;border:none;cursor:pointer;font-size:0.65rem;font-weight:600;font-family:inherit;white-space:nowrap;}
         .btn-sub{background:var(--success);color:#fff;}.btn-unsub{background:rgba(255,255,255,0.1);color:#ddd;border:1px solid #555;}.btn-view{background:var(--accent);color:#000;}
+        .btn-edit{background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);}
         #channelDetail{display:none;padding:0 16px;}
         .channel-header{background:var(--bg-card);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center;}
-        .channel-header .ch-avatar{width:80px;height:80px;font-size:2rem;margin:0 auto 8px;}
+        .channel-header .ch-cover{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;border:3px solid var(--gold);}
         .channel-header h2{color:var(--accent);font-size:1.2rem;}
         .channel-header .bio{font-size:0.85rem;color:var(--text-muted);margin:8px 0;}
         .channel-header .actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
         .back-btn{padding:8px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;border-radius:20px;cursor:pointer;font-family:inherit;margin-bottom:12px;}
         .cpost{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;}
-        .cpost-title{font-weight:600;color:#fff;font-size:0.95rem;margin-bottom:4px;}
-        .cpost-desc{font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;}
+        .cpost-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;}
+        .cpost-title{font-weight:600;color:#fff;font-size:0.95rem;}
+        .cpost-cat{font-size:0.62rem;color:var(--accent);background:rgba(173,216,230,0.15);padding:2px 6px;border-radius:8px;}
+        .cpost-desc{font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;}
         .cpost-media{width:100%;max-height:240px;object-fit:cover;border-radius:8px;cursor:pointer;background:#000;}
         .cpost-actions{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:0.75rem;color:#aaa;flex-wrap:wrap;}
         .cpost-like{background:rgba(255,255,255,0.08);border:1px solid #555;color:#fff;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
@@ -57,7 +69,8 @@
         .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;}
         .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
         .input-group{margin-bottom:10px;}.input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
-        .input-group input,.input-group textarea{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
+        .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
+        .input-group select option{background:#404040;color:#fff;}
         .modal-buttons{display:flex;gap:8px;margin-top:12px;}
         .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
         .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
@@ -93,20 +106,45 @@
         <div class="tabs">
             <button class="tab-btn active" data-tab="browse">Browse</button>
             <button class="tab-btn" data-tab="subscribed">Subscribed</button>
+            <button class="tab-btn" data-tab="mine">My Channels</button>
         </div>
-        <button class="btn-primary" id="createChannelBtn">+ Create Channel</button>
-        <div id="channelsList"><div style="text-align:center;color:var(--text-muted);padding:40px;">Loading channels...</div></div>
+        <div class="search-bar">
+            <input type="text" id="channelSearch" placeholder="Search channels or owners...">
+            <select id="channelCategoryFilter">
+                <option value="">All Categories</option>
+                <option value="General">General</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Music">Music</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Education">Education</option>
+                <option value="Tech">Tech</option>
+                <option value="Sports">Sports</option>
+                <option value="Lifestyle">Lifestyle</option>
+                <option value="News">News</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div id="mineActionBar" style="display:none;padding:0 16px 8px;">
+            <button class="btn-save" id="newChannelBtn" style="width:100%;">+ Create New Channel</button>
+        </div>
+        <div id="channelsList" class="channels-grid"></div>
     </div>
+
     <div id="channelDetail"></div>
 </div>
 
-<div class="modal-overlay" id="createChannelModal">
+<div class="modal-overlay" id="channelModal">
     <div class="modal-box">
-        <h3>Create Channel</h3>
-        <div class="input-group"><label>Channel Name</label><input type="text" id="newChannelName" maxlength="60"></div>
-        <div class="input-group"><label>Bio</label><textarea id="newChannelBio" rows="2" maxlength="200"></textarea></div>
-        <div class="input-group"><label>Channel Picture</label><input type="file" id="newChannelAvatar" accept="image/*"></div>
-        <div class="modal-buttons"><button class="btn-cancel" id="createChannelCancel">Cancel</button><button class="btn-save" id="createChannelSubmit">Create</button></div>
+        <h3 id="channelModalTitle">Create Channel</h3>
+        <div class="input-group"><label>Channel Name</label><input type="text" id="channelNameInput" maxlength="60"></div>
+        <div class="input-group"><label>Bio</label><textarea id="channelBioInput" rows="2" maxlength="300"></textarea></div>
+        <div class="input-group"><label>Category</label>
+            <select id="channelCategoryInput">
+                <option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="input-group"><label>Channel Picture</label><input type="file" id="channelAvatarInput" accept="image/*"></div>
+        <div class="modal-buttons"><button class="btn-cancel" id="channelCancelBtn">Cancel</button><button class="btn-save" id="channelSaveBtn">Save</button></div>
     </div>
 </div>
 
@@ -115,6 +153,11 @@
         <h3>Upload Channel Post</h3>
         <div class="input-group"><label>Title</label><input type="text" id="postTitle" maxlength="80"></div>
         <div class="input-group"><label>Description</label><textarea id="postDesc" rows="2" maxlength="300"></textarea></div>
+        <div class="input-group"><label>Video Category</label>
+            <select id="postCategory">
+                <option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option>
+            </select>
+        </div>
         <div class="input-group"><label>Video or Image * (video up to 150MB)</label><input type="file" id="postMedia" accept="video/*,image/*"></div>
         <div class="modal-buttons"><button class="btn-cancel" id="uploadPostCancel">Cancel</button><button class="btn-save" id="uploadPostSubmit">Upload</button></div>
     </div>
@@ -140,49 +183,60 @@
 <div id="toast"></div>
 
 <script>
-var API_BASE='/api', currentUser=null, currentTab='browse', activeChannelId=null, activeChannel=null, activePosts=[], viewed={};
+var API_BASE='/api', currentUser=null, currentTab='browse', activeChannelId=null, activeChannel=null, activePosts=[], viewed={}, editingChannelId=null;
 document.addEventListener('DOMContentLoaded', function(){
     var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
-    setupUI(); var ch=new URLSearchParams(location.search).get('channel'); if(ch) openChannel(ch); else loadChannels('browse');
+    setupUI();
+    var ch=new URLSearchParams(location.search).get('channel'); if(ch) openChannel(ch); else loadChannels('browse');
 });
 function setupUI(){
     document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
     document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
     document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
         document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
-        currentTab=this.dataset.tab; loadChannels(currentTab);
+        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display = currentTab==='mine'?'block':'none'; loadChannels(currentTab);
     }));
-    document.getElementById('createChannelBtn').addEventListener('click',()=>document.getElementById('createChannelModal').classList.add('active'));
-    document.getElementById('createChannelCancel').addEventListener('click',()=>document.getElementById('createChannelModal').classList.remove('active'));
-    document.getElementById('createChannelSubmit').addEventListener('click',createChannel);
-    document.getElementById('uploadPostCancel').addEventListener('click',()=>document.getElementById('uploadPostModal').classList.remove('active'));
-    document.getElementById('uploadPostSubmit').addEventListener('click',uploadPost);
-    document.getElementById('mediaModalClose').addEventListener('click',()=>{document.getElementById('mediaModal').classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';});
-    document.getElementById('mediaModal').addEventListener('click',function(e){if(e.target===this){this.classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';}});
-    document.getElementById('footerHandle').addEventListener('click',()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
+    document.getElementById('channelSearch').addEventListener('input', debounce(()=>loadChannels(currentTab),250));
+    document.getElementById('channelCategoryFilter').addEventListener('change', ()=>loadChannels(currentTab));
+    document.getElementById('newChannelBtn').addEventListener('click', ()=>openChannelModal(null));
+    document.getElementById('channelCancelBtn').addEventListener('click', ()=>document.getElementById('channelModal').classList.remove('active'));
+    document.getElementById('channelSaveBtn').addEventListener('click', saveChannel);
+    document.getElementById('uploadPostCancel').addEventListener('click', ()=>document.getElementById('uploadPostModal').classList.remove('active'));
+    document.getElementById('uploadPostSubmit').addEventListener('click', uploadPost);
+    document.getElementById('mediaModalClose').addEventListener('click', ()=>{document.getElementById('mediaModal').classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';});
+    document.getElementById('mediaModal').addEventListener('click', function(e){if(e.target===this){this.classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';}});
+    document.getElementById('footerHandle').addEventListener('click', ()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
 }
-function ownerRow(av, tag, isReg){
+function ownerRow(av, tag, uid, isReg){
     var inner=av?'<img src="'+av+'">':escHtml((tag||'?')[0].toUpperCase());
-    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+inner+'</div><span class="ch-owner">@'+escHtml(tag)+'</span></div>';
+    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(uid||tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+inner+'</div><span class="owner-tag">@'+escHtml(tag)+'</span></div>';
+}
+function getFilters(){
+    return { q: document.getElementById('channelSearch').value.trim(), category: document.getElementById('channelCategoryFilter').value };
 }
 function loadChannels(tab){
-    var url=tab==='subscribed'?API_BASE+'/channels/subscribed/'+currentUser.id:API_BASE+'/channels?userId='+currentUser.id;
+    var f=getFilters();
+    var url;
+    if(tab==='subscribed') url=API_BASE+'/channels/subscribed/'+currentUser.id+'?q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
+    else if(tab==='mine') url=API_BASE+'/channels/mine/'+currentUser.id+'?q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
+    else url=API_BASE+'/channels?userId='+currentUser.id+'&q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
     fetch(url).then(r=>r.json()).then(res=>{
         var c=document.getElementById('channelsList');
-        if(!res.success||!res.channels||!res.channels.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">No channels yet. Create one!</div>';return;}
+        if(!res.success||!res.channels||!res.channels.length){c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No channels found.</div>';return;}
         c.innerHTML=res.channels.map(function(ch){
-            var av=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+            var cover=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
             return '<div class="channel-card">'+
-                '<div class="ch-avatar" onclick="window.location.href=\'profile.html?user='+encodeURIComponent(ch.user_id)+'\'">'+av+'</div>'+
-                '<div class="ch-info">'+
+                '<div class="ch-cover" onclick="openChannel(\''+ch.id+'\')">'+cover+'</div>'+
+                '<div class="ch-body">'+
                     '<div class="ch-name" onclick="openChannel(\''+ch.id+'\')">'+escHtml(ch.name)+'</div>'+
+                    '<div class="ch-cat">'+escHtml(ch.category||'General')+'</div>'+
                     '<div class="ch-bio">'+escHtml(ch.bio||'')+'</div>'+
-                    ownerRow(ch.owner_avatar, ch.owner_tag, ch.owner_is_registered)+
-                    '<div class="ch-meta">👥 '+ch.subscriber_count+' subs · 🎬 '+ch.post_count+' posts</div>'+
-                '</div>'+
-                '<div class="ch-actions">'+
-                    '<button class="ch-btn btn-view" onclick="openChannel(\''+ch.id+'\')">View</button>'+
-                    (ch.is_owner?'':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="toggleSubscribe(\''+ch.id+'\',this)">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
+                    ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
+                    '<div class="ch-stats">👥 '+ch.subscriber_count+' · 🎬 '+ch.post_count+'</div>'+
+                    '<div class="ch-actions">'+
+                        '<button class="ch-btn btn-view" onclick="openChannel(\''+ch.id+'\')">View</button>'+
+                        (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')">Edit</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="toggleSubscribe(\''+ch.id+'\',this)">'+(ch.is_subscribed?'Unsub':'Sub')+'</button>')+
+                    '</div>'+
                 '</div>'+
             '</div>';
         }).join('');
@@ -190,15 +244,35 @@ function loadChannels(tab){
 }
 function toggleSubscribe(id,btn){
     fetch(API_BASE+'/channels/'+id+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
-        if(res.success){btn.textContent=res.subscribed?'Unsubscribe':'Subscribe';btn.className='ch-btn '+(res.subscribed?'btn-unsub':'btn-sub');showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');if(activeChannelId===id)loadChannelDetail(id);}else showToast(res.error||'Failed');
+        if(res.success){showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');loadChannels(currentTab);}else showToast(res.error||'Failed');
     });
 }
-function createChannel(){
-    var name=document.getElementById('newChannelName').value.trim(); if(!name){showToast('Enter channel name');return;}
-    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('name',name); fd.append('bio',document.getElementById('newChannelBio').value.trim());
-    var f=document.getElementById('newChannelAvatar').files[0]; if(f)fd.append('avatar',f);
-    fetch(API_BASE+'/channels',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
-        if(res.success){document.getElementById('createChannelModal').classList.remove('active');document.getElementById('newChannelName').value='';document.getElementById('newChannelBio').value='';document.getElementById('newChannelAvatar').value='';loadChannels(currentTab);showToast('Channel created! 📺');}else showToast(res.error||'Failed');
+function openChannelModal(ch){
+    editingChannelId = ch ? ch.id : null;
+    document.getElementById('channelModalTitle').textContent = ch ? 'Edit Channel' : 'Create Channel';
+    document.getElementById('channelNameInput').value = ch ? (ch.name||'') : '';
+    document.getElementById('channelBioInput').value = ch ? (ch.bio||'') : '';
+    document.getElementById('channelCategoryInput').value = ch ? (ch.category||'General') : 'General';
+    document.getElementById('channelAvatarInput').value = '';
+    document.getElementById('channelModal').classList.add('active');
+}
+function editChannel(id){
+    if(!activeChannel && currentTab==='mine'){
+        fetch(API_BASE+'/channels/'+id+'?userId='+currentUser.id).then(r=>r.json()).then(res=>{ if(res.success) openChannelModal(res.channel); });
+    } else if(activeChannel && activeChannel.id===id) openChannelModal(activeChannel);
+    else fetch(API_BASE+'/channels/'+id+'?userId='+currentUser.id).then(r=>r.json()).then(res=>{ if(res.success) openChannelModal(res.channel); });
+}
+function saveChannel(){
+    var name=document.getElementById('channelNameInput').value.trim(); if(!name){showToast('Enter channel name');return;}
+    var bio=document.getElementById('channelBioInput').value.trim(); var category=document.getElementById('channelCategoryInput').value;
+    var f=document.getElementById('channelAvatarInput').files[0];
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('name',name); fd.append('bio',bio); fd.append('category',category);
+    if(f) fd.append('avatar',f);
+    var method = editingChannelId ? 'PUT' : 'POST';
+    var url = editingChannelId ? API_BASE+'/channels/'+editingChannelId : API_BASE+'/channels';
+    fetch(url,{method:method,body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('channelModal').classList.remove('active'); showToast(editingChannelId?'Channel updated':'Channel created! 📺'); editingChannelId=null; if(activeChannelId) loadChannelDetail(activeChannelId); loadChannels(currentTab); }
+        else showToast(res.error||'Failed');
     });
 }
 function openChannel(id){
@@ -209,18 +283,23 @@ function openChannel(id){
 function loadChannelDetail(id){
     fetch(API_BASE+'/channels/'+id+'?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
         if(!res.success){document.getElementById('channelDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Channel not found</div>';return;}
-        activeChannel=res.channel; var ch=res.channel; var av=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+        activeChannel=res.channel; var ch=res.channel; var cover=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
         var html='<button class="back-btn" onclick="closeChannel()">← All Channels</button>'+
             '<div class="channel-header">'+
-                '<div class="ch-avatar">'+av+'</div>'+
+                '<div class="ch-cover">'+cover+'</div>'+
                 '<h2>'+escHtml(ch.name)+'</h2>'+
+                '<div class="ch-cat" style="margin:4px auto;">'+escHtml(ch.category||'General')+'</div>'+
                 '<div class="bio">'+escHtml(ch.bio||'')+'</div>'+
-                ownerRow(ch.owner_avatar, ch.owner_tag, ch.owner_is_registered)+
-                '<div class="meta" style="font-size:0.75rem;color:#999;margin:6px 0;">👥 '+ch.subscriber_count+' subscribers · 🎬 '+ch.post_count+' posts</div>'+
+                ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
+                '<div class="ch-stats" style="margin-top:6px;">👥 '+ch.subscriber_count+' subscribers · 🎬 '+ch.post_count+' posts</div>'+
                 '<div class="actions">'+
-                    (ch.is_owner?'<button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="detailToggleSub()">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
+                    (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')">✏️ Edit Channel</button><button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="detailToggleSub()">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
                     '<button class="ch-btn btn-view" onclick="copyChannelLink()">🔗 Share</button>'+
                 '</div>'+
+            '</div>'+
+            '<div class="search-bar" style="padding:0 0 8px;">'+
+                '<input type="text" id="postSearch" placeholder="Search videos..." oninput="filterPosts()">'+
+                '<select id="postCategoryFilter" onchange="filterPosts()"><option value="">All Video Categories</option><option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option></select>'+
             '</div>'+
             '<div id="channelPostsList"></div>';
         document.getElementById('channelDetail').innerHTML=html;
@@ -228,18 +307,21 @@ function loadChannelDetail(id){
     });
 }
 function loadChannelPosts(id){
-    fetch(API_BASE+'/channels/'+id+'/posts?viewerId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+    var q=document.getElementById('postSearch')?document.getElementById('postSearch').value.trim():'';
+    var category=document.getElementById('postCategoryFilter')?document.getElementById('postCategoryFilter').value:'';
+    fetch(API_BASE+'/channels/'+id+'/posts?viewerId='+encodeURIComponent(currentUser.id)+'&q='+encodeURIComponent(q)+'&category='+encodeURIComponent(category)).then(r=>r.json()).then(res=>{
         if(res.success){activePosts=res.posts||[];renderChannelPosts(activePosts);}
     });
 }
+function filterPosts(){ if(activeChannelId) loadChannelPosts(activeChannelId); }
 function renderChannelPosts(posts){
     var c=document.getElementById('channelPostsList'); if(!c)return;
-    if(!posts||!posts.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:30px;">No posts yet.</div>';return;}
+    if(!posts||!posts.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:30px;">No posts found.</div>';return;}
     var isOwner=activeChannel && activeChannel.is_owner;
     c.innerHTML=posts.map(function(p){
         var media=p.media_type==='video'?'<video class="cpost-media" src="'+p.media+'" controls preload="metadata" onclick="watchChannelPost(\''+p.id+'\')"></video>':'<img class="cpost-media" src="'+p.media+'" onclick="watchChannelPost(\''+p.id+'\')">';
         return '<div class="cpost">'+
-            '<div class="cpost-title">'+escHtml(p.title||'Untitled')+'</div>'+
+            '<div class="cpost-head"><div class="cpost-title">'+escHtml(p.title||'Untitled')+'</div><div class="cpost-cat">'+escHtml(p.category||'General')+'</div></div>'+
             (p.description?'<div class="cpost-desc">'+escHtml(p.description)+'</div>':'')+
             media+
             '<div class="cpost-actions">'+
@@ -281,7 +363,7 @@ function openUploadPost(){document.getElementById('uploadPostModal').classList.a
 function uploadPost(){
     if(!activeChannelId)return; var f=document.getElementById('postMedia').files[0]; if(!f){showToast('Choose a video or image');return;}
     if(f.type.startsWith('video/') && f.size>150*1024*1024){showToast('Video must be under 150MB');return;}
-    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',document.getElementById('postTitle').value.trim()); fd.append('description',document.getElementById('postDesc').value.trim()); fd.append('media',f);
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',document.getElementById('postTitle').value.trim()); fd.append('description',document.getElementById('postDesc').value.trim()); fd.append('category',document.getElementById('postCategory').value); fd.append('media',f);
     fetch(API_BASE+'/channels/'+activeChannelId+'/posts',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
         if(res.success){document.getElementById('uploadPostModal').classList.remove('active');document.getElementById('postTitle').value='';document.getElementById('postDesc').value='';document.getElementById('postMedia').value='';loadChannelPosts(activeChannelId);loadChannelDetail(activeChannelId);showToast('Post uploaded! 🎬');}else showToast(res.error||'Failed');
     });
@@ -290,7 +372,8 @@ function closeChannel(){activeChannelId=null;activeChannel=null;activePosts=[];d
 function copyChannelLink(){var url=location.origin+'/channels.html?channel='+activeChannelId;if(navigator.share)navigator.share({title:'Muse Channel',url:url});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Channel link copied!'));else showToast(url);}
 function escHtml(t){if(!t)return'';var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',3000);}
-window.openChannel=openChannel;window.toggleSubscribe=toggleSubscribe;window.detailToggleSub=detailToggleSub;window.closeChannel=closeChannel;window.watchChannelPost=watchChannelPost;window.likeChannelPost=likeChannelPost;window.reportChannelPost=reportChannelPost;window.deleteChannelPost=deleteChannelPost;window.openUploadPost=openUploadPost;window.copyChannelLink=copyChannelLink;
+function debounce(fn,ms){var t;return function(){clearTimeout(t);t=setTimeout(()=>fn.apply(this,arguments),ms);};}
+window.openChannel=openChannel;window.toggleSubscribe=toggleSubscribe;window.detailToggleSub=detailToggleSub;window.closeChannel=closeChannel;window.watchChannelPost=watchChannelPost;window.likeChannelPost=likeChannelPost;window.reportChannelPost=reportChannelPost;window.deleteChannelPost=deleteChannelPost;window.openUploadPost=openUploadPost;window.copyChannelLink=copyChannelLink;window.editChannel=editChannel;window.filterPosts=filterPosts;
 </script>
 <script src="i18n.js"></script>
 </body>
