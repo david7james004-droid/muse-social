@@ -34,13 +34,8 @@ function uploadToCloudinary(fileBuffer, folder, resourceType) {
 
 function uploadAudioToCloudinary(fileBuffer, mimetype) {
     return new Promise((resolve, reject) => {
-        let format = 'webm';
-        const mt = (mimetype || '').toLowerCase();
-        if (mt.includes('mp4') || mt.includes('m4a')) format = 'mp4';
-        else if (mt.includes('ogg')) format = 'ogg';
-        else if (mt.includes('wav')) format = 'wav';
         const stream = cloudinary.uploader.upload_stream(
-            { folder: 'muse-social/messages', resource_type: 'video', format: format },
+            { folder: 'muse-social/messages', resource_type: 'video', format: 'mp3' },
             (error, result) => { if (error) return reject(error); resolve(result); }
         );
         stream.end(fileBuffer);
