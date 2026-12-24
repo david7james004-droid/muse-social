@@ -143,3 +143,135 @@
         }).catch(function(){});
     } catch(e) {}
 })();
+
+/* === Muse media optimizer (Cloudinary bandwidth saving) === */
+(function(){
+    if (window.__museMediaOpt) return;
+    window.__museMediaOpt = true;
+
+    function hasTransformation(url){ return /\/upload\/[a-z]+_[^/]+\//.test(url); }
+
+    function isAvatarContext(el){
+        var rx = /(^|\s)(post-av|user-av|friend-av|conv-av|msg-av|owner-av|member-av|slide-av|podium-av|lb-av|hero-avatar|story-header-av|attendee-av|avatar-circle|nav-profile-av|msg-sender-av)(\s|$)/;
+        var n = el;
+        for (var i=0;i<7 && n;i++){
+            if (n.classList && rx.test(n.className)) return true;
+            if (n.id === 'chatAv' || n.id === 'navAvImg') return true;
+            n = n.parentElement;
+        }
+        return false;
+    }
+    function isSmallContext(el){
+        var rx = /(^|\s)(ch-cover|product-img|event-cover|group-cover|story-card|lb-media-thumb|lb-video-thumb|msg-media|post-card-media|hf-media|cpost-media|product-images)(\s|$)/;
+        var n = el;
+        for (var i=0;i<5 && n;i++){
+            if (n.classList && rx.test(n.className)) return true;
+            n = n.parentElement;
+        }
+        return false;
+    }
+    function isFullContext(el){
+        var n = el;
+        for (var i=0;i<6 && n;i++){
+            if (n.id === 'storyStage' || n.id === 'mediaModalContent' || n.id === 'lightboxImg') return true;
+            if (n.classList && /(^|\s)(slide-media|slide|post-modal|post-media)(\s|$)/.test(n.className)) return true;
+            n = n.parentElement;
+        }
+        return false;
+    }
+
+    function optimizeUrl(url, el){
+        if (!url) return url;
+        if (url.indexOf('res.cloudinary.com') === -1) return url;
+        if (!/\/(image|video)\/upload\//.test(url)) return url;
+        if (hasTransformation(url)) return url;
+        if (/\.(mp3|m4a|ogg|wav)(\?|$)/i.test(url)) return url; // never re-encode audio
+
+        var isVideo = /\/video\/upload\//.test(url) || (el && el.tagName === 'VIDEO');
+        var t;
+        if (isVideo) {
+            t = 'q_auto,w_720';
+        } else if (isAvatarContext(el)) {
+            t = 'c_fill,w_100,h_100,q_auto,f_auto';
+        } else if (isSmallContext(el)) {
+            t = 'c_limit,w_400,q_auto,f_auto';
+        } else if (isFullContext(el)) {
+            t = 'c_limit,w_1080,q_auto,f_auto';
+        } else {
+            t = 'c_limit,w_900,q_auto,f_auto';
+        }
+        return url.replace(/\/(image|video)\/upload\//, function(m, kind){ return '/' + kind + '/upload/' + t + '/'; });
+    }
+
+    function processEl(el){
+        if (!el || !el.tagName) return;
+        var tag = el.tagName;
+        if (tag === 'IMG') {
+            var src = el.getAttribute('src');
+            if (src) {
+                var next = optimizeUrl(src, el);
+                if (next !== src) el.setAttribute('src', next);
+                if (!isAvatarContext(el)) {
+                    if (!el.getAttribute('loading')) el.setAttribute('loading','lazy');
+                    if (!el.getAttribute('decoding')) el.setAttribute('decoding','async');
+                }
+            }
+        } else if (tag === 'VIDEO') {
+            var vsrc = el.getAttribute('src');
+            if (vsrc) {
+                var nv = optimizeUrl(vsrc, el);
+                if (nv !== vsrc) el.setAttribute('src', nv);
+            }
+            if (!el.getAttribute('preload')) el.setAttribute('preload','metadata');
+        } else if (tag === 'SOURCE') {
+            var ssrc = el.getAttribute('src');
+            if (ssrc) {
+                var ns = optimizeUrl(ssrc, el.parentElement);
+                if (ns !== ssrc) el.setAttribute('src', ns);
+            }
+        }
+    }
+
+    function scan(root){
+        if (!root) return;
+        if (root.querySelectorAll) root.querySelectorAll('img, video, source').forEach(processEl);
+        if (root.tagName) processEl(root);
+    }
+
+    function start(){
+        scan(document.body);
+        var obs = new MutationObserver(function(muts){
+            muts.forEach(function(m){
+                if (m.type === 'childList' && m.addedNodes) m.addedNodes.forEach(function(n){ if (n.nodeType === 1) scan(n); });
+                if (m.type === 'attributes' && m.target) processEl(m.target);
+            });
+        });
+        obs.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['src'] });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+})();
+
+/* === Muse legal links injection (works even if legal.js is absent) === */
+(function(){
+    function inject(){
+        var menu = document.getElementById('dropdownMenu');
+        if (menu && !menu.querySelector('[data-legal]')) {
+            [['terms.html','📜 Terms of Service'],['privacy.html','🔒 Privacy Policy'],['sitemap.html','🗺️ Sitemap']].forEach(function(it){
+                var li = document.createElement('li'); li.setAttribute('data-legal','1');
+                var a = document.createElement('a'); a.href = it[0]; a.textContent = it[1];
+                li.appendChild(a); menu.appendChild(li);
+            });
+        }
+        if (!document.getElementById('museLegalFooter')) {
+            var f = document.createElement('div');
+            f.id = 'museLegalFooter';
+            f.style.cssText = 'text-align:center;font-size:0.68rem;color:#aaa;padding:18px 12px 20px;line-height:1.6;';
+            f.innerHTML = '© 2026 Muse Social Media by Amusement Inc. · <a href="terms.html" style="color:#ADD8E6;text-decoration:none;">Terms</a> · <a href="privacy.html" style="color:#ADD8E6;text-decoration:none;">Privacy</a> · <a href="sitemap.html" style="color:#ADD8E6;text-decoration:none;">Sitemap</a>';
+            document.body.appendChild(f);
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+    else inject();
+})();
