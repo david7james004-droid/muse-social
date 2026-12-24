@@ -47,7 +47,7 @@
         .received .msg-bubble{background:var(--bg-card);color:#fff;border-bottom-left-radius:4px;}
         .msg-time{font-size:0.6rem;opacity:0.6;text-align:right;margin-top:2px;}
         .msg-media img,.msg-media video{max-width:200px;max-height:200px;border-radius:8px;display:block;margin-top:4px;}
-        .msg-media audio{max-width:220px;margin-top:4px;}
+        .msg-media audio{max-width:240px;width:100%;margin-top:4px;display:block;}
         .chat-input-bar{display:flex;gap:6px;padding:8px 10px;background:var(--bg-dark);border-top:1px solid rgba(255,255,255,0.1);align-items:center;flex-shrink:0;}
         .chat-input{flex:1;padding:10px 14px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:25px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;}
         .chat-attach-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid #555;color:#fff;cursor:pointer;font-size:1rem;flex-shrink:0;}
@@ -82,7 +82,7 @@
     <div class="chat-header">
         <button class="chat-back-btn" id="chatBackBtn">←</button>
         <div class="conv-av" id="chatAv">?</div>
-        <div class="chat-partner" id="chatPartnerName" onclick="window.location.href='profile.html?user='+encodeURIComponent(activeFriendId)">Chat</div>
+        <div class="chat-partner" id="chatPartnerName">Chat</div>
     </div>
     <div class="chat-messages" id="chatMessages"></div>
     <div class="preview-bar" id="previewBar"></div>
@@ -139,7 +139,8 @@ function openChat(friendId, friendName){
     activeFriendId=friendId; activeFriendName=friendName;
     document.getElementById('listView').style.display='none';
     document.getElementById('chatView').classList.add('active');
-    document.getElementById('chatPartnerName').textContent='@'+friendName;
+    var pn=document.getElementById('chatPartnerName'); pn.textContent='@'+friendName;
+    pn.onclick=function(){ window.location.href='profile.html?user='+encodeURIComponent(friendId); };
     var av=document.getElementById('chatAv');
     var co=conversationsMap[friendId];
     av.innerHTML = (co&&co.avatar)?'<img src="'+co.avatar+'">':escHtml((friendName||'?')[0].toUpperCase());
@@ -157,7 +158,7 @@ function loadMessages(){
             var media='';
             if(m.media){
                 if(m.media_type==='video') media='<div class="msg-media"><video src="'+m.media+'" controls></video></div>';
-                else if(m.media_type==='audio') media='<div class="msg-media"><audio src="'+m.media+'" controls></audio></div>';
+                else if(m.media_type==='audio') media='<div class="msg-media"><audio controls preload="metadata" src="'+m.media+'"></audio></div>';
                 else media='<div class="msg-media"><img src="'+m.media+'" onclick="openLightbox(\''+m.media+'\')"></div>';
             }
             var av = isOwn ? '' : '<div class="msg-av '+(m.sender_is_registered?'avatar-reg':'')+'">'+(m.sender_avatar?'<img src="'+m.sender_avatar+'">':escHtml((m.sender_name||'?')[0].toUpperCase()))+'</div>';
@@ -190,17 +191,30 @@ function toggleRecording(){
     if(recording){ stopRecording(); return; }
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showToast('Voice recording not supported');return;}
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-        mediaRecorder=new MediaRecorder(stream); audioChunks=[]; recording=true;
+        let mimeType='';
+        if(window.MediaRecorder){
+            if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType='audio/webm;codecs=opus';
+            else if(MediaRecorder.isTypeSupported('audio/webm')) mimeType='audio/webm';
+            else if(MediaRecorder.isTypeSupported('audio/mp4')) mimeType='audio/mp4';
+        }
+        mediaRecorder = mimeType ? new MediaRecorder(stream,{mimeType:mimeType}) : new MediaRecorder(stream);
+        audioChunks=[]; recording=true;
         document.getElementById('micBtn').classList.add('recording');
-        mediaRecorder.ondataavailable=e=>{ if(e.data.size>0) audioChunks.push(e.data); };
+        document.getElementById('micBtn').textContent='⏹';
+        mediaRecorder.ondataavailable=e=>{ if(e.data&&e.data.size>0) audioChunks.push(e.data); };
         mediaRecorder.onstop=function(){
             recording=false; document.getElementById('micBtn').classList.remove('recording');
+            document.getElementById('micBtn').textContent='🎤';
             stream.getTracks().forEach(t=>t.stop());
-            var blob=new Blob(audioChunks,{type:'audio/webm'});
-            var fd=new FormData(); fd.append('senderId',currentUser.id); fd.append('receiverId',activeFriendId); fd.append('text',''); fd.append('audio',blob,'voice.webm');
-            fetch(API_BASE+'/messages',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{if(res.success)loadMessages();});
+            var actualType = mediaRecorder.mimeType || mimeType || 'audio/webm';
+            var blob=new Blob(audioChunks,{type:actualType});
+            var ext = actualType.includes('mp4') ? 'm4a' : 'webm';
+            var fd=new FormData(); fd.append('senderId',currentUser.id); fd.append('receiverId',activeFriendId); fd.append('text',''); fd.append('audio',blob,'voice.'+ext);
+            fetch(API_BASE+'/messages',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+                if(res.success){loadMessages();} else showToast(res.error||'Voice failed');
+            });
         };
-        mediaRecorder.start();
+        mediaRecorder.start(200);
     }).catch(()=>showToast('Microphone permission denied'));
 }
 function stopRecording(){ if(mediaRecorder&&recording) mediaRecorder.stop(); }
