@@ -4,106 +4,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Admin | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="manifest" href="manifest.json">
     <style>
-        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; --warning: #FFA726; --radius: 16px; --radius-sm: 8px; --footer-height: 70px; --nav-height: 50px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding-bottom: calc(var(--footer-height) + 100px); }
-        .app-container { max-width: 600px; margin: 0 auto; min-height: 100vh; }
-        .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-darker); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,215,0,0.3); height: var(--nav-height); }
-        .nav-left { position: relative; }
-        .muse-menu-btn { background: none; border: none; cursor: pointer; padding: 4px; }
-        .nav-logo-icon { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); }
-        .nav-center .page-title { font-size: 1.1rem; font-weight: 600; color: var(--gold); letter-spacing: 1px; }
-        .nav-right { display: flex; gap: 12px; align-items: center; }
-        .admin-badge { background: var(--danger); color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px 16px; }
-        .stat-card { background: var(--bg-card); border-radius: var(--radius-sm); padding: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
-        .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
-        .stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
-        .admin-tabs { display: flex; gap: 4px; padding: 0 16px; margin-bottom: 12px; overflow-x: auto; }
-        .admin-tab { padding: 8px 14px; background: rgba(255,255,255,0.04); border: 1px solid #555; border-radius: 20px; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; white-space: nowrap; font-family: inherit; transition: all 0.2s; }
-        .admin-tab.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 600; }
-        .admin-panel { padding: 0 16px; display: none; }
-        .admin-panel.active { display: block; }
-        .admin-search { padding: 0 16px 12px; }
-        .admin-search input { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.08); border: 2px solid #666; border-radius: 25px; color: #fff; font-size: 0.9rem; font-family: inherit; outline: none; }
-        .user-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-        .user-table th { text-align: left; padding: 8px 6px; color: var(--accent); font-size: 0.65rem; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .user-table td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.03); }
-        .user-table .user-av { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 0.65rem; margin-right: 6px; vertical-align: middle; }
-        .action-btn { padding: 4px 10px; border-radius: 12px; border: none; cursor: pointer; font-size: 0.65rem; font-weight: 600; font-family: inherit; margin: 1px; text-decoration: none; }
-        .btn-block { background: var(--danger); color: #fff; }
-        .btn-unblock { background: var(--success); color: #fff; }
-        .btn-reset { background: var(--warning); color: #000; }
-        .btn-delete { background: var(--danger); color: #fff; }
-        .btn-view { background: var(--accent); color: #000; }
-        .dispute-card { background: var(--bg-card); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 8px; border-left: 3px solid var(--warning); }
-        .dispute-card.resolved { border-left-color: var(--success); opacity: 0.7; }
-        .dispute-header { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 6px; }
-        .dispute-reporter { color: var(--accent); font-weight: 600; font-size: 0.8rem; }
-        .dispute-status { font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; }
-        .status-pending { background: rgba(255,167,38,0.2); color: var(--warning); }
-        .status-resolved { background: rgba(76,175,80,0.2); color: var(--success); }
-        .status-dismissed { background: rgba(255,107,107,0.2); color: var(--danger); }
-        .dispute-text { font-size: 0.8rem; margin-bottom: 8px; line-height: 1.4; }
-        .dispute-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-        .activity-item { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.8rem; display: flex; gap: 10px; }
-        .activity-icon { font-size: 1.2rem; flex-shrink: 0; }
-        .activity-text { flex: 1; }
-        .activity-time { font-size: 0.65rem; color: var(--text-muted); }
-        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
-        .empty-state-icon { font-size: 3rem; margin-bottom: 12px; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
-        .modal-overlay.active { display: flex; }
-        .modal-box { background: var(--bg-darker); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
-        .modal-box h3 { color: var(--accent); margin-bottom: 16px; text-align: center; }
-        .modal-buttons { display: flex; gap: 8px; margin-top: 16px; }
-        .btn-save { flex: 1; padding: 10px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-family: inherit; }
-        .btn-cancel { flex: 1; padding: 10px; background: transparent; border: 1px solid #666; color: var(--text-muted); border-radius: 20px; cursor: pointer; font-family: inherit; }
-        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-        .admin-gate { position: fixed; inset: 0; background: #606060; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .gate-box { background: #404040; border-radius: 16px; padding: 24px; width: 100%; max-width: 360px; text-align: center; }
-        .gate-box h2 { color: #ADD8E6; margin-bottom: 8px; font-size: 1.2rem; }
-        .gate-box p { color: #999; font-size: 0.85rem; margin-bottom: 16px; line-height: 1.4; }
-        .gate-box input { width: 100%; padding: 12px 14px; border: 2px solid #666; border-radius: 12px; background: rgba(255,255,255,0.08); color: #fff; font-size: 1rem; outline: none; margin-bottom: 10px; font-family: inherit; }
-        .gate-error { color: #FF6B6B; font-size: 0.8rem; min-height: 18px; margin-bottom: 10px; display: none; }
-        .gate-btn { width: 100%; padding: 12px; background: #ADD8E6; color: #000; border: none; border-radius: 25px; font-weight: 600; cursor: pointer; font-size: 1rem; font-family: inherit; }
-        .gate-back { display: block; margin-top: 14px; color: #999; font-size: 0.8rem; text-decoration: none; }
-        .admin-item-img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #333; }
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--warning:#FFA726;--radius:16px;--radius-sm:8px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:80px;}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-darker);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,215,0,0.3);height:50px;}
+        .muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--gold);}
+        .admin-badge{background:var(--danger);color:#fff;padding:4px 10px;border-radius:12px;font-size:0.65rem;font-weight:700;}
+        .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 16px;}
+        .stat-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:14px;text-align:center;}
+        .stat-value{font-size:1.6rem;font-weight:700;color:var(--accent);}.stat-label{font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;}
+        .admin-tabs{display:flex;gap:4px;padding:0 16px;margin-bottom:10px;overflow-x:auto;}
+        .admin-tab{padding:7px 12px;background:rgba(255,255,255,0.04);border:1px solid #555;border-radius:20px;color:var(--text-muted);cursor:pointer;font-size:0.72rem;white-space:nowrap;font-family:inherit;}
+        .admin-tab.active{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600;}
+        .admin-panel{padding:0 16px;display:none;}.admin-panel.active{display:block;}
+        .admin-search{padding:0 16px 10px;}.admin-search input{width:100%;padding:9px 14px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:25px;color:#fff;font-family:inherit;outline:none;}
+        .user-table{width:100%;border-collapse:collapse;font-size:0.75rem;}
+        .user-table th{text-align:left;padding:8px 6px;color:var(--accent);font-size:0.65rem;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.1);}
+        .user-table td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.03);}
+        .user-av{width:26px;height:26px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:bold;color:#000;font-size:0.65rem;margin-right:6px;vertical-align:middle;overflow:hidden;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .action-btn{padding:4px 9px;border-radius:12px;border:none;cursor:pointer;font-size:0.65rem;font-weight:600;font-family:inherit;margin:1px;text-decoration:none;display:inline-block;}
+        .btn-block{background:var(--danger);color:#fff;}.btn-unblock{background:var(--success);color:#fff;}.btn-reset{background:var(--warning);color:#000;}.btn-delete{background:var(--danger);color:#fff;}.btn-view{background:var(--accent);color:#000;}
+        .dispute-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;border-left:3px solid var(--warning);}
+        .dispute-card.resolved{border-left-color:var(--success);opacity:0.7;}
+        .dispute-header{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;}
+        .dispute-reporter{color:var(--accent);font-weight:600;font-size:0.8rem;}
+        .dispute-status{font-size:0.65rem;padding:2px 8px;border-radius:10px;}
+        .status-pending{background:rgba(255,167,38,0.2);color:var(--warning);}.status-resolved{background:rgba(76,175,80,0.2);color:var(--success);}.status-dismissed{background:rgba(255,107,107,0.2);color:var(--danger);}
+        .dispute-text{font-size:0.8rem;margin-bottom:8px;line-height:1.4;}
+        .dispute-actions{display:flex;gap:6px;flex-wrap:wrap;}
+        .empty-state{text-align:center;padding:30px;color:var(--text-muted);}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
+        .modal-overlay.active{display:flex;}
+        .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
+        .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
+        .modal-buttons{display:flex;gap:8px;margin-top:12px;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
+        #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        .admin-gate{position:fixed;inset:0;background:#606060;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;}
+        .gate-box{background:#404040;border-radius:16px;padding:24px;width:100%;max-width:360px;text-align:center;}
+        .gate-box h2{color:#ADD8E6;margin-bottom:8px;}.gate-box p{color:#999;font-size:0.85rem;margin-bottom:16px;}
+        .gate-box input{width:100%;padding:12px;border:2px solid #666;border-radius:12px;background:rgba(255,255,255,0.08);color:#fff;outline:none;margin-bottom:10px;font-family:inherit;}
+        .gate-btn{width:100%;padding:12px;background:#ADD8E6;color:#000;border:none;border-radius:25px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .gate-back{display:block;margin-top:14px;color:#999;font-size:0.8rem;text-decoration:none;}
     </style>
 </head>
 <body>
-
 <div class="admin-gate" id="adminGate">
     <div class="gate-box">
         <h2>🔒 Admin Access</h2>
         <p>Enter the admin password to open the dashboard.</p>
-        <input type="password" id="gatePassword" placeholder="Admin password" autocomplete="off">
-        <p class="gate-error" id="gateError"></p>
-        <button class="gate-btn" id="gateUnlockBtn" type="button">Unlock Dashboard</button>
+        <input type="password" id="gatePassword" placeholder="Admin password">
+        <p id="gateError" style="color:#FF6B6B;display:none;"></p>
+        <button class="gate-btn" id="gateUnlockBtn">Unlock Dashboard</button>
         <a href="centre.html" class="gate-back">← Back to Centre</a>
     </div>
 </div>
 
 <div class="app-container" id="appContainer" style="display:none;">
     <header class="top-nav">
-        <div class="nav-left">
-            <button class="muse-menu-btn" onclick="window.location.href='centre.html'">
-                <svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg>
-            </button>
-        </div>
+        <div class="nav-left"><button class="muse-menu-btn" onclick="location.href='centre.html'"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-size="20" fill="#ADD8E6">M</text></svg></button></div>
         <div class="nav-center"><h1 class="page-title">🛡️ Admin Panel</h1></div>
         <div class="nav-right"><span class="admin-badge">ADMIN</span></div>
     </header>
 
     <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value" id="statUsers">0</div><div class="stat-label">Total Users</div></div>
-        <div class="stat-card"><div class="stat-value" id="statPosts">0</div><div class="stat-label">Total Posts</div></div>
+        <div class="stat-card"><div class="stat-value" id="statUsers">0</div><div class="stat-label">Users</div></div>
+        <div class="stat-card"><div class="stat-value" id="statPosts">0</div><div class="stat-label">Posts</div></div>
         <div class="stat-card"><div class="stat-value" id="statDisputes">0</div><div class="stat-label">Open Disputes</div></div>
         <div class="stat-card"><div class="stat-value" id="statToday">0</div><div class="stat-label">Active Today</div></div>
     </div>
@@ -116,250 +91,131 @@
         <button class="admin-tab" data-panel="groups">👥 Groups</button>
         <button class="admin-tab" data-panel="events">🎫 Events</button>
         <button class="admin-tab" data-panel="polls">📊 Polls</button>
+        <button class="admin-tab" data-panel="shops">🛍️ Shops</button>
+        <button class="admin-tab" data-panel="channels">📺 Channels</button>
         <button class="admin-tab" data-panel="password-resets">🔑 Resets</button>
     </div>
-
     <div class="admin-search"><input type="text" id="adminSearch" placeholder="Search users by tag name..."></div>
 
-    <div class="admin-panel active" id="panel-users"><div id="usersList"><div class="empty-state">Loading users...</div></div></div>
-    <div class="admin-panel" id="panel-disputes"><div id="disputesList"><div class="empty-state">Loading disputes...</div></div></div>
-    <div class="admin-panel" id="panel-activity"><div id="activityList"><div class="empty-state">Loading activity...</div></div></div>
-    <div class="admin-panel" id="panel-posts-panel"><div id="postsPanelList"><div class="empty-state">Loading posts...</div></div></div>
-    <div class="admin-panel" id="panel-groups"><div id="groupsAdminList"><div class="empty-state">Loading groups...</div></div></div>
-    <div class="admin-panel" id="panel-events"><div id="eventsAdminList"><div class="empty-state">Loading events...</div></div></div>
-    <div class="admin-panel" id="panel-polls"><div id="pollsAdminList"><div class="empty-state">Loading polls...</div></div></div>
-    <div class="admin-panel" id="panel-password-resets"><div id="passwordResetsList"><div class="empty-state">Loading reset requests...</div></div></div>
+    <div class="admin-panel active" id="panel-users"><div id="usersList"></div></div>
+    <div class="admin-panel" id="panel-disputes"><div id="disputesList"></div></div>
+    <div class="admin-panel" id="panel-activity"><div id="activityList"></div></div>
+    <div class="admin-panel" id="panel-posts-panel"><div id="postsPanelList"></div></div>
+    <div class="admin-panel" id="panel-groups"><div id="groupsAdminList"></div></div>
+    <div class="admin-panel" id="panel-events"><div id="eventsAdminList"></div></div>
+    <div class="admin-panel" id="panel-polls"><div id="pollsAdminList"></div></div>
+    <div class="admin-panel" id="panel-shops"><div id="shopsAdminList"></div></div>
+    <div class="admin-panel" id="panel-channels"><div id="channelsAdminList"></div></div>
+    <div class="admin-panel" id="panel-password-resets"><div id="passwordResetsList"></div></div>
 </div>
 
-<div class="modal-overlay" id="confirmModal">
-    <div class="modal-box">
-        <h3 id="confirmTitle">Confirm Action</h3>
-        <p style="color:var(--text-muted);text-align:center;" id="confirmText">Are you sure?</p>
-        <div class="modal-buttons">
-            <button class="btn-cancel" id="confirmCancel">Cancel</button>
-            <button class="btn-save" id="confirmOk" style="background:var(--danger);">Confirm</button>
-        </div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="contextModal">
-    <div class="modal-box">
-        <h3 id="contextTitle">Group Context</h3>
-        <div id="contextContent" style="max-height:60vh;overflow-y:auto;text-align:left;font-size:0.8rem;"></div>
-        <div class="modal-buttons"><button class="btn-save" id="contextCloseBtn">Close</button></div>
-    </div>
-</div>
-
+<div class="modal-overlay" id="confirmModal"><div class="modal-box"><h3 id="confirmTitle">Confirm</h3><p id="confirmText" style="color:var(--text-muted);text-align:center;"></p><div class="modal-buttons"><button class="btn-cancel" id="confirmCancel">Cancel</button><button class="btn-save" id="confirmOk" style="background:var(--danger);">Confirm</button></div></div></div>
+<div class="modal-overlay" id="contextModal"><div class="modal-box"><h3 id="contextTitle">Details</h3><div id="contextContent" style="max-height:60vh;overflow-y:auto;font-size:0.8rem;"></div><div class="modal-buttons"><button class="btn-save" id="contextCloseBtn">Close</button></div></div></div>
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-var adminPassword = 'museadmin2026';
-var allUsers = [];
-var allPosts = [];
-var allGroups = [];
-var allEvents = [];
-var allPolls = [];
-var allPasswordResets = [];
-var pendingAction = null;
-
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'login.html'; return; }
-    currentUser = JSON.parse(stored);
-    if (currentUser.tag_name === 'museadmin' || currentUser.tag_name === 'admin') { unlockDashboard(); return; }
-    document.getElementById('gatePassword').focus();
-    document.getElementById('gateUnlockBtn').addEventListener('click', tryUnlock);
-    document.getElementById('gatePassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') tryUnlock(); });
+var API_BASE='/api', currentUser=null, adminPassword='museadmin2026', allUsers=[], allPosts=[], allGroups=[], allEvents=[], allPolls=[], allResets=[], allShops=[], allChannels=[], pendingAction=null;
+document.addEventListener('DOMContentLoaded', function(){
+    var s=localStorage.getItem('muse_user'); if(!s){location.href='login.html';return;} currentUser=JSON.parse(s);
+    if(currentUser.tag_name==='museadmin'||currentUser.tag_name==='admin'){unlockDashboard();return;}
+    document.getElementById('gateUnlockBtn').addEventListener('click',tryUnlock);
+    document.getElementById('gatePassword').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock();});
 });
-
-function tryUnlock() {
-    var val = document.getElementById('gatePassword').value;
-    var err = document.getElementById('gateError');
-    if (val === adminPassword) { err.style.display = 'none'; unlockDashboard(); }
-    else { err.textContent = 'Incorrect password'; err.style.display = 'block'; document.getElementById('gatePassword').value = ''; document.getElementById('gatePassword').focus(); }
+function tryUnlock(){ var v=document.getElementById('gatePassword').value; if(v===adminPassword){unlockDashboard();}else{var e=document.getElementById('gateError');e.textContent='Incorrect password';e.style.display='block';document.getElementById('gatePassword').value='';} }
+function unlockDashboard(){ document.getElementById('adminGate').style.display='none'; document.getElementById('appContainer').style.display='block'; setupUI(); loadAllData(); }
+function setupUI(){
+    document.querySelectorAll('.admin-tab').forEach(t=>t.addEventListener('click',function(){
+        document.querySelectorAll('.admin-tab').forEach(x=>x.classList.remove('active')); this.classList.add('active');
+        document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));
+        document.getElementById('panel-'+this.dataset.panel).classList.add('active');
+    }));
+    document.getElementById('adminSearch').addEventListener('input',debounce(function(){renderUsers(this.value);},250));
+    document.getElementById('confirmCancel').addEventListener('click',()=>{document.getElementById('confirmModal').classList.remove('active');pendingAction=null;});
+    document.getElementById('confirmOk').addEventListener('click',()=>{if(pendingAction)pendingAction();document.getElementById('confirmModal').classList.remove('active');pendingAction=null;});
+    document.getElementById('contextCloseBtn').addEventListener('click',()=>document.getElementById('contextModal').classList.remove('active'));
+    document.getElementById('contextModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('active');});
 }
-function unlockDashboard() {
-    document.getElementById('adminGate').style.display = 'none';
-    document.getElementById('appContainer').style.display = 'block';
-    setupUI();
-    loadAllData();
-}
-function setupUI() {
-    document.querySelectorAll('.admin-tab').forEach(function(tab) {
-        tab.addEventListener('click', function() {
-            document.querySelectorAll('.admin-tab').forEach(function(t) { t.classList.remove('active'); });
-            this.classList.add('active');
-            document.querySelectorAll('.admin-panel').forEach(function(p) { p.classList.remove('active'); });
-            document.getElementById('panel-' + this.dataset.panel).classList.add('active');
-        });
-    });
-    document.getElementById('adminSearch').addEventListener('input', debounce(function() { renderUsers(this.value); }, 300));
-    document.getElementById('confirmCancel').addEventListener('click', function() { document.getElementById('confirmModal').classList.remove('active'); pendingAction = null; });
-    document.getElementById('confirmOk').addEventListener('click', function() { if (pendingAction) pendingAction(); document.getElementById('confirmModal').classList.remove('active'); pendingAction = null; });
-    document.getElementById('contextCloseBtn').addEventListener('click', function() { document.getElementById('contextModal').classList.remove('active'); });
-    document.getElementById('contextModal').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
-}
-function loadAllData() {
-    var headers = { 'x-admin-key': adminPassword };
+function loadAllData(){
+    var h={'x-admin-key':adminPassword};
     Promise.all([
-        fetch(API_BASE + '/admin/users', { headers: headers }).then(function(r){return r.json();}),
-        fetch(API_BASE + '/admin/posts', { headers: headers }).then(function(r){return r.json();}),
-        fetch(API_BASE + '/admin/disputes', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE + '/admin/password-resets', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE + '/admin/groups', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE + '/admin/events', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE + '/admin/polls', { headers: headers }).then(function(r){return r.json();}).catch(function(){return {success:false};})
-    ]).then(function(results) {
-        if (results[0].success) allUsers = results[0].users || [];
-        if (results[1].success) allPosts = results[1].posts || [];
-        var disputes = results[2].success ? (results[2].disputes || []) : [];
-        allPasswordResets = results[3].success ? (results[3].requests || []) : [];
-        allGroups = results[4].success ? (results[4].groups || []) : [];
-        allEvents = results[5].success ? (results[5].events || []) : [];
-        allPolls = results[6].success ? (results[6].polls || []) : [];
-        updateStats();
-        renderUsers();
-        renderDisputes(disputes);
-        renderActivity();
-        renderPostsPanel();
-        renderGroupsAdmin();
-        renderEventsAdmin();
-        renderPollsAdmin();
-        renderPasswordResets();
-    }).catch(function() { showToast('Failed to load admin data'); });
+        fetch(API_BASE+'/admin/users',{headers:h}).then(r=>r.json()),
+        fetch(API_BASE+'/admin/posts',{headers:h}).then(r=>r.json()),
+        fetch(API_BASE+'/admin/disputes',{headers:h}).then(r=>r.json()).catch(()=>({success:false})),
+        fetch(API_BASE+'/admin/password-resets',{headers:h}).then(r=>r.json()).catch(()=>({success:false})),
+        fetch(API_BASE+'/admin/groups',{headers:h}).then(r=>r.json()).catch(()=>({success:false})),
+        fetch(API_BASE+'/admin/events',{headers:h}).then(r=>r.json()).catch(()=>({success:false})),
+        fetch(API_BASE+'/admin/polls',{headers:h}).then(r=>r.json()).catch(()=>({success:false})),
+        fetch(API_BASE+'/admin/shops',{headers:h}).then(r=>r.json()).catch(()=>({success:false})),
+        fetch(API_BASE+'/admin/channels',{headers:h}).then(r=>r.json()).catch(()=>({success:false}))
+    ]).then(function(rs){
+        if(rs[0].success)allUsers=rs[0].users||[];
+        if(rs[1].success)allPosts=rs[1].posts||[];
+        var disputes=rs[2].success?(rs[2].disputes||[]):[]; allResets=rs[3].success?(rs[3].requests||[]):[];
+        allGroups=rs[4].success?(rs[4].groups||[]):[]; allEvents=rs[5].success?(rs[5].events||[]):[];
+        allPolls=rs[6].success?(rs[6].polls||[]):[]; allShops=rs[7].success?(rs[7].shops||[]):[];
+        allChannels=rs[8].success?(rs[8].channels||[]):[];
+        updateStats(); renderUsers(); renderDisputes(disputes); renderActivity(); renderPostsPanel(); renderGroupsAdmin(); renderEventsAdmin(); renderPollsAdmin(); renderShopsAdmin(); renderChannelsAdmin(); renderResets();
+    });
 }
-function getUserDisplayName(userId) { if (!userId) return '@unknown'; var u = allUsers.find(function(x){return x.id===userId;}); if (u && u.tag_name) return '@'+u.tag_name; return '@unknown ('+String(userId).slice(0,8)+'…)'; }
-function getUserTag(userId) { var u = allUsers.find(function(x){return x.id===userId;}); return u ? u.tag_name : ''; }
-function updateStats() { document.getElementById('statUsers').textContent = allUsers.length; document.getElementById('statPosts').textContent = allPosts.length; var today = new Date().toISOString().split('T')[0]; document.getElementById('statToday').textContent = allPosts.filter(function(p){return (p.created_at||'').startsWith(today);}).length; }
-function renderUsers(filter) {
-    var container = document.getElementById('usersList'); var users = allUsers;
-    if (filter) users = users.filter(function(u){return (u.tag_name||'').toLowerCase().indexOf(filter.toLowerCase()) !== -1;});
-    if (!users.length) { container.innerHTML = '<div class="empty-state">No users found</div>'; return; }
-    container.innerHTML = '<table class="user-table"><thead><tr><th>User</th><th>Posts</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>' + users.map(function(u){
-        var postCount = allPosts.filter(function(p){return p.user_id===u.id;}).length;
-        var joinDate = u.join_date ? new Date(u.join_date).toLocaleDateString('en-GB') : 'Unknown';
-        var isBlocked = u.blocked ? true : false;
-        return '<tr><td><span class="user-av">'+(u.tag_name||'?')[0].toUpperCase()+'</span>@'+escHtml(u.tag_name||'unknown')+'</td><td>'+postCount+'</td><td>'+joinDate+'</td><td><span style="color:'+(isBlocked?'var(--danger)':'var(--success)')+';">'+(isBlocked?'🚫 Blocked':'✅ Active')+'</span></td><td>'+
+function updateStats(){ document.getElementById('statUsers').textContent=allUsers.length; document.getElementById('statPosts').textContent=allPosts.length; var t=new Date().toISOString().split('T')[0]; document.getElementById('statToday').textContent=allPosts.filter(p=>(p.created_at||'').startsWith(t)).length; }
+function userDisplay(uid){ var u=allUsers.find(x=>x.id===uid); return u?'@'+u.tag_name:'@unknown'; }
+function renderUsers(filter){
+    var c=document.getElementById('usersList'), us=allUsers;
+    if(filter) us=us.filter(u=>(u.tag_name||'').toLowerCase().includes(filter.toLowerCase()));
+    if(!us.length){c.innerHTML='<div class="empty-state">No users found</div>';return;}
+    c.innerHTML='<table class="user-table"><thead><tr><th>User</th><th>Posts</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+us.map(function(u){
+        var pc=allPosts.filter(p=>p.user_id===u.id).length; var blocked=!!u.blocked;
+        var regFlag=u.is_registered===true||(u.password_hash&&u.password_hash.length>0);
+        var av=u.avatar?'<img src="'+u.avatar+'" style="width:100%;height:100%;object-fit:cover;">':(u.tag_name||'?')[0].toUpperCase();
+        return '<tr><td><span class="user-av '+(regFlag?'avatar-reg':'')+'">'+av+'</span>@'+escHtml(u.tag_name||'unknown')+(regFlag?' 🟢':'')+'</td><td>'+pc+'</td><td>'+(blocked?'🚫 Blocked':'✅ Active')+'</td><td>'+
             '<button class="action-btn btn-reset" onclick="resetUserPassword(\''+u.id+'\')">🔑</button>'+
-            (isBlocked ? '<button class="action-btn btn-unblock" onclick="toggleBlockUser(\''+u.id+'\',false)">Unblock</button>' : '<button class="action-btn btn-block" onclick="toggleBlockUser(\''+u.id+'\',true)">Block</button>')+
+            (blocked?'<button class="action-btn btn-unblock" onclick="toggleBlockUser(\''+u.id+'\',false)">Unblock</button>':'<button class="action-btn btn-block" onclick="toggleBlockUser(\''+u.id+'\',true)">Block</button>')+
             '<button class="action-btn btn-delete" onclick="deleteUser(\''+u.id+'\')">🗑️</button></td></tr>';
-    }).join('') + '</tbody></table>';
+    }).join('')+'</tbody></table>';
 }
-function renderDisputes(disputes) {
-    var container = document.getElementById('disputesList');
-    document.getElementById('statDisputes').textContent = disputes.filter(function(d){return d.status==='open';}).length;
-    if (!disputes.length) { container.innerHTML = '<div class="empty-state">No disputes</div>'; return; }
-    container.innerHTML = disputes.map(function(d){
-        var statusClass = d.status === 'open' ? 'status-pending' : (d.status === 'dismissed' ? 'status-dismissed' : 'status-resolved');
-        var statusLabel = d.status === 'open' ? '⚠️ Open' : (d.status === 'dismissed' ? '✕ Dismissed' : '✅ Resolved');
-        var viewLink = '';
-        if (d.post_id) viewLink = '<div style="margin-bottom:6px;"><a href="post.html?id=' + encodeURIComponent(d.post_id) + '" target="_blank" style="color:var(--accent);font-size:0.75rem;text-decoration:none;">View reported post →</a></div>';
-        if (d.poll_id) viewLink = '<div style="margin-bottom:6px;"><a href="polls.html?poll=' + encodeURIComponent(d.poll_id) + '" target="_blank" style="color:var(--accent);font-size:0.75rem;text-decoration:none;">View reported poll →</a></div>';
-        var actionButtons = '';
-        if (d.status === 'open') {
-            if (d.post_id) actionButtons += '<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_post\')">🗑️ Delete Post</button>';
-            if (d.poll_id) actionButtons += '<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_poll\')">🗑️ Delete Poll</button>';
-            actionButtons += '<button class="action-btn btn-block" onclick="resolveDispute(\''+d.id+'\',\'block\')">🚫 Block User</button>'+
-                '<button class="action-btn btn-view" onclick="resolveDispute(\''+d.id+'\',\'warn\')">⚠️ Warn</button>'+
-                '<button class="action-btn btn-unblock" onclick="resolveDispute(\''+d.id+'\',\'dismiss\')">✕ Dismiss</button>';
+function renderDisputes(ds){
+    var c=document.getElementById('disputesList'); document.getElementById('statDisputes').textContent=ds.filter(d=>d.status==='open').length;
+    if(!ds.length){c.innerHTML='<div class="empty-state">No disputes</div>';return;}
+    c.innerHTML=ds.map(function(d){
+        var sc=d.status==='open'?'status-pending':(d.status==='dismissed'?'status-dismissed':'status-resolved');
+        var sl=d.status==='open'?'⚠️ Open':(d.status==='dismissed'?'✕ Dismissed':'✅ Resolved');
+        var link='';
+        if(d.post_id)link='<div><a href="post.html?id='+d.post_id+'" target="_blank" style="color:var(--accent);font-size:0.75rem;">View reported post →</a></div>';
+        if(d.channel_id)link='<div><a href="channels.html?channel='+d.channel_id+'" target="_blank" style="color:var(--accent);font-size:0.75rem;">View reported channel post →</a></div>';
+        if(d.poll_id)link='<div><a href="polls.html?poll='+d.poll_id+'" target="_blank" style="color:var(--accent);font-size:0.75rem;">View reported poll →</a></div>';
+        var acts='';
+        if(d.status==='open'){
+            if(d.post_id)acts+='<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_post\')">🗑️ Delete Post</button>';
+            if(d.poll_id)acts+='<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_poll\')">🗑️ Delete Poll</button>';
+            if(d.channel_post_id)acts+='<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_channel_post\')">🗑️ Delete Channel Post</button>';
+            acts+='<button class="action-btn btn-block" onclick="resolveDispute(\''+d.id+'\',\'block\')">🚫 Block User</button><button class="action-btn btn-unblock" onclick="resolveDispute(\''+d.id+'\',\'dismiss\')">✕ Dismiss</button>';
         }
-        return '<div class="dispute-card '+(d.status!=='open'?'resolved':'')+'">'+
-            '<div class="dispute-header"><span class="dispute-reporter">Reporter: @'+escHtml(d.reporter||'unknown')+'</span><span class="dispute-status '+statusClass+'">'+statusLabel+'</span></div>'+
-            '<div class="dispute-text"><strong>Reported:</strong> @'+escHtml(d.reported_user||'unknown')+'<br><strong>Reason:</strong> '+escHtml(d.reason||'No reason')+'</div>'+
-            viewLink + '<div style="font-size:0.65rem;color:var(--text-muted);margin-bottom:8px;">'+timeAgo(d.created_at)+'</div>'+
-            (actionButtons ? '<div class="dispute-actions">'+actionButtons+'</div>' : '')+
-        '</div>';
+        return '<div class="dispute-card '+(d.status!=='open'?'resolved':'')+'"><div class="dispute-header"><span class="dispute-reporter">Reporter: @'+escHtml(d.reporter||'unknown')+'</span><span class="dispute-status '+sc+'">'+sl+'</span></div><div class="dispute-text"><strong>Reported:</strong> @'+escHtml(d.reported_user||'unknown')+'<br><strong>Reason:</strong> '+escHtml(d.reason||'No reason')+'</div>'+link+(acts?'<div class="dispute-actions">'+acts+'</div>':'')+'</div>';
     }).join('');
 }
-function renderActivity() {
-    var c = document.getElementById('activityList');
-    var recent = allPosts.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,30);
-    if (!recent.length) { c.innerHTML = '<div class="empty-state">No activity</div>'; return; }
-    c.innerHTML = recent.map(function(p){ return '<div class="activity-item"><div class="activity-icon">📝</div><div class="activity-text"><strong>'+escHtml(getUserDisplayName(p.user_id))+'</strong> posted: "'+escHtml((p.text||'').substring(0,60))+(p.text&&p.text.length>60?'...':'')+'"</div><div class="activity-time">'+timeAgo(p.created_at)+'</div></div>'; }).join('');
-}
-function renderPostsPanel() {
-    var c = document.getElementById('postsPanelList');
-    var recent = allPosts.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,20);
-    if (!recent.length) { c.innerHTML = '<div class="empty-state">No posts</div>'; return; }
-    c.innerHTML = recent.map(function(p){
-        var tag = getUserTag(p.user_id);
-        var profileLink = tag ? ' <a href="profile.html?user='+escHtml(tag)+'" target="_blank" style="color:var(--accent);font-size:0.7rem;text-decoration:none;">(view profile)</a>' : '';
-        return '<div class="dispute-card" style="border-left-color:var(--accent);"><div class="dispute-header"><span class="dispute-reporter">'+escHtml(getUserDisplayName(p.user_id))+profileLink+'</span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(p.created_at)+'</span></div><div class="dispute-text">'+escHtml(p.text||'(No text)')+'</div><div class="dispute-actions"><button class="action-btn btn-view">❤️ '+(p.likes_count||0)+'</button><button class="action-btn btn-view">💬 '+(p.comments_count||0)+'</button><a href="post.html?id='+encodeURIComponent(p.id)+'" target="_blank" class="action-btn btn-view">👁️ View</a><button class="action-btn btn-delete" onclick="deletePost(\''+p.id+'\')">🗑️ Delete</button></div></div>';
-    }).join('');
-}
-function renderGroupsAdmin() {
-    var c = document.getElementById('groupsAdminList');
-    if (!allGroups.length) { c.innerHTML = '<div class="empty-state">No groups</div>'; return; }
-    c.innerHTML = allGroups.map(function(g){
-        var img = g.image ? '<img class="admin-item-img" src="'+g.image+'">' : '<div class="admin-item-img" style="display:flex;align-items:center;justify-content:center;">👥</div>';
-        return '<div class="dispute-card" style="border-left-color:var(--accent);"><div class="dispute-header"><span class="dispute-reporter">👥 '+escHtml(g.name)+' <span style="font-size:0.65rem;color:var(--text-muted);">('+(g.privacy==='private'?'🔒 Private':'🌍 Public')+')</span></span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(g.created_at)+'</span></div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">'+img+'<div class="dispute-text" style="margin:0;">Creator: @'+escHtml(g.creator_name)+'<br>Members: '+g.member_count+' · Pending requests: '+g.request_count+'<br>'+escHtml(g.description||'')+'</div></div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openGroupContext(\''+g.id+'\')">🔍 View Context</button><button class="action-btn btn-delete" onclick="deleteAdminGroup(\''+g.id+'\')">🗑️ Delete Group</button></div></div>';
-    }).join('');
-}
-function renderEventsAdmin() {
-    var c = document.getElementById('eventsAdminList');
-    if (!allEvents.length) { c.innerHTML = '<div class="empty-state">No events</div>'; return; }
-    c.innerHTML = allEvents.map(function(e){
-        var img = e.image ? '<img class="admin-item-img" src="'+e.image+'">' : '<div class="admin-item-img" style="display:flex;align-items:center;justify-content:center;">🎫</div>';
-        var d = new Date(e.event_date); var ds = isNaN(d.getTime()) ? e.event_date : d.toLocaleString('en-GB');
-        return '<div class="dispute-card" style="border-left-color:var(--gold);"><div class="dispute-header"><span class="dispute-reporter">🎫 '+escHtml(e.title)+' <span style="font-size:0.65rem;color:var(--text-muted);">('+(e.visibility==='friends'?'👫 Friends':'🌍 Public')+')</span></span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(e.created_at)+'</span></div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">'+img+'<div class="dispute-text" style="margin:0;">Creator: @'+escHtml(e.creator_name)+'<br>Date: '+escHtml(ds)+'<br>Location: '+escHtml(e.location||'TBA')+'<br>Attendees: '+e.attendee_count+'<br>'+escHtml(e.description||'')+'</div></div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminEvent(\''+e.id+'\')">🗑️ Delete Event</button></div></div>';
-    }).join('');
-}
-function renderPollsAdmin() {
-    var c = document.getElementById('pollsAdminList');
-    if (!allPolls.length) { c.innerHTML = '<div class="empty-state">No polls</div>'; return; }
-    c.innerHTML = allPolls.map(function(p){
-        var img = p.image ? '<img class="admin-item-img" src="'+p.image+'">' : '<div class="admin-item-img" style="display:flex;align-items:center;justify-content:center;">📊</div>';
-        return '<div class="dispute-card" style="border-left-color:var(--accent);"><div class="dispute-header"><span class="dispute-reporter">📊 '+escHtml(p.question)+' <span style="font-size:0.65rem;color:var(--text-muted);">('+(p.visibility==='friends'?'👫 Friends':'🌍 Public')+')</span></span><span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(p.created_at)+'</span></div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">'+img+'<div class="dispute-text" style="margin:0;">Creator: @'+escHtml(p.creator_name)+'<br>Votes: '+p.total_votes+'<br>Options: '+escHtml((p.options||[]).join(' · '))+'</div></div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminPoll(\''+p.id+'\')">🗑️ Delete Poll</button></div></div>';
-    }).join('');
-}
-function openGroupContext(groupId) {
-    fetch(API_BASE + '/admin/groups/' + groupId, { headers: { 'x-admin-key': adminPassword } })
-        .then(function(r){return r.json();})
-        .then(function(res){
-            if (!res.success) { showToast(res.error || 'Failed'); return; }
-            var g = res.group;
-            var html = '<div style="margin-bottom:10px;"><strong>Group:</strong> '+escHtml(g.name)+' <span style="color:var(--text-muted);">('+(g.privacy==='private'?'🔒 Private':'🌍 Public')+')</span><br><strong>Creator:</strong> @'+escHtml(g.creator_name)+'<br><strong>Description:</strong> '+escHtml(g.description||'')+'</div>';
-            html += '<div style="margin-bottom:10px;"><strong>Members ('+res.members.length+'):</strong><br>' + res.members.map(function(m){return '@'+escHtml(m.tag_name);}).join(', ') + '</div>';
-            html += '<div><strong>Recent Messages:</strong><br>';
-            if (!res.messages.length) html += '<span style="color:var(--text-muted);">No messages</span>';
-            else html += res.messages.map(function(m){ var media = m.media ? (m.media_type==='video'?'🎬 Video':'🖼️ Image') : ''; return '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><strong>@'+escHtml(m.sender_name||'?')+':</strong> '+escHtml(m.text||'')+' '+media+' <span style="font-size:0.65rem;color:var(--text-muted);">'+timeAgo(m.created_at)+'</span></div>'; }).join('');
-            html += '</div>';
-            document.getElementById('contextTitle').textContent = '👥 Group Context: ' + g.name;
-            document.getElementById('contextContent').innerHTML = html;
-            document.getElementById('contextModal').classList.add('active');
-        }).catch(function(){ showToast('Cannot connect'); });
-}
-function deleteAdminGroup(groupId) { if (!confirm('Delete this group and all messages?')) return; fetch(API_BASE + '/admin/groups/' + groupId, { method:'DELETE', headers:{'x-admin-key':adminPassword} }).then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Group deleted'); loadAllData(); } else showToast(res.error||'Failed'); }); }
-function deleteAdminEvent(eventId) { if (!confirm('Delete this event?')) return; fetch(API_BASE + '/admin/events/' + eventId, { method:'DELETE', headers:{'x-admin-key':adminPassword} }).then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Event deleted'); loadAllData(); } else showToast(res.error||'Failed'); }); }
-function deleteAdminPoll(pollId) { if (!confirm('Delete this poll?')) return; fetch(API_BASE + '/admin/polls/' + pollId, { method:'DELETE', headers:{'x-admin-key':adminPassword} }).then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Poll deleted'); loadAllData(); } else showToast(res.error||'Failed'); }); }
-function renderPasswordResets() {
-    var c = document.getElementById('passwordResetsList');
-    if (!allPasswordResets.length) { c.innerHTML = '<div class="empty-state">No reset requests</div>'; return; }
-    c.innerHTML = allPasswordResets.map(function(req){
-        var status = req.status || 'pending';
-        var statusClass = status === 'pending' ? 'status-pending' : (status === 'resolved' ? 'status-resolved' : 'status-dismissed');
-        var statusLabel = status === 'pending' ? '⏳ Pending' : (status === 'resolved' ? '✅ Resolved' : '✕ Dismissed');
-        var tempInfo = status === 'resolved' && req.temp_password ? '<div style="margin-top:6px;font-size:0.75rem;color:var(--success);"><strong>Temp password:</strong> '+escHtml(req.temp_password)+'</div>' : '';
-        return '<div class="dispute-card '+(status!=='pending'?'resolved':'')+'"><div class="dispute-header"><span class="dispute-reporter">@'+escHtml(req.tag_name||'unknown')+'</span><span class="dispute-status '+statusClass+'">'+statusLabel+'</span></div><div class="dispute-text"><strong>Email:</strong> '+escHtml(req.email||'—')+'<br><strong>Phone:</strong> '+escHtml(req.phone||'—')+'</div>'+tempInfo+(status==='pending'?'<div class="dispute-actions"><button class="action-btn btn-unblock" onclick="resolvePasswordReset(\''+req.id+'\',\'resolve\')">🔑 Reset Password</button><button class="action-btn btn-delete" onclick="resolvePasswordReset(\''+req.id+'\',\'dismiss\')">✕ Dismiss</button></div>':'')+'</div>';
-    }).join('');
-}
-function resolvePasswordReset(requestId, action) {
-    var req = allPasswordResets.find(function(r){return r.id===requestId;}); var name = req ? (req.tag_name||'user') : 'user';
-    if (!confirm((action==='resolve'?'Reset password for @'+name+'?':'Dismiss request for @'+name+'?'))) return;
-    fetch(API_BASE + '/admin/password-resets/' + requestId, { method:'POST', headers:{'Content-Type':'application/json','x-admin-key':adminPassword}, body:JSON.stringify({action:action}) })
-        .then(function(r){return r.json();}).then(function(res){ if(res.success){ if(action==='resolve') alert('Temporary password for @'+name+': '+res.temp_password); showToast('Done'); loadAllData(); } else showToast(res.error||'Failed'); });
-}
-function toggleBlockUser(userId, block) { var u = allUsers.find(function(x){return x.id===userId;}); var name=u?u.tag_name:'user'; document.getElementById('confirmTitle').textContent=block?'Block User?':'Unblock User?'; document.getElementById('confirmText').textContent=(block?'Block':'Unblock')+' @'+name+'?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/user/'+userId,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:block?'block':'unblock'})}).then(function(r){return r.json();}).then(function(res){ if(res.success){showToast((block?'Blocked':'Unblocked')+' @'+name);loadAllData();}}); }; }
-function resetUserPassword(userId) { var u=allUsers.find(function(x){return x.id===userId;}); var name=u?u.tag_name:'user'; var p=prompt('Enter new password for @'+name+' (min 4 chars):'); if(!p||p.length<4){showToast('Password too short');return;} fetch(API_BASE+'/admin/user/'+userId,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:'reset_password',password:p})}).then(function(r){return r.json();}).then(function(res){if(res.success)showToast('Password reset for @'+name);}); }
-function deleteUser(userId) { var u=allUsers.find(function(x){return x.id===userId;}); var name=u?u.tag_name:'user'; document.getElementById('confirmTitle').textContent='Delete User?'; document.getElementById('confirmText').textContent='Permanently delete @'+name+' and all data?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/user/'+userId,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(function(r){return r.json();}).then(function(res){if(res.success){showToast('Deleted @'+name);loadAllData();}}); }; }
-function resolveDispute(disputeId, action) { var labels={delete_post:'Delete the reported post',delete_poll:'Delete the reported poll',block:'Block user and delete all their posts',warn:'Warn the user',dismiss:'Dismiss this report'}; document.getElementById('confirmTitle').textContent='Resolve Dispute'; document.getElementById('confirmText').textContent=labels[action]+'?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/disputes/'+disputeId,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:action})}).then(function(r){return r.json();}).then(function(res){if(res.success){showToast('Dispute resolved');loadAllData();}}); }; }
-function deletePost(postId) { document.getElementById('confirmTitle').textContent='Delete Post?'; document.getElementById('confirmText').textContent='Remove this post permanently?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/posts/'+postId,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(function(r){return r.json();}).then(function(res){if(res.success){showToast('Post deleted');loadAllData();}}); }; }
-function timeAgo(d) { if(!d) return ''; var s=Math.floor((new Date()-new Date(d))/1000); if(s<60)return 'just now'; if(s<3600)return Math.floor(s/60)+'m ago'; if(s<86400)return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
-function escHtml(t) { if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
-function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
-function debounce(func, wait) { var timeout; return function(){ var args=arguments, context=this; clearTimeout(timeout); timeout=setTimeout(function(){func.apply(context,args);},wait); }; }
+function renderActivity(){ var c=document.getElementById('activityList'); var rs=allPosts.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,30); if(!rs.length){c.innerHTML='<div class="empty-state">No activity</div>';return;} c.innerHTML=rs.map(p=>'<div class="dispute-card"><strong>'+escHtml(userDisplay(p.user_id))+'</strong> posted: "'+escHtml((p.text||'').substring(0,60))+'"</div>').join(''); }
+function renderPostsPanel(){ var c=document.getElementById('postsPanelList'); var rs=allPosts.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,20); if(!rs.length){c.innerHTML='<div class="empty-state">No posts</div>';return;} c.innerHTML=rs.map(p=>'<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">'+escHtml(userDisplay(p.user_id))+'</span></div><div class="dispute-text">'+escHtml(p.text||'(No text)')+'</div><div class="dispute-actions"><a href="post.html?id='+p.id+'" target="_blank" class="action-btn btn-view">👁️ View</a><button class="action-btn btn-delete" onclick="deletePost(\''+p.id+'\')">🗑️ Delete</button></div></div>').join(''); }
+function renderGroupsAdmin(){ var c=document.getElementById('groupsAdminList'); if(!allGroups.length){c.innerHTML='<div class="empty-state">No groups</div>';return;} c.innerHTML=allGroups.map(g=>'<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">👥 '+escHtml(g.name)+' ('+(g.privacy==='private'?'🔒':'🌍')+')</span></div><div class="dispute-text">Creator: @'+escHtml(g.creator_name)+' · Members: '+g.member_count+' · Requests: '+g.request_count+'</div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openGroupContext(\''+g.id+'\')">🔍 View Context</button><button class="action-btn btn-delete" onclick="deleteAdminGroup(\''+g.id+'\')">🗑️ Delete</button></div></div>').join(''); }
+function renderEventsAdmin(){ var c=document.getElementById('eventsAdminList'); if(!allEvents.length){c.innerHTML='<div class="empty-state">No events</div>';return;} c.innerHTML=allEvents.map(e=>'<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">🎫 '+escHtml(e.title)+' ('+(e.visibility==='friends'?'👫':'🌍')+')</span></div><div class="dispute-text">Creator: @'+escHtml(e.creator_name)+' · Attendees: '+e.attendee_count+'</div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminEvent(\''+e.id+'\')">🗑️ Delete</button></div></div>').join(''); }
+function renderPollsAdmin(){ var c=document.getElementById('pollsAdminList'); if(!allPolls.length){c.innerHTML='<div class="empty-state">No polls</div>';return;} c.innerHTML=allPolls.map(p=>'<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">📊 '+escHtml(p.question)+'</span></div><div class="dispute-text">Creator: @'+escHtml(p.creator_name)+' · Votes: '+p.total_votes+'</div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminPoll(\''+p.id+'\')">🗑️ Delete</button></div></div>').join(''); }
+function renderShopsAdmin(){ var c=document.getElementById('shopsAdminList'); if(!allShops.length){c.innerHTML='<div class="empty-state">No shops</div>';return;} c.innerHTML=allShops.map(s=>'<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">🛍️ '+escHtml(s.name)+'</span></div><div class="dispute-text">Creator: @'+escHtml(s.owner_tag)+' · Products: '+s.product_count+'</div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openShopContext(\''+s.id+'\')">🔍 View Contents</button></div></div>').join(''); }
+function renderChannelsAdmin(){ var c=document.getElementById('channelsAdminList'); if(!allChannels.length){c.innerHTML='<div class="empty-state">No channels</div>';return;} c.innerHTML=allChannels.map(ch=>'<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">📺 '+escHtml(ch.name)+'</span></div><div class="dispute-text">Creator: @'+escHtml(ch.owner_tag)+' · Posts: '+ch.post_count+' · Subs: '+ch.subscriber_count+'</div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openChannelContext(\''+ch.id+'\')">🔍 View Contents</button></div></div>').join(''); }
+function renderResets(){ var c=document.getElementById('passwordResetsList'); if(!allResets.length){c.innerHTML='<div class="empty-state">No reset requests</div>';return;} c.innerHTML=allResets.map(r=>'<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">@'+escHtml(r.tag_name||'unknown')+'</span><span class="dispute-status '+(r.status==='pending'?'status-pending':'status-resolved')+'">'+r.status+'</span></div><div class="dispute-text">'+escHtml(r.email||'')+' · '+escHtml(r.phone||'')+'</div>'+(r.status==='pending'?'<div class="dispute-actions"><button class="action-btn btn-unblock" onclick="resolveReset(\''+r.id+'\',\'resolve\')">🔑 Reset</button><button class="action-btn btn-delete" onclick="resolveReset(\''+r.id+'\',\'dismiss\')">✕ Dismiss</button></div>':'')+'</div>').join(''); }
+function openGroupContext(id){ fetch(API_BASE+'/admin/groups/'+id,{headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{ if(!res.success){showToast('Cannot load');return;} var g=res.group; var h='<div><strong>'+escHtml(g.name)+'</strong> ('+(g.privacy==='private'?'Private':'Public')+')<br>Creator: @'+escHtml(g.creator_name)+'<br>'+escHtml(g.description||'')+'</div><div style="margin-top:8px;"><strong>Members:</strong> '+res.members.map(m=>'@'+escHtml(m.tag_name)).join(', ')+'</div><div style="margin-top:8px;"><strong>Recent Messages:</strong><br>'+res.messages.map(m=>'@'+escHtml(m.sender_name)+': '+escHtml(m.text||'')+(m.media?' 📎':'')+'<br>').join('')+'</div>'; document.getElementById('contextTitle').textContent='👥 Group Context'; document.getElementById('contextContent').innerHTML=h; document.getElementById('contextModal').classList.add('active'); }); }
+function openShopContext(id){ fetch(API_BASE+'/admin/shops/'+id,{headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{ if(!res.success){showToast('Cannot load');return;} var s=res.shop; var h='<div><strong>'+escHtml(s.name)+'</strong><br>Creator: @'+escHtml(s.owner_tag)+'<br>'+escHtml(s.bio||'')+'</div><div style="margin-top:8px;"><strong>Products ('+res.products.length+'):</strong><br>'+res.products.map(p=>'<div style="display:flex;gap:6px;margin-top:6px;"><img src="'+((p.images&&p.images[0])||p.image||'')+'" style="width:42px;height:42px;object-fit:cover;border-radius:6px;"><div>'+escHtml(p.title)+'<br>'+escHtml(p.price||'')+' · '+escHtml(p.condition||'')+'</div></div>').join('')+'</div>'; document.getElementById('contextTitle').textContent='🛍️ Shop Context'; document.getElementById('contextContent').innerHTML=h; document.getElementById('contextModal').classList.add('active'); }); }
+function openChannelContext(id){ fetch(API_BASE+'/admin/channels/'+id,{headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{ if(!res.success){showToast('Cannot load');return;} var c=res.channel; var h='<div><strong>'+escHtml(c.name)+'</strong><br>Creator: @'+escHtml(c.owner_tag)+' · Subs: '+c.subscriber_count+'<br>'+escHtml(c.bio||'')+'</div><div style="margin-top:8px;"><strong>Posts ('+res.posts.length+'):</strong><br>'+res.posts.map(p=>'<div style="margin-top:6px;"><strong>'+escHtml(p.title||'Untitled')+'</strong><br>'+escHtml(p.description||'')+'<br>👁️ '+p.views_count+' · ❤️ '+p.likes_count+' · '+(p.media_type==='video'?'🎬':'🖼️')+'</div>').join('')+'</div>'; document.getElementById('contextTitle').textContent='📺 Channel Context'; document.getElementById('contextContent').innerHTML=h; document.getElementById('contextModal').classList.add('active'); }); }
+function resolveDispute(id,action){ var labels={delete_post:'Delete post',delete_poll:'Delete poll',delete_channel_post:'Delete channel post',block:'Block user',dismiss:'Dismiss report'}; document.getElementById('confirmTitle').textContent='Resolve Dispute'; document.getElementById('confirmText').textContent=(labels[action]||action)+'?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/disputes/'+id,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action})}).then(r=>r.json()).then(res=>{if(res.success){showToast('Resolved');loadAllData();}}); }; }
+function toggleBlockUser(uid,block){ document.getElementById('confirmTitle').textContent=block?'Block User?':'Unblock User?'; document.getElementById('confirmText').textContent=(block?'Block':'Unblock')+' @'+userDisplay(uid); document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/user/'+uid,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:block?'block':'unblock'})}).then(r=>r.json()).then(res=>{if(res.success)loadAllData();}); }; }
+function resetUserPassword(uid){ var p=prompt('New password for '+userDisplay(uid)+' (min 4):'); if(!p||p.length<4){showToast('Too short');return;} fetch(API_BASE+'/admin/user/'+uid,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action:'reset_password',password:p})}).then(r=>r.json()).then(res=>{if(res.success)showToast('Password reset');}); }
+function deleteUser(uid){ document.getElementById('confirmTitle').textContent='Delete User?'; document.getElementById('confirmText').textContent='Delete '+userDisplay(uid)+' and all data?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/user/'+uid,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{if(res.success)loadAllData();}); }; }
+function deletePost(id){ document.getElementById('confirmTitle').textContent='Delete Post?'; document.getElementById('confirmText').textContent='Remove permanently?'; document.getElementById('confirmModal').classList.add('active'); pendingAction=function(){ fetch(API_BASE+'/admin/posts/'+id,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{if(res.success)loadAllData();}); }; }
+function deleteAdminGroup(id){ if(!confirm('Delete group and messages?'))return; fetch(API_BASE+'/admin/groups/'+id,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{if(res.success)loadAllData();}); }
+function deleteAdminEvent(id){ if(!confirm('Delete event?'))return; fetch(API_BASE+'/admin/events/'+id,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{if(res.success)loadAllData();}); }
+function deleteAdminPoll(id){ if(!confirm('Delete poll?'))return; fetch(API_BASE+'/admin/polls/'+id,{method:'DELETE',headers:{'x-admin-key':adminPassword}}).then(r=>r.json()).then(res=>{if(res.success)loadAllData();}); }
+function resolveReset(id,action){ if(!confirm(action==='resolve'?'Reset password?':'Dismiss request?'))return; fetch(API_BASE+'/admin/password-resets/'+id,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminPassword},body:JSON.stringify({action})}).then(r=>r.json()).then(res=>{if(res.success){if(action==='resolve')alert('Temporary password: '+res.temp_password);loadAllData();}}); }
+function escHtml(t){if(!t)return'';var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',3000);}
+function debounce(fn,ms){var t;return function(){clearTimeout(t);t=setTimeout(()=>fn.apply(this,arguments),ms);};}
 </script>
 <script src="i18n.js"></script>
 </body>
