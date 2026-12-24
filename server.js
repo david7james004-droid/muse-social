@@ -313,7 +313,7 @@ app.post('/api/auth/from-local', async (req, res) => {
         var id = (req.body && req.body.id) || '';
         if (!id) return res.json({ success: false, error: 'Missing id' });
 
-        // If the browser already has a valid session cookie for this same user, allow without asking to log in again.
+        // Already logged in with a valid session cookie for this user — allow
         if (req.authUserId && req.authUserId === id && req.authUser) {
             return res.json({ success: true, user: { id: req.authUser.id, tag_name: req.authUser.tag_name, is_registered: reg(req.authUser) } });
         }
@@ -322,7 +322,7 @@ app.post('/api/auth/from-local', async (req, res) => {
         if (!u) return res.json({ success: false, error: 'User not found' });
         if (u.blocked) return res.json({ success: false, error: 'Account blocked' });
 
-        // Registered accounts require a real login (no password_hash = temp account can auto-session)
+        // Registered accounts must sign in with password
         if (u.password_hash && u.password_hash.length > 0) {
             return res.json({ success: false, needs_login: true });
         }
@@ -539,8 +539,18 @@ app.get('/api/conversations/:userId', async (req, res) => {
             const last=await col('messages').findOne({ $or:[{ sender_id:uid, receiver_id:otherId },{ sender_id:otherId, receiver_id:uid }] },{ sort:{ created_at:-1 } });
             const unread=await col('messages').countDocuments({ receiver_id:uid, sender_id:otherId, is_read:false });
             const mediaLabels = { audio:'🎤 Voice message', image:'📷 Photo', video:'🎬 Video' };
-            convs.push({ other_user_id:otherId, tag_name:u?u.tag_name:'?', avatar:u?u.avatar||'':'', is_online:u?u.is_online:0, is_registered:reg(u), last_message:last?(last.media?(mediaLabels[last.media_type]||'📎 Media'):last.text):'Start chatting', unread });
+            convs.push({
+                other_user_id:otherId,
+                tag_name:u?u.tag_name:'?',
+                avatar:u?u.avatar||'',
+                is_online:u?u.is_online:0,
+                is_registered:reg(u),
+                last_message:last?(last.media?(mediaLabels[last.media_type]||'📎 Media'):last.text):'Start chatting',
+                last_time:last?last.created_at:'1970-01-01T00:00:00.000Z',
+                unread
+            });
         }
+        convs.sort(function(a,b){ return new Date(b.last_time) - new Date(a.last_time); });
         res.json({ success:true, conversations:convs });
     } catch(err){ res.json({ success:false, error:err.message }); }
 });
