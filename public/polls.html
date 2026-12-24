@@ -4,73 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Polls | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="manifest" href="manifest.json">
     <style>
-        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; --radius: 16px; --radius-sm: 8px; --footer-height: 70px; --nav-height: 50px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding-bottom: calc(var(--footer-height) + 100px); }
-        .app-container { max-width: 600px; margin: 0 auto; min-height: 100vh; }
-        .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-dark); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1); height: var(--nav-height); }
-        .nav-left { position: relative; }
-        .muse-menu-btn { background: none; border: none; cursor: pointer; padding: 4px; }
-        .nav-logo-icon { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); }
-        .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: var(--bg-darker); border-radius: var(--radius-sm); min-width: 200px; max-height: 350px; overflow-y: auto; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.4); list-style: none; }
-        .dropdown-menu.show { display: block; }
-        .dropdown-menu li a { display: block; padding: 10px 16px; color: var(--text); text-decoration: none; font-size: 0.9rem; transition: background 0.2s; }
-        .dropdown-menu li a:hover { background: var(--accent); color: #000; }
-        .nav-center .page-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
-        .nav-right { display: flex; gap: 12px; align-items: center; }
-        .nav-icon { text-decoration: none; font-size: 1.3rem; position: relative; }
-        .notification-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
-        .notification-dot.has-unread { display: block; animation: blink 1s infinite; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .btn-primary { padding: 10px 24px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-size: 0.9rem; font-family: inherit; display: block; margin: 12px 16px; }
-        .poll-card { background: var(--bg-card); border-radius: var(--radius-sm); padding: 14px; margin: 0 16px 10px; }
-        .poll-card.highlight { outline: 2px solid var(--gold); }
-        .poll-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
-        .poll-q { font-weight: 600; color: #fff; font-size: 0.95rem; margin-bottom: 8px; }
-        .poll-opt { padding: 10px 12px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #ddd; border: 1px solid transparent; }
-        .poll-opt.voted { cursor: default; }
-        .poll-opt.chosen { border-color: var(--gold); }
-        .poll-opt-bar { height: 6px; background: rgba(173,216,230,0.15); border-radius: 3px; margin-top: 4px; overflow: hidden; }
-        .poll-opt-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s; }
-        .poll-meta { font-size: 0.65rem; color: #888; margin-top: 8px; }
-        .poll-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-        .poll-btn { padding: 5px 12px; border-radius: 14px; border: none; cursor: pointer; font-size: 0.7rem; font-weight: 600; font-family: inherit; }
-        .poll-share { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid #555; }
-        .poll-report { background: rgba(255,167,38,0.15); color: #FFA726; border: 1px solid #FFA726; }
-        .poll-delete { background: rgba(255,107,107,0.2); color: var(--danger); border: 1px solid var(--danger); }
-        .visibility-badge { font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
-        .vis-public { background: rgba(76,175,80,0.2); color: var(--success); }
-        .vis-friends { background: rgba(255,167,38,0.2); color: #FFA726; }
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
-        .modal-overlay.active { display: flex; }
-        .modal-box { background: var(--bg-darker); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
-        .modal-box h3 { color: var(--accent); margin-bottom: 12px; text-align: center; }
-        .input-group { margin-bottom: 10px; }
-        .input-group label { display: block; color: var(--text-muted); font-size: 0.75rem; margin-bottom: 4px; }
-        .input-group input, .input-group select { width: 100%; padding: 10px 12px; background: rgba(255,255,255,0.08); border: 2px solid #666; border-radius: 10px; color: #fff; font-size: 0.85rem; font-family: inherit; outline: none; }
-        .input-group select option { background: #404040; color: #fff; }
-        .modal-buttons { display: flex; gap: 8px; margin-top: 12px; }
-        .btn-cancel { flex: 1; padding: 10px; background: transparent; border: 1px solid #666; color: var(--text-muted); border-radius: 20px; cursor: pointer; font-family: inherit; }
-        .btn-save { flex: 1; padding: 10px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-family: inherit; }
-        .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
-        .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
-        .footer-handle { text-align: center; padding: 6px; cursor: pointer; }
-        .footer-handle-bar { display: inline-block; width: 40px; height: 4px; background: var(--text-muted); border-radius: 2px; }
-        .footer-paths { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px 12px; gap: 4px; }
-        .footer-path { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--text-muted); font-size: 0.65rem; padding: 6px 8px; border-radius: var(--radius-sm); transition: all 0.2s; min-width: 50px; }
-        .footer-path:hover, .footer-path.active { color: var(--accent); background: rgba(173,216,230,0.1); }
-        .footer-path-icon { font-size: 1.3rem; }
-        .footer-path-label { font-size: 0.6rem; text-align: center; }
-        .footer-muse-btn { width: 56px; height: 56px; border-radius: 50%; background: #000; border: 3px solid var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin: 0 6px; padding: 0; }
-        .footer-muse-btn svg { width: 30px; height: 30px; }
-        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-        @media (max-width: 480px) { .footer-muse-btn { width: 46px; height: 46px; } .footer-muse-btn svg { width: 24px; height: 24px; } }
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--radius:16px;--radius-sm:8px;--footer-height:70px;--nav-height:50px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
+        .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu li a:hover{background:var(--accent);color:#000;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
+        .tabs{display:flex;gap:6px;padding:10px 16px;}
+        .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
+        .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+        .search-bar{padding:0 16px 8px;display:flex;gap:6px;flex-wrap:wrap;}
+        .search-bar input{flex:1;min-width:140px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
+        .search-bar select{padding:9px 10px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.8rem;outline:none;}
+        .search-bar select option{background:#404040;color:#fff;}
+        #mineActionBar{display:none;padding:0 16px 8px;}
+        .polls-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .poll-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
+        .poll-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
+        .poll-cover img{width:100%;height:100%;object-fit:cover;}
+        .poll-cover span{font-size:1.8rem;}
+        .poll-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
+        .poll-q{font-weight:700;color:#fff;font-size:0.82rem;line-height:1.2;max-height:2.4em;overflow:hidden;cursor:pointer;}
+        .vis-badge{font-size:0.6rem;padding:1px 6px;border-radius:8px;}
+        .vis-public{background:rgba(76,175,80,0.2);color:var(--success);}
+        .vis-friends{background:rgba(255,167,38,0.2);color:#FFA726;}
+        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;}
+        .owner-av{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.55rem;overflow:hidden;flex-shrink:0;}
+        .owner-av img{width:100%;height:100%;object-fit:cover;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .owner-tag{font-size:0.65rem;color:var(--accent);font-weight:600;}
+        .poll-meta{font-size:0.62rem;color:#888;}
+        .poll-actions{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
+        .poll-btn{flex:1;min-width:56px;padding:5px 6px;border-radius:10px;border:none;cursor:pointer;font-size:0.62rem;font-weight:600;font-family:inherit;white-space:nowrap;}
+        .btn-open{background:var(--accent);color:#000;}
+        .btn-share{background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;}
+        .btn-delete{background:rgba(255,107,107,0.2);color:var(--danger);border:1px solid var(--danger);}
+        .btn-report{background:rgba(255,167,38,0.15);color:#FFA726;border:1px solid #FFA726;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
+        .modal-overlay.active{display:flex;}
+        .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
+        .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
+        .input-group{margin-bottom:10px;}.input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
+        .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
+        .input-group select option{background:#404040;color:#fff;}
+        .modal-buttons{display:flex;gap:8px;margin-top:12px;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .poll-detail-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:10px;}
+        .poll-opt{padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;color:#ddd;border:1px solid transparent;}
+        .poll-opt.chosen{border-color:var(--gold);cursor:default;}
+        .poll-opt.voted{cursor:default;}
+        .poll-opt-bar{height:6px;background:rgba(173,216,230,0.15);border-radius:3px;margin-top:4px;overflow:hidden;}
+        .poll-opt-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s;}
+        .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
+        .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
+        .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);min-width:50px;}
+        .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
+        .footer-muse-btn svg{width:30px;height:30px;}
+        #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
     </style>
 </head>
 <body>
@@ -79,18 +85,38 @@
         <div class="nav-left">
             <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Muse Search</a></li><li><a href="explore.html">🌐 Explore Web</a></li><li><a href="channels.html">📺 Channels</a></li><li><a href="shops.html">🛍️ Shops</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
             </ul>
         </div>
         <div class="nav-center"><h1 class="page-title">📊 Polls</h1></div>
-        <div class="nav-right"><a href="messages.html" class="nav-icon" id="msgIcon">💬<span class="notification-dot" id="msgDot"></span></a><a href="notifications.html" class="nav-icon" id="notifIcon">🔔<span class="notification-dot" id="notifDot"></span></a></div>
+        <div class="nav-right"><a href="messages.html" class="nav-icon">💬</a><a href="notifications.html" class="nav-icon">🔔</a></div>
     </header>
 
-    <button class="btn-primary" id="toggleFormBtn">+ Create Poll</button>
-    <div id="pollsList"><div style="text-align:center;color:var(--text-muted);padding:40px;">Loading polls...</div></div>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="all">All Polls</button>
+        <button class="tab-btn" data-tab="mine">My Polls</button>
+    </div>
+    <div class="search-bar">
+        <input type="text" id="pollSearch" placeholder="Search polls or owners...">
+        <select id="pollVisibilityFilter">
+            <option value="">All Visibility</option>
+            <option value="public">🌍 Public</option>
+            <option value="friends">👫 Friends</option>
+        </select>
+    </div>
+    <div id="mineActionBar"><button class="btn-save" id="newPollBtn" style="width:100%;">+ Create Poll</button></div>
+    <div id="pollsList" class="polls-grid"></div>
 </div>
 
 <div class="modal-overlay" id="pollModal">
+    <div class="modal-box">
+        <h3 id="pollModalQuestion">Poll</h3>
+        <div id="pollModalBody"></div>
+        <div class="modal-buttons"><button class="btn-save" id="pollModalClose">Close</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="createPollModal">
     <div class="modal-box">
         <h3>Create Poll</h3>
         <div class="input-group"><label>Question</label><input type="text" id="pollQuestion" maxlength="140"></div>
@@ -98,7 +124,7 @@
             <div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 1"></div>
             <div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>
         </div>
-        <button class="btn-share poll-btn" id="addOptionBtn" style="width:100%;margin-bottom:8px;">+ Add Option</button>
+        <button class="poll-btn btn-share" id="addOptionBtn" style="width:100%;margin-bottom:8px;padding:8px;">+ Add Option</button>
         <div class="input-group"><label>Visibility</label><select id="pollVisibility"><option value="public">🌍 Public</option><option value="friends">👫 Friends only</option></select></div>
         <div class="input-group"><label>Image (optional)</label><input type="file" id="pollImage" accept="image/*"></div>
         <div class="modal-buttons"><button class="btn-cancel" id="pollCancelBtn">Cancel</button><button class="btn-save" id="pollCreateBtn">Post Poll</button></div>
@@ -118,134 +144,157 @@
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-var pendingPollId = null;
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'index.html'; return; }
-    currentUser = JSON.parse(stored);
-    var params = new URLSearchParams(window.location.search);
-    pendingPollId = params.get('poll');
-    setupUI();
-    loadPolls();
-    checkUnread();
-    setInterval(checkUnread, 15000);
+var API_BASE='/api', currentUser=null, currentTab='all', allPolls=[], activePollId=null, pendingPollId=null;
+document.addEventListener('DOMContentLoaded', function(){
+    var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
+    pendingPollId=new URLSearchParams(location.search).get('poll');
+    setupUI(); loadPolls();
 });
-function setupUI() {
-    document.getElementById('museMenuBtn').addEventListener('click', function(e){e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
-    document.addEventListener('click', function(){document.getElementById('dropdownMenu').classList.remove('show');});
-    document.getElementById('toggleFormBtn').addEventListener('click', openPollModal);
-    document.getElementById('pollCancelBtn').addEventListener('click', function(){document.getElementById('pollModal').classList.remove('active');});
-    document.getElementById('pollModal').addEventListener('click', function(e){if(e.target===this)this.classList.remove('active');});
+function setupUI(){
+    document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
+    document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
+        document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
+        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display=currentTab==='mine'?'block':'none'; renderPolls();
+    }));
+    document.getElementById('pollSearch').addEventListener('input', debounce(renderPolls,200));
+    document.getElementById('pollVisibilityFilter').addEventListener('change', renderPolls);
+    document.getElementById('newPollBtn').addEventListener('click', openPollModal);
+    document.getElementById('pollCancelBtn').addEventListener('click', ()=>document.getElementById('createPollModal').classList.remove('active'));
+    document.getElementById('createPollModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
     document.getElementById('addOptionBtn').addEventListener('click', addOption);
     document.getElementById('pollCreateBtn').addEventListener('click', createPoll);
-    document.getElementById('footerHandle').addEventListener('click', function(){document.getElementById('footerDashboard').classList.toggle('collapsed');});
+    document.getElementById('pollModalClose').addEventListener('click', ()=>document.getElementById('pollModal').classList.remove('active'));
+    document.getElementById('pollModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
+    document.getElementById('footerHandle').addEventListener('click', ()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
 }
-function checkUnread() { fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}); fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}}); }
-function openPollModal() {
-    document.getElementById('pollQuestion').value = '';
-    document.getElementById('pollVisibility').value = 'public';
-    document.getElementById('pollImage').value = '';
-    document.getElementById('pollOptions').innerHTML = '<div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 1"></div><div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>';
+function ownerRow(tag, uid, isReg){
+    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(uid||tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+escHtml((tag||'?')[0].toUpperCase())+'</div><span class="owner-tag">@'+escHtml(tag)+'</span></div>';
+}
+function loadPolls(){
+    fetch(API_BASE+'/polls?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        allPolls=(res.success&&res.polls)?res.polls:[]; renderPolls();
+        if(pendingPollId){ var p=allPolls.find(x=>x.id===pendingPollId); if(p) openPollDetail(pendingPollId); pendingPollId=null; }
+    });
+}
+function renderPolls(){
+    var q=document.getElementById('pollSearch').value.trim().toLowerCase();
+    var vis=document.getElementById('pollVisibilityFilter').value;
+    var list=allPolls.slice();
+    if(currentTab==='mine') list=list.filter(p=>p.user_id===currentUser.id);
+    if(vis) list=list.filter(p=>(p.visibility||'public')===vis);
+    if(q) list=list.filter(p=>((p.question||'')+' '+(p.tag_name||'')).toLowerCase().includes(q));
+    var c=document.getElementById('pollsList');
+    if(!list.length){ c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No polls found.</div>'; return; }
+    c.innerHTML=list.map(function(p){
+        var cover=p.image?'<img src="'+p.image+'">':'<span>📊</span>';
+        var total=0; (p.votes||[]).forEach(v=>total+=v.count||0);
+        var vb=p.visibility==='friends'?'<span class="vis-badge vis-friends">👫</span>':'<span class="vis-badge vis-public">🌍</span>';
+        var acts='<button class="poll-btn btn-open" onclick="openPollDetail(\''+p.id+'\')">'+(p.voted?'View':'Vote')+'</button>';
+        acts+='<button class="poll-btn btn-share" onclick="sharePoll(\''+p.id+'\')">🔗</button>';
+        if(p.user_id===currentUser.id) acts+='<button class="poll-btn btn-delete" onclick="deletePoll(\''+p.id+'\')">🗑️</button>';
+        else acts+='<button class="poll-btn btn-report" onclick="reportPoll(\''+p.id+'\')">🚩</button>';
+        return '<div class="poll-card">'+
+            '<div class="poll-cover" onclick="openPollDetail(\''+p.id+'\')">'+cover+'</div>'+
+            '<div class="poll-body">'+
+                '<div class="poll-q" onclick="openPollDetail(\''+p.id+'\')">'+escHtml(p.question)+' '+vb+'</div>'+
+                ownerRow(p.tag_name, p.user_id, p.is_registered)+
+                '<div class="poll-meta">'+total+' vote'+(total===1?'':'s')+'</div>'+
+                '<div class="poll-actions">'+acts+'</div>'+
+            '</div>'+
+        '</div>';
+    }).join('');
+}
+function openPollDetail(pollId){
+    activePollId=pollId;
+    var p=allPolls.find(x=>x.id===pollId); if(!p) return;
+    var total=0; (p.votes||[]).forEach(v=>total+=v.count||0);
+    document.getElementById('pollModalQuestion').textContent=p.question;
+    var optsHtml=(p.options||[]).map(function(o,i){
+        var votes=0; (p.votes||[]).forEach(v=>{ if(v.option_index===i) votes=v.count||0; });
+        var pct=total>0?Math.round((votes/total)*100):0;
+        var chosen=p.voted&&p.myVote===i;
+        if(p.voted){
+            return '<div class="poll-opt voted '+(chosen?'chosen':'')+'"><span>'+(chosen?'✓ ':'')+escHtml(o)+'</span><span style="color:var(--accent);">'+pct+'%</span></div><div class="poll-opt-bar"><div class="poll-opt-fill" style="width:'+pct+'%"></div></div>';
+        }
+        return '<div class="poll-opt" onclick="vote(\''+p.id+'\','+i+')"><span>'+escHtml(o)+'</span><span style="color:var(--accent);">Vote</span></div>';
+    }).join('');
+    var body=''+
+        (p.image?'<img class="poll-detail-img" src="'+p.image+'">':'')+
+        '<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">'+(p.visibility==='friends'?'👫 Friends only':'🌍 Public')+' · '+total+' vote'+(total===1?'':'s')+'</div>'+
+        optsHtml+
+        ownerRow(p.tag_name, p.user_id, p.is_registered)+
+        '<div class="modal-buttons" style="margin-top:10px;">'+
+            '<button class="btn-cancel" onclick="sharePoll(\''+p.id+'\')">🔗 Share</button>'+
+            (p.user_id===currentUser.id?'<button class="btn-cancel" style="border-color:var(--danger);color:var(--danger);" onclick="deletePoll(\''+p.id+'\')">🗑️ Delete</button>':'<button class="btn-cancel" style="border-color:#FFA726;color:#FFA726;" onclick="reportPoll(\''+p.id+'\')">🚩 Report</button>')+
+        '</div>';
+    document.getElementById('pollModalBody').innerHTML=body;
     document.getElementById('pollModal').classList.add('active');
+}
+function vote(pollId, idx){
+    fetch(API_BASE+'/polls/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,pollId:pollId,optionIndex:idx})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){
+            showToast('Voted! ✅');
+            fetch(API_BASE+'/polls?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(r2=>{
+                allPolls=(r2.success&&r2.polls)?r2.polls:[]; renderPolls();
+                if(activePollId) openPollDetail(activePollId);
+            });
+        } else showToast(res.error||'Already voted');
+    });
+}
+function openPollModal(){
+    document.getElementById('pollQuestion').value='';
+    document.getElementById('pollVisibility').value='public';
+    document.getElementById('pollImage').value='';
+    document.getElementById('pollOptions').innerHTML='<div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 1"></div><div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>';
+    document.getElementById('createPollModal').classList.add('active');
     document.getElementById('pollQuestion').focus();
 }
-function addOption() {
-    var c = document.getElementById('pollOptions');
-    var n = c.querySelectorAll('.poll-opt-input').length + 1;
-    if (n > 8) { showToast('Max 8 options'); return; }
-    var div = document.createElement('div'); div.className = 'input-group';
-    var inp = document.createElement('input'); inp.type='text'; inp.className='poll-opt-input'; inp.placeholder='Option '+n;
+function addOption(){
+    var c=document.getElementById('pollOptions');
+    var n=c.querySelectorAll('.poll-opt-input').length+1;
+    if(n>8){ showToast('Max 8 options'); return; }
+    var div=document.createElement('div'); div.className='input-group';
+    var inp=document.createElement('input'); inp.type='text'; inp.className='poll-opt-input'; inp.placeholder='Option '+n;
     div.appendChild(inp); c.appendChild(div);
 }
-function createPoll() {
-    var q = document.getElementById('pollQuestion').value.trim();
-    if (!q) { showToast('Enter a question'); return; }
-    var opts = [];
-    document.querySelectorAll('.poll-opt-input').forEach(function(inp){ var v=inp.value.trim(); if(v) opts.push(v); });
-    if (opts.length < 2) { showToast('Need at least 2 options'); return; }
-    var fd = new FormData();
-    fd.append('userId', currentUser.id);
-    fd.append('question', q);
-    fd.append('options', JSON.stringify(opts));
-    fd.append('visibility', document.getElementById('pollVisibility').value);
-    var file = document.getElementById('pollImage').files[0];
-    if (file) fd.append('image', file);
-    fetch(API_BASE + '/polls', { method: 'POST', body: fd })
-        .then(function(r){return r.json();})
-        .then(function(result){
-            if (result.success) { document.getElementById('pollModal').classList.remove('active'); loadPolls(); showToast('Poll posted!'); }
-            else showToast(result.error || 'Failed');
-        }).catch(function(){ showToast('Cannot connect to server'); });
+function createPoll(){
+    var q=document.getElementById('pollQuestion').value.trim(); if(!q){showToast('Enter a question');return;}
+    var opts=[]; document.querySelectorAll('.poll-opt-input').forEach(inp=>{ var v=inp.value.trim(); if(v) opts.push(v); });
+    if(opts.length<2){showToast('Need at least 2 options');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('question',q); fd.append('options',JSON.stringify(opts)); fd.append('visibility',document.getElementById('pollVisibility').value);
+    var f=document.getElementById('pollImage').files[0]; if(f) fd.append('image',f);
+    fetch(API_BASE+'/polls',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('createPollModal').classList.remove('active'); loadPolls(); showToast('Poll posted!'); }
+        else showToast(res.error||'Failed');
+    });
 }
-function loadPolls() {
-    fetch(API_BASE + '/polls?userId=' + encodeURIComponent(currentUser.id))
-        .then(function(r){return r.json();})
-        .then(function(result){
-            var container = document.getElementById('pollsList');
-            if (!result.success || !result.polls || !result.polls.length) {
-                container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">No polls yet · Create one!</div>';
-                return;
-            }
-            container.innerHTML = result.polls.map(function(p) {
-                var total = 0; (p.votes || []).forEach(function(v){ total += v.count || 0; });
-                var optsHtml = (p.options || []).map(function(o, i) {
-                    var votes = 0; (p.votes || []).forEach(function(v){ if (v.option_index === i) votes = v.count || 0; });
-                    var pct = total > 0 ? Math.round((votes / total) * 100) : 0;
-                    var chosen = p.voted && p.myVote === i;
-                    if (p.voted) {
-                        return '<div class="poll-opt voted ' + (chosen ? 'chosen' : '') + '"><span>' + (chosen ? '✓ ' : '') + escHtml(o) + '</span><span style="color:var(--accent);">' + pct + '%</span></div><div class="poll-opt-bar"><div class="poll-opt-fill" style="width:' + pct + '%"></div></div>';
-                    }
-                    return '<div class="poll-opt" onclick="vote(\'' + p.id + '\',' + i + ')"><span>' + escHtml(o) + '</span><span style="color:var(--accent);">Vote</span></div>';
-                }).join('');
-                var visBadge = p.visibility === 'friends' ? '<span class="visibility-badge vis-friends">👫 Friends</span>' : '<span class="visibility-badge vis-public">🌍 Public</span>';
-                var actions = '<button class="poll-btn poll-share" onclick="sharePoll(\'' + p.id + '\')">🔗 Share</button>';
-                if (p.user_id === currentUser.id) actions += '<button class="poll-btn poll-delete" onclick="deletePoll(\'' + p.id + '\')">🗑️ Delete</button>';
-                else actions += '<button class="poll-btn poll-report" onclick="reportPoll(\'' + p.id + '\')">🚩 Report</button>';
-                return '<div class="poll-card" data-poll-id="' + p.id + '">' +
-                    (p.image ? '<img class="poll-img" src="' + p.image + '" alt="">' : '') +
-                    '<div class="poll-q">' + escHtml(p.question) + visBadge + '</div>' + optsHtml +
-                    '<div class="poll-meta">' + total + ' vote' + (total === 1 ? '' : 's') + ' · @' + escHtml(p.tag_name || 'unknown') + ' · ' + timeAgo(p.created_at) + '</div>' +
-                    '<div class="poll-actions">' + actions + '</div>' +
-                '</div>';
-            }).join('');
-            if (pendingPollId) {
-                var el = document.querySelector('[data-poll-id="' + pendingPollId + '"]');
-                if (el) { el.classList.add('highlight'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-                pendingPollId = null;
-            }
-        });
+function deletePoll(pollId){
+    if(!confirm('Delete this poll?')) return;
+    fetch(API_BASE+'/polls/'+pollId,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('pollModal').classList.remove('active'); loadPolls(); showToast('Poll deleted 🗑️'); }
+        else showToast(res.error||'Failed');
+    });
 }
-function vote(pollId, idx) {
-    fetch(API_BASE + '/polls/vote', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id, pollId: pollId, optionIndex: idx }) })
-        .then(function(r){return r.json();})
-        .then(function(result){ if (result.success) { loadPolls(); showToast('Voted! ✅'); } else showToast(result.error || 'Already voted'); });
+function reportPoll(pollId){
+    var reason=prompt('Report this poll. Reason:'); if(reason===null) return;
+    fetch(API_BASE+'/polls/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,pollId:pollId,reason:reason||'No reason'})})
+    .then(r=>r.json()).then(res=>showToast(res.success?'Reported to admin 🚩':(res.error||'Failed')));
 }
-function deletePoll(pollId) {
-    if (!confirm('Delete this poll?')) return;
-    fetch(API_BASE + '/polls/' + pollId, { method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
-        .then(function(r){return r.json();})
-        .then(function(result){ if (result.success) { loadPolls(); showToast('Poll deleted 🗑️'); } else showToast(result.error || 'Failed'); });
-}
-function reportPoll(pollId) {
-    var reason = prompt('Report this poll. Reason:');
-    if (reason === null) return;
-    fetch(API_BASE + '/polls/report', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id, pollId: pollId, reason: reason || 'No reason' }) })
-        .then(function(r){return r.json();})
-        .then(function(res){ showToast(res.success ? 'Reported to admin 🚩' : (res.error || 'Failed')); });
-}
-function sharePoll(pollId) {
-    var url = window.location.origin + '/poll/' + pollId;
-    if (navigator.share) navigator.share({ title:'Muse Poll', url:url });
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Poll link copied!'); });
+function sharePoll(pollId){
+    var url=location.origin+'/poll/'+pollId;
+    if(navigator.share) navigator.share({title:'Muse Poll',url:url});
+    else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>showToast('Poll link copied!'));
     else showToast(url);
 }
-function timeAgo(d) { if(!d) return ''; var s = Math.floor((new Date() - new Date(d)) / 1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
-window.vote = vote; window.deletePoll = deletePoll; window.reportPoll = reportPoll; window.sharePoll = sharePoll;
+function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',3000); }
+function debounce(fn,ms){ var t; return function(){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,arguments),ms); }; }
+window.openPollDetail=openPollDetail; window.vote=vote; window.deletePoll=deletePoll; window.reportPoll=reportPoll; window.sharePoll=sharePoll;
 </script>
 <script src="i18n.js"></script>
+<script src="legal.js"></script>
 </body>
 </html>
