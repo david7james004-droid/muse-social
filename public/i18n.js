@@ -256,6 +256,10 @@
 /* === Muse legal links injection (works even if legal.js is absent) === */
 (function(){
     function inject(){
+        var path = (location.pathname || '').toLowerCase();
+        var skipFooterPages = ['index.html', 'login.html', 'register.html', 'terms.html', 'privacy.html', 'sitemap.html', 'admin.html'];
+        var isSkipFooter = skipFooterPages.some(function(p){ return path.indexOf(p) !== -1; }) || path === '/' || path === '';
+
         var menu = document.getElementById('dropdownMenu');
         if (menu && !menu.querySelector('[data-legal]')) {
             [['terms.html','📜 Terms of Service'],['privacy.html','🔒 Privacy Policy'],['sitemap.html','🗺️ Sitemap']].forEach(function(it){
@@ -264,7 +268,8 @@
                 li.appendChild(a); menu.appendChild(li);
             });
         }
-        if (!document.getElementById('museLegalFooter')) {
+
+        if (!isSkipFooter && !document.getElementById('museLegalFooter') && document.querySelector('.app-container')) {
             var f = document.createElement('div');
             f.id = 'museLegalFooter';
             f.style.cssText = 'text-align:center;font-size:0.68rem;color:#aaa;padding:18px 12px 20px;line-height:1.6;';
