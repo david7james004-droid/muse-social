@@ -1,0 +1,25 @@
+/* muse-ui.css — shared polish */
+:root{
+    --muse-card-bg: rgba(0,0,0,0.22);
+    --muse-card-border: rgba(255,255,255,0.06);
+    --muse-card-radius: 12px;
+    --muse-card-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+.notif-item, .tx-item, .settings-card {
+    background: var(--muse-card-bg) !important;
+    border: 1px solid var(--muse-card-border) !important;
+    border-radius: var(--muse-card-radius) !important;
+    box-shadow: var(--muse-card-shadow) !important;
+    margin: 0 4px 8px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.notif-item:hover, .tx-item:hover, .settings-card:hover {
+    border-color: rgba(173,216,230,0.25) !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25) !important;
+}
+.balance-card { box-shadow: 0 4px 20px rgba(0,0,0,0.3) !important; }
+.story-card { transition: transform 0.15s ease, border-color 0.15s ease !important; }
+.story-card:hover { transform: translateY(-2px) !important; border-color: rgba(173,216,230,0.35) !important; }
+.result-card { transition: border-color 0.15s ease, box-shadow 0.15s ease !important; }
+.result-card:hover { border-color: rgba(173,216,230,0.25) !important; box-shadow: 0 4px 14px rgba(0,0,0,0.25) !important; }
+.empty-state { background: var(--muse-card-bg) !important; border: 1px dashed rgba(255,255,255,0.08) !important; border-radius: var(--muse-card-radius) !important; margin: 16px !important; }
