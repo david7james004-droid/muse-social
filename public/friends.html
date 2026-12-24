@@ -246,7 +246,7 @@ function respondRequest(fromUserId, action) {
         });
 }
 
-function removeFriend(friendId) { if (!confirm('Remove this friend?')) return; fetch(API_BASE+'/friends/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, friendId: friendId, action: 'reject' }) }).then(function(r){return r.json();}).then(function(result) { if (result.success) { showToast('Friend removed'); loadMyFriends(); } }); }
+function removeFriend(friendId) { if (!confirm('Remove this friend?')) return; fetch(API_BASE+'/friends/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, friendId: friendId, action: 'unfriend' }) }).then(function(r){return r.json();}).then(function(result) { if (result.success) { showToast('Friend removed'); loadMyFriends(); } }); }
 
 function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 3000); }
 function debounce(func, wait) { var timeout; return function() { var args = arguments, context = this; clearTimeout(timeout); timeout = setTimeout(function() { func.apply(context, args); }, wait); }; }
