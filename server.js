@@ -312,12 +312,21 @@ app.post('/api/auth/from-local', async (req, res) => {
         if (!db) return res.json({ success: false, error: 'Database not connected' });
         var id = (req.body && req.body.id) || '';
         if (!id) return res.json({ success: false, error: 'Missing id' });
+
+        // If the browser already has a valid session cookie for this same user, allow without asking to log in again.
+        if (req.authUserId && req.authUserId === id && req.authUser) {
+            return res.json({ success: true, user: { id: req.authUser.id, tag_name: req.authUser.tag_name, is_registered: reg(req.authUser) } });
+        }
+
         var u = await col('users').findOne({ id: id });
         if (!u) return res.json({ success: false, error: 'User not found' });
         if (u.blocked) return res.json({ success: false, error: 'Account blocked' });
+
+        // Registered accounts require a real login (no password_hash = temp account can auto-session)
         if (u.password_hash && u.password_hash.length > 0) {
             return res.json({ success: false, needs_login: true });
         }
+
         var t = await createSession(u.id);
         setSessionCookie(res, t);
         res.json({ success: true, user: { id: u.id, tag_name: u.tag_name, is_registered: reg(u) } });
