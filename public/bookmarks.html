@@ -4,112 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Bookmarks | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
-    <link rel="manifest" href="manifest.json">
     <style>
-        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #fff; --text-muted: #999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --radius: 16px; --radius-sm: 8px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding: 12px 0 90px; }
-        .app-container { max-width: 600px; margin: 0 auto; padding: 0 16px; }
-        .top-nav { display: flex; align-items: center; justify-content: space-between; background: var(--bg-dark); padding: 8px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; }
-        .back-btn { background: none; border: none; color: var(--accent); font-size: 1rem; cursor: pointer; font-family: inherit; }
-        .title { color: var(--accent); font-weight: 600; }
-        .post-card { background: var(--bg-card); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
-        .post-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .post-user { color: var(--accent); font-weight: 600; cursor: pointer; }
-        .post-time { font-size: 0.7rem; color: var(--text-muted); }
-        .post-text { font-size: 0.9rem; margin-bottom: 8px; line-height: 1.4; word-wrap: break-word; }
-        .post-text a { color: #FFD700; text-decoration: underline; word-break: break-all; }
-        .post-tag { color: var(--accent); }
-        .post-tag.mention { color: #FFD700; cursor: pointer; }
-        .post-media img, .post-media video { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
-        .post-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .act-btn { background: rgba(255,255,255,0.08); border: 1px solid #555; color: #fff; padding: 6px 10px; border-radius: 14px; cursor: pointer; font-size: 0.75rem; font-family: inherit; }
-        .act-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .empty-state { text-align: center; color: var(--text-muted); padding: 50px 20px; }
-        #toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--radius:16px;--radius-sm:8px;--footer-height:70px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:50px;}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
+        .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu li a:hover{background:var(--accent);color:#000;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
+        .search-bar{padding:0 16px 10px;}
+        .search-bar input{width:100%;padding:10px 14px;border-radius:20px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.9rem;outline:none;}
+        .search-bar input:focus{border-color:var(--accent);}
+        .bookmarks-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .bookmark-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative;border:1px solid rgba(255,255,255,0.05);}
+        .bookmark-cover{width:100%;height:120px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+        .bookmark-cover img{width:100%;height:100%;object-fit:cover;}
+        .bookmark-cover span{font-size:2rem;}
+        .bookmark-body{padding:8px;display:flex;flex-direction:column;gap:3px;}
+        .bookmark-user{font-size:0.7rem;color:var(--accent);font-weight:600;}
+        .bookmark-text{font-size:0.75rem;color:#ddd;line-height:1.3;max-height:2.6em;overflow:hidden;}
+        .bookmark-meta{font-size:0.6rem;color:var(--text-muted);}
+        .bookmark-remove{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,107,107,0.85);color:#fff;border:none;cursor:pointer;font-size:0.7rem;display:flex;align-items:center;justify-content:center;z-index:3;}
+        .empty-state{text-align:center;padding:50px 20px;color:var(--text-muted);grid-column:1/-1;}
+        .empty-state-icon{font-size:3rem;margin-bottom:12px;}
+        .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
+        .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
+        .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);transition:all 0.2s;min-width:50px;}
+        .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;text-align:center;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
+        .footer-muse-btn svg{width:30px;height:30px;}
+        #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
     </style>
 </head>
 <body>
 <div class="app-container">
-    <div class="top-nav">
-        <button class="back-btn" onclick="window.location.href='centre.html'">← Centre</button>
-        <span class="title">🔖 Bookmarks</span>
-        <span></span>
-    </div>
-    <div id="bookmarksList"><div class="empty-state">Loading bookmarks...</div></div>
+    <header class="top-nav">
+        <div class="nav-left">
+            <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
+            <ul class="dropdown-menu" id="dropdownMenu">
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Muse Search</a></li><li><a href="explore.html">🌐 Explore Web</a></li><li><a href="channels.html">📺 Channels</a></li><li><a href="shops.html">🛍️ Shops</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+            </ul>
+        </div>
+        <div class="nav-center"><h1 class="page-title">🔖 Bookmarks</h1></div>
+        <div class="nav-right"><a href="messages.html" class="nav-icon">💬</a><a href="notifications.html" class="nav-icon">🔔</a></div>
+    </header>
+
+    <div class="search-bar"><input type="text" id="bmSearch" placeholder="Search your bookmarks..." oninput="renderBookmarks()"></div>
+    <div class="bookmarks-grid" id="bookmarksList"><div class="empty-state"><div class="empty-state-icon">🔖</div><h3>Loading…</h3></div></div>
 </div>
+
+<footer class="footer-dashboard collapsed" id="footerDashboard">
+    <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
+    <div class="footer-paths">
+        <a href="profile.html" class="footer-path"><span class="footer-path-icon">👤</span><span class="footer-path-label">Profile</span></a>
+        <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon">📷</span><span class="footer-path-label">Uploads</span></a>
+        <button class="footer-muse-btn" onclick="window.location.href='centre.html'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
+        <a href="friends.html" class="footer-path"><span class="footer-path-icon">👫</span><span class="footer-path-label">Friends</span></a>
+        <a href="slideshow.html" class="footer-path"><span class="footer-path-icon">🎞️</span><span class="footer-path-label">Slideshow</span></a>
+    </div>
+</footer>
 <div id="toast"></div>
+
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'login.html'; return; }
-    currentUser = JSON.parse(stored);
+var API_BASE = '/api', currentUser = null, allBookmarks = [];
+
+document.addEventListener('DOMContentLoaded', function(){
+    var s = localStorage.getItem('muse_user');
+    if (!s) { window.location.href = 'index.html'; return; }
+    currentUser = JSON.parse(s);
+    document.getElementById('museMenuBtn').addEventListener('click', e => { e.stopPropagation(); document.getElementById('dropdownMenu').classList.toggle('show'); });
+    document.addEventListener('click', () => document.getElementById('dropdownMenu').classList.remove('show'));
+    document.getElementById('footerHandle').addEventListener('click', () => document.getElementById('footerDashboard').classList.toggle('collapsed'));
     loadBookmarks();
 });
-function loadBookmarks() {
-    fetch(API_BASE + '/bookmarks/' + encodeURIComponent(currentUser.id)).then(function(r){return r.json();}).then(function(result) {
-        var container = document.getElementById('bookmarksList');
-        if (!result.success || !result.posts || !result.posts.length) {
-            container.innerHTML = '<div class="empty-state"><div style="font-size:3rem;">🔖</div><h3>No bookmarks yet</h3><p>Tap the bookmark icon on any post to save it here.</p></div>';
-            return;
-        }
-        container.innerHTML = result.posts.map(function(post) {
-            var mediaHTML = '';
-            if (post.media) {
-                var files = String(post.media).split(',');
-                mediaHTML = '<div class="post-media">';
-                files.forEach(function(src) {
-                    if (post.media_type === 'video') mediaHTML += '<video src="' + src + '" controls></video>';
-                    else mediaHTML += '<img src="' + src + '" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">';
-                });
-                mediaHTML += '</div>';
-            }
-            return '<div class="post-card">' +
-                '<div class="post-head">' +
-                    '<div class="post-user" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(post.user_id) + '\'">@' + escHtml(post.tag_name || 'unknown') + ' ' + (post.country_flag || '') + '</div>' +
-                    '<div class="post-time">' + timeAgo(post.created_at) + '</div>' +
-                '</div>' +
-                (post.text ? '<div class="post-text">' + formatPostText(post.text) + '</div>' : '') +
-                mediaHTML +
-                '<div class="post-actions">' +
-                    '<button class="act-btn" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">Open Post</button>' +
-                    '<button class="act-btn" onclick="sharePost(\'' + post.id + '\')">🔗 Share</button>' +
-                    '<button class="act-btn" onclick="removeBookmark(\'' + post.id + '\')">✕ Remove</button>' +
-                '</div>' +
-            '</div>';
-        }).join('');
-    }).catch(function() {
-        document.getElementById('bookmarksList').innerHTML = '<div class="empty-state">Cannot connect to server</div>';
+
+function loadBookmarks(){
+    fetch(API_BASE + '/bookmarks/' + currentUser.id).then(r => r.json()).then(function(res){
+        allBookmarks = (res.success && res.posts) ? res.posts : [];
+        renderBookmarks();
+    }).catch(function(){
+        document.getElementById('bookmarksList').innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><h3>Cannot load bookmarks</h3></div>';
     });
 }
-function removeBookmark(postId) {
+
+function renderBookmarks(){
+    var q = document.getElementById('bmSearch').value.trim().toLowerCase();
+    var list = allBookmarks.slice();
+    if (q) list = list.filter(function(p){ return ((p.text||'')+' '+(p.tag_name||'')).toLowerCase().includes(q); });
+    var c = document.getElementById('bookmarksList');
+    if (!list.length) {
+        c.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔖</div><h3>No bookmarks yet</h3><p>Tap the 🔖 icon on any post to save it here.</p></div>';
+        return;
+    }
+    c.innerHTML = list.map(function(post){
+        var files = post.media ? String(post.media).split(',') : [];
+        var first = files[0] || '';
+        var cover = first ? '<img src="' + first + '">' : '<span>📝</span>';
+        return '<div class="bookmark-card" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">' +
+            '<button class="bookmark-remove" onclick="event.stopPropagation();removeBookmark(\'' + post.id + '\')">✕</button>' +
+            '<div class="bookmark-cover">' + cover + '</div>' +
+            '<div class="bookmark-body">' +
+                '<div class="bookmark-user">@' + escHtml(post.tag_name || 'unknown') + ' ' + (post.country_flag||'') + '</div>' +
+                (post.text ? '<div class="bookmark-text">' + escHtml(post.text.substring(0, 80)) + '</div>' : '') +
+                '<div class="bookmark-meta">❤️ ' + (post.likes_count||0) + ' · 💬 ' + (post.comments_count||0) + '</div>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+}
+
+function removeBookmark(postId){
     fetch(API_BASE + '/bookmarks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
-    .then(function(r){return r.json();}).then(function(res) {
-        if (res.success) { showToast('Bookmark removed'); loadBookmarks(); }
+    .then(r => r.json()).then(res => {
+        if (res.success && !res.bookmarked) { showToast('Bookmark removed'); loadBookmarks(); }
     });
 }
-function sharePost(id) {
-    var url = window.location.origin + '/p/' + id;
-    if (navigator.share) navigator.share({ title: 'Muse Post', url: url });
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Link copied!'); });
-    else showToast(url);
-}
-function formatPostText(raw) {
-    if (!raw) return '';
-    var text = escHtml(raw), links = [];
-    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) { var i = links.push(u) - 1; return '__LINK_' + i + '__'; });
-    text = text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="window.location.href=\'profile.html?user=$1\'">@$1</span>');
-    text = text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>');
-    text = text.replace(/__LINK_(\d+)__/g, function(m, i) { return '<a href="' + links[i] + '" target="_blank" rel="noopener noreferrer">' + links[i] + '</a>'; });
-    return text;
-}
-function timeAgo(d) { if(!d) return ''; var s = Math.floor((new Date() - new Date(d)) / 1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function(){ t.style.opacity = '0'; }, 3000); }
+
+function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){ t.style.opacity='0'; }, 3000); }
 </script>
 <script src="i18n.js"></script>
 </body>
