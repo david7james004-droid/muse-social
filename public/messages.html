@@ -99,7 +99,10 @@
 <div id="toast"></div>
 
 <script>
-var API_BASE='/api', currentUser=null, activeFriendId=null, activeFriendName='', chatInterval=null, chatMediaFile=null, mediaRecorder=null, audioChunks=[], recording=false, conversationsMap={};
+var API_BASE='/api', currentUser=null, activeFriendId=null, activeFriendName='', chatInterval=null, chatMediaFile=null;
+var mediaRecorder=null, audioChunks=[], recording=false, recTimer=null, recStart=0;
+var lastRenderKey='', conversationsMap={};
+
 document.addEventListener('DOMContentLoaded', function(){
     var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
     setupUI(); loadConversations();
@@ -137,6 +140,8 @@ function loadConversations(){
 }
 function openChat(friendId, friendName){
     activeFriendId=friendId; activeFriendName=friendName;
+    lastRenderKey='';
+    var c=document.getElementById('chatMessages'); c.innerHTML=''; c.dataset.loaded='';
     document.getElementById('listView').style.display='none';
     document.getElementById('chatView').classList.add('active');
     var pn=document.getElementById('chatPartnerName'); pn.textContent='@'+friendName;
@@ -145,85 +150,124 @@ function openChat(friendId, friendName){
     var co=conversationsMap[friendId];
     av.innerHTML = (co&&co.avatar)?'<img src="'+co.avatar+'">':escHtml((friendName||'?')[0].toUpperCase());
     av.className='conv-av '+(co&&co.is_registered?'avatar-reg':'');
-    loadMessages(); clearInterval(chatInterval); chatInterval=setInterval(loadMessages,3000);
+    document.getElementById('previewBar').style.display='none';
+    document.getElementById('previewBar').textContent='';
+    chatMediaFile=null;
+    loadMessages(true);
+    clearInterval(chatInterval);
+    chatInterval=setInterval(function(){ loadMessages(false); },3000);
 }
-function closeChat(){ clearInterval(chatInterval); activeFriendId=null; document.getElementById('chatView').classList.remove('active'); document.getElementById('listView').style.display='flex'; loadConversations(); }
-function loadMessages(){
-    if(!activeFriendId)return;
+function closeChat(){
+    if(recording) stopRecording();
+    clearInterval(chatInterval); activeFriendId=null;
+    document.getElementById('chatView').classList.remove('active');
+    document.getElementById('listView').style.display='flex';
+    loadConversations();
+}
+function renderMessageHtml(m){
+    var isOwn=m.sender_id===currentUser.id;
+    var media='';
+    if(m.media){
+        if(m.media_type==='video') media='<div class="msg-media"><video src="'+m.media+'" controls playsinline></video></div>';
+        else if(m.media_type==='audio') media='<div class="msg-media"><audio controls preload="metadata" src="'+m.media+'"></audio></div>';
+        else media='<div class="msg-media"><img src="'+m.media+'" onclick="openLightbox(\''+m.media+'\')"></div>';
+    }
+    var av = isOwn ? '' : '<div class="msg-av '+(m.sender_is_registered?'avatar-reg':'')+'">'+(m.sender_avatar?'<img src="'+m.sender_avatar+'">':escHtml((m.sender_name||'?')[0].toUpperCase()))+'</div>';
+    return '<div class="msg-row '+(isOwn?'sent':'received')+'">'+av+'<div class="msg-bubble">'+
+        (m.text?'<div>'+escHtml(m.text)+'</div>':'')+media+
+        '<div class="msg-time">'+formatTime(m.created_at)+'</div>'+
+    '</div></div>';
+}
+function loadMessages(forceScroll){
+    if(!activeFriendId) return;
     fetch(API_BASE+'/messages/'+currentUser.id+'/'+activeFriendId).then(r=>r.json()).then(res=>{
         var c=document.getElementById('chatMessages');
-        if(!res.success||!res.messages||!res.messages.length){ c.innerHTML='<div style="text-align:center;color:#999;padding:40px;">No messages yet. Say hello! 👋</div>'; return; }
-        c.innerHTML=res.messages.map(function(m){
-            var isOwn=m.sender_id===currentUser.id;
-            var media='';
-            if(m.media){
-                if(m.media_type==='video') media='<div class="msg-media"><video src="'+m.media+'" controls></video></div>';
-                else if(m.media_type==='audio') media='<div class="msg-media"><audio controls preload="metadata" src="'+m.media+'"></audio></div>';
-                else media='<div class="msg-media"><img src="'+m.media+'" onclick="openLightbox(\''+m.media+'\')"></div>';
-            }
-            var av = isOwn ? '' : '<div class="msg-av '+(m.sender_is_registered?'avatar-reg':'')+'">'+(m.sender_avatar?'<img src="'+m.sender_avatar+'">':escHtml((m.sender_name||'?')[0].toUpperCase()))+'</div>';
-            return '<div class="msg-row '+(isOwn?'sent':'received')+'">'+av+'<div class="msg-bubble">'+
-                (m.text?'<div>'+escHtml(m.text)+'</div>':'')+media+
-                '<div class="msg-time">'+formatTime(m.created_at)+'</div>'+
-            '</div></div>';
-        }).join('');
-        c.scrollTop=c.scrollHeight;
+        if(!res.success) return;
+        var msgs=res.messages||[];
+        var key = msgs.length ? (msgs[msgs.length-1].id+':'+msgs.length) : 'empty';
+        if(!forceScroll && key===lastRenderKey) return;
+        lastRenderKey=key;
+        var wasAtBottom = (c.scrollHeight - c.scrollTop - c.clientHeight) < 140;
+        if(!msgs.length){
+            c.innerHTML='<div style="text-align:center;color:#999;padding:40px;">No messages yet. Say hello! 👋</div>';
+            c.dataset.loaded='1';
+            return;
+        }
+        c.innerHTML=msgs.map(renderMessageHtml).join('');
+        if(forceScroll || wasAtBottom || !c.dataset.loaded){ c.scrollTop=c.scrollHeight; c.dataset.loaded='1'; }
     });
 }
 function sendMessage(){
+    if(recording){ showToast('Finish recording first (tap ⏹)'); return; }
     var text=document.getElementById('chatInput').value.trim();
-    if(!text&&!chatMediaFile)return; if(!activeFriendId)return;
+    if(!text&&!chatMediaFile) return; if(!activeFriendId) return;
     if(chatMediaFile){
-        if(chatMediaFile.size>150*1024*1024){showToast('File must be under 150MB');return;}
+        if(chatMediaFile.size>150*1024*1024){ showToast('File must be under 150MB'); return; }
         var fd=new FormData(); fd.append('senderId',currentUser.id); fd.append('receiverId',activeFriendId); fd.append('text',text||'');
         if(chatMediaFile.type.startsWith('image/')) fd.append('image',chatMediaFile);
         else fd.append('video',chatMediaFile);
         fetch(API_BASE+'/messages',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
-            if(res.success){document.getElementById('chatInput').value='';chatMediaFile=null;document.getElementById('previewBar').style.display='none';loadMessages();}
+            if(res.success){ document.getElementById('chatInput').value=''; chatMediaFile=null; var pb=document.getElementById('previewBar'); pb.style.display='none'; pb.textContent=''; document.getElementById('chatMediaInput').value=''; loadMessages(true); }
+            else showToast(res.error||'Failed');
         });
     } else {
         fetch(API_BASE+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderId:currentUser.id,receiverId:activeFriendId,text:text})}).then(r=>r.json()).then(res=>{
-            if(res.success){document.getElementById('chatInput').value='';loadMessages();}
+            if(res.success){ document.getElementById('chatInput').value=''; loadMessages(true); }
         });
     }
 }
 function toggleRecording(){
     if(recording){ stopRecording(); return; }
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showToast('Voice recording not supported');return;}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-        let mimeType='';
-        if(window.MediaRecorder){
-            if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType='audio/webm;codecs=opus';
-            else if(MediaRecorder.isTypeSupported('audio/webm')) mimeType='audio/webm';
-            else if(MediaRecorder.isTypeSupported('audio/mp4')) mimeType='audio/mp4';
-        }
-        mediaRecorder = mimeType ? new MediaRecorder(stream,{mimeType:mimeType}) : new MediaRecorder(stream);
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+        showToast('Voice recording not supported on this browser'); return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+        var mime='';
+        var cands=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+        for(var i=0;i<cands.length;i++){ try{ if(MediaRecorder.isTypeSupported(cands[i])){ mime=cands[i]; break; } }catch(e){} }
+        try { mediaRecorder = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream); }
+        catch(e){ mediaRecorder = new MediaRecorder(stream); }
         audioChunks=[]; recording=true;
-        document.getElementById('micBtn').classList.add('recording');
-        document.getElementById('micBtn').textContent='⏹';
-        mediaRecorder.ondataavailable=e=>{ if(e.data&&e.data.size>0) audioChunks.push(e.data); };
+        var mic=document.getElementById('micBtn'); mic.classList.add('recording'); mic.textContent='⏹';
+        var pb=document.getElementById('previewBar'); pb.style.display='block'; pb.textContent='🔴 Recording... 0:00 (tap ⏹ to stop)';
+        recStart=Date.now();
+        clearInterval(recTimer);
+        recTimer=setInterval(function(){
+            if(!recording) return;
+            var s=Math.floor((Date.now()-recStart)/1000);
+            pb.textContent='🔴 Recording... '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' (tap ⏹ to stop)';
+        },500);
+        mediaRecorder.ondataavailable=function(e){ if(e.data&&e.data.size>0) audioChunks.push(e.data); };
         mediaRecorder.onstop=function(){
-            recording=false; document.getElementById('micBtn').classList.remove('recording');
-            document.getElementById('micBtn').textContent='🎤';
-            stream.getTracks().forEach(t=>t.stop());
-            var actualType = mediaRecorder.mimeType || mimeType || 'audio/webm';
-            var blob=new Blob(audioChunks,{type:actualType});
-            var ext = actualType.includes('mp4') ? 'm4a' : 'webm';
-            var fd=new FormData(); fd.append('senderId',currentUser.id); fd.append('receiverId',activeFriendId); fd.append('text',''); fd.append('audio',blob,'voice.'+ext);
+            clearInterval(recTimer); recording=false;
+            var mic2=document.getElementById('micBtn'); mic2.classList.remove('recording'); mic2.textContent='🎤';
+            stream.getTracks().forEach(function(t){ t.stop(); });
+            var type = mediaRecorder.mimeType || mime || 'audio/webm';
+            var blob = new Blob(audioChunks,{type:type});
+            if(!blob.size){ showToast('Recording was empty'); pb.style.display='none'; pb.textContent=''; return; }
+            pb.textContent='📤 Uploading voice message...';
+            var ext = type.indexOf('mp4')!==-1 ? 'm4a' : 'webm';
+            var fd=new FormData();
+            fd.append('senderId',currentUser.id);
+            fd.append('receiverId',activeFriendId);
+            fd.append('text','');
+            fd.append('audio',blob,'voice.'+ext);
             fetch(API_BASE+'/messages',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
-                if(res.success){loadMessages();} else showToast(res.error||'Voice failed');
-            });
+                pb.style.display='none'; pb.textContent='';
+                if(res.success){ loadMessages(true); } else showToast(res.error||'Upload failed');
+            }).catch(function(){ pb.style.display='none'; pb.textContent=''; showToast('Upload failed'); });
         };
-        mediaRecorder.start(200);
-    }).catch(()=>showToast('Microphone permission denied'));
+        mediaRecorder.start(250);
+    }).catch(function(){ showToast('Microphone permission denied'); });
 }
-function stopRecording(){ if(mediaRecorder&&recording) mediaRecorder.stop(); }
-function openLightbox(src){document.getElementById('lightboxImg').src=src;document.getElementById('lightbox').classList.add('active');}
-function formatTime(d){if(!d)return'';var date=new Date(d),now=new Date();if(date.toDateString()===now.toDateString())return date.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return date.toLocaleDateString([],{month:'short',day:'numeric'});}
-function escHtml(t){if(!t)return'';var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
-function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',3000);}
-window.openChat=openChat;window.openLightbox=openLightbox;
+function stopRecording(){ if(mediaRecorder && recording){ try{ mediaRecorder.stop(); }catch(e){} } }
+function openLightbox(src){ document.getElementById('lightboxImg').src=src; document.getElementById('lightbox').classList.add('active'); }
+function formatTime(d){ if(!d) return ''; var date=new Date(d), now=new Date(); if(date.toDateString()===now.toDateString()) return date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); return date.toLocaleDateString([], {month:'short',day:'numeric'}); }
+function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',3000); }
+window.openChat=openChat; window.openLightbox=openLightbox;
 </script>
 <script src="i18n.js"></script>
+<script src="legal.js"></script>
 </body>
 </html>
