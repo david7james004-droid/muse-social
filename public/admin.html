@@ -304,7 +304,7 @@ function renderShopsAdmin(){
     var c=document.getElementById('shopsAdminList');
     if(!allShops.length){ c.innerHTML='<div class="empty-state">No shops</div>'; return; }
     c.innerHTML=allShops.map(function(s){
-        return '<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">🛍️ '+escHtml(s.name)+'</span></div><div class="dispute-text">Creator: @'+escHtml(s.owner_tag)+' · Products: '+s.product_count+'</div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openShopContext(\''+s.id+'\')">🔍 View Contents</button></div></div>';
+        return '<div class="dispute-actions"><button class="action-btn btn-view" onclick="openShopContext(\''+s.id+'\')">🔍 View</button><button class="action-btn btn-delete" onclick="deleteAdminShop(\''+s.id+'\')">🗑️ Delete</button></div></div>';
     }).join('');
 }
 
@@ -312,7 +312,7 @@ function renderChannelsAdmin(){
     var c=document.getElementById('channelsAdminList');
     if(!allChannels.length){ c.innerHTML='<div class="empty-state">No channels</div>'; return; }
     c.innerHTML=allChannels.map(function(ch){
-        return '<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">📺 '+escHtml(ch.name)+'</span></div><div class="dispute-text">Creator: @'+escHtml(ch.owner_tag)+' · Posts: '+ch.post_count+' · Subs: '+ch.subscriber_count+'</div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openChannelContext(\''+ch.id+'\')">🔍 View Contents</button></div></div>';
+        return '<div class="dispute-actions"><button class="action-btn btn-view" onclick="openChannelContext(\''+ch.id+'\')">🔍 View</button><button class="action-btn btn-delete" onclick="deleteAdminChannel(\''+ch.id+'\')">🗑️ Delete</button></div></div>';
     }).join('');
 }
 
@@ -419,6 +419,16 @@ function deleteAdminPoll(id){
     if(!confirm('Delete poll?')) return;
     fetch(API_BASE+'/admin/polls/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
     .then(function(r){return r.json();}).then(function(res){ if(res.success) loadAllData(); });
+}
+    function deleteAdminShop(id){
+    if(!confirm('Delete this shop and all its products?')) return;
+    fetch(API_BASE+'/admin/shops/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
+    .then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Shop deleted'); loadAllData(); } else showToast(res.error||'Failed'); });
+}
+function deleteAdminChannel(id){
+    if(!confirm('Delete this channel, all its posts, and subscriptions?')) return;
+    fetch(API_BASE+'/admin/channels/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
+    .then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Channel deleted'); loadAllData(); } else showToast(res.error||'Failed'); });
 }
 function resolveReset(id,action){
     if(!confirm(action==='resolve'?'Reset password?':'Dismiss request?')) return;
