@@ -43,6 +43,7 @@ function uploadAudioToCloudinary(fileBuffer, mimetype) {
 }
 
 const MONGO_URI = process.env.MONGO_URI;
+const DB_NAME = 'muse-social';
 let db;
 
 async function connectDB() {
@@ -888,3 +889,4 @@ async function startServer() {
         console.log('');
     });
 }
+startServer();
