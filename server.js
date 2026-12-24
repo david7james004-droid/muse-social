@@ -32,6 +32,21 @@ function uploadToCloudinary(fileBuffer, folder, resourceType) {
     });
 }
 
+function uploadAudioToCloudinary(fileBuffer, mimetype) {
+    return new Promise((resolve, reject) => {
+        let format = 'webm';
+        const mt = (mimetype || '').toLowerCase();
+        if (mt.includes('mp4') || mt.includes('m4a')) format = 'mp4';
+        else if (mt.includes('ogg')) format = 'ogg';
+        else if (mt.includes('wav')) format = 'wav';
+        const stream = cloudinary.uploader.upload_stream(
+            { folder: 'muse-social/messages', resource_type: 'video', format: format },
+            (error, result) => { if (error) return reject(error); resolve(result); }
+        );
+        stream.end(fileBuffer);
+    });
+}
+
 const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://museadmin:9753124680musesocial1@muse-social-db.lnhptcr.mongodb.net/?appName=muse-social-db';
 const DB_NAME = 'muse-social';
 let db;
@@ -319,7 +334,7 @@ app.post('/api/messages', upload.fields([{ name:'image', maxCount:1 },{ name:'vi
         if (req.files) {
             if (req.files.image && req.files.image.length) { const r=await uploadToCloudinary(req.files.image[0].buffer,'muse-social/messages'); media=r.secure_url; mediaType='image'; }
             if (req.files.video && req.files.video.length) { const r=await uploadToCloudinary(req.files.video[0].buffer,'muse-social/messages'); media=r.secure_url; mediaType='video'; }
-            if (req.files.audio && req.files.audio.length) { const r=await uploadToCloudinary(req.files.audio[0].buffer,'muse-social/messages','auto'); media=r.secure_url; mediaType='audio'; }
+            if (req.files.audio && req.files.audio.length) { const af=req.files.audio[0]; const r=await uploadAudioToCloudinary(af.buffer, af.mimetype); media=r.secure_url; mediaType='audio'; }
         }
         const msg={ id:uuidv4(), sender_id:senderId, receiver_id:receiverId, text:text||'', media, media_type:mediaType, is_read:false, created_at:new Date().toISOString() };
         await col('messages').insertOne(msg);
@@ -342,7 +357,8 @@ app.get('/api/conversations/:userId', async (req, res) => {
             const u=await col('users').findOne({ id:otherId });
             const last=await col('messages').findOne({ $or:[{ sender_id:uid, receiver_id:otherId },{ sender_id:otherId, receiver_id:uid }] },{ sort:{ created_at:-1 } });
             const unread=await col('messages').countDocuments({ receiver_id:uid, sender_id:otherId, is_read:false });
-            convs.push({ other_user_id:otherId, tag_name:u?u.tag_name:'?', avatar:u?u.avatar||'':'', is_online:u?u.is_online:0, is_registered:reg(u), last_message:last?(last.media?({audio:'🎤 Voice message',image:'📷 Photo',video:'🎬 Video'}[last.media_type]||'📎 Media'):last.text):'Start chatting', unread });
+            const mediaLabels = { audio:'🎤 Voice message', image:'📷 Photo', video:'🎬 Video' };
+            convs.push({ other_user_id:otherId, tag_name:u?u.tag_name:'?', avatar:u?u.avatar||'':'', is_online:u?u.is_online:0, is_registered:reg(u), last_message:last?(last.media?(mediaLabels[last.media_type]||'📎 Media'):last.text):'Start chatting', unread });
         }
         res.json({ success:true, conversations:convs });
     } catch(err){ res.json({ success:false, error:err.message }); }
@@ -429,57 +445,314 @@ app.get('/api/websearch', async (req, res) => {
 });
 
 // ===== CHANNELS =====
+async function formatChannel(c, uid) {
+    const o = await col('users').findOne({ id: c.user_id });
+    const sc = await col('channel_subscriptions').countDocuments({ channel_id: c.id });
+    const pc = await col('channel_posts').countDocuments({ channel_id: c.id });
+    const sub = uid ? await col('channel_subscriptions').findOne({ channel_id: c.id, user_id: uid }) : null;
+    return { id: c.id, user_id: c.user_id, owner_tag: o ? o.tag_name : 'unknown', owner_avatar: o ? o.avatar || '' : '', owner_is_registered: reg(o), name: c.name, bio: c.bio || '', avatar: c.avatar || '', category: c.category || 'General', subscriber_count: sc, post_count: pc, is_subscribed: !!sub, is_owner: c.user_id === uid };
+}
+
 app.get('/api/channels', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const channels=await col('channels').find({}).sort({ created_at:-1 }).toArray(); const out=[]; for(const c of channels){ const o=await col('users').findOne({ id:c.user_id }); const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); const pc=await col('channel_posts').countDocuments({ channel_id:c.id }); const sub=uid?await col('channel_subscriptions').findOne({ channel_id:c.id, user_id:uid }):null; out.push({ id:c.id, user_id:c.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:c.name, bio:c.bio||'', avatar:c.avatar||'', category:c.category||'', subscriber_count:sc, post_count:pc, is_subscribed:!!sub, is_owner:c.user_id===uid }); } res.json({ success:true, channels:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success:false, error:'Database not connected' });
+        const uid = req.query.userId || '';
+        const q = (req.query.q || '').trim().toLowerCase();
+        const category = (req.query.category || '').trim();
+        const mine = req.query.mine === '1';
+        const channels = await col('channels').find({}).sort({ created_at:-1 }).toArray();
+        const out = [];
+        for (const c of channels) {
+            if (mine && c.user_id !== uid) continue;
+            const fc = await formatChannel(c, uid);
+            if (category && fc.category !== category) continue;
+            if (q) {
+                const hay = (fc.name + ' ' + fc.bio + ' ' + fc.category + ' ' + fc.owner_tag).toLowerCase();
+                if (!hay.includes(q)) continue;
+            }
+            out.push(fc);
+        }
+        res.json({ success:true, channels:out });
+    } catch (err) { res.json({ success:false, error:err.message }); }
 });
+
 app.get('/api/channels/subscribed/:userId', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const subs=await col('channel_subscriptions').find({ user_id:req.params.userId }).toArray(); const out=[]; for(const s of subs){ const c=await col('channels').findOne({ id:s.channel_id }); if(!c) continue; const o=await col('users').findOne({ id:c.user_id }); const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); const pc=await col('channel_posts').countDocuments({ channel_id:c.id }); out.push({ id:c.id, user_id:c.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:c.name, bio:c.bio||'', avatar:c.avatar||'', category:c.category||'', subscriber_count:sc, post_count:pc, is_subscribed:true, is_owner:c.user_id===req.params.userId }); } res.json({ success:true, channels:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success:false, error:'Database not connected' });
+        const uid = req.params.userId;
+        const q = (req.query.q || '').trim().toLowerCase();
+        const category = (req.query.category || '').trim();
+        const subs = await col('channel_subscriptions').find({ user_id:uid }).toArray();
+        const out = [];
+        for (const s of subs) {
+            const c = await col('channels').findOne({ id:s.channel_id });
+            if (!c) continue;
+            const fc = await formatChannel(c, uid);
+            fc.is_subscribed = true;
+            if (category && fc.category !== category) continue;
+            if (q) {
+                const hay = (fc.name + ' ' + fc.bio + ' ' + fc.category + ' ' + fc.owner_tag).toLowerCase();
+                if (!hay.includes(q)) continue;
+            }
+            out.push(fc);
+        }
+        res.json({ success:true, channels:out });
+    } catch (err) { res.json({ success:false, error:err.message }); }
 });
+
+app.get('/api/channels/mine/:userId', async (req, res) => {
+    try {
+        if (!db) return res.json({ success:false, error:'Database not connected' });
+        const uid = req.params.userId;
+        const q = (req.query.q || '').trim().toLowerCase();
+        const category = (req.query.category || '').trim();
+        const channels = await col('channels').find({ user_id:uid }).sort({ created_at:-1 }).toArray();
+        const out = [];
+        for (const c of channels) {
+            const fc = await formatChannel(c, uid);
+            if (category && fc.category !== category) continue;
+            if (q) {
+                const hay = (fc.name + ' ' + fc.bio + ' ' + fc.category).toLowerCase();
+                if (!hay.includes(q)) continue;
+            }
+            out.push(fc);
+        }
+        res.json({ success:true, channels:out });
+    } catch (err) { res.json({ success:false, error:err.message }); }
+});
+
 app.post('/api/channels', upload.single('avatar'), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, name, bio, category }=req.body; if(!userId||!name||!name.trim()) return res.json({ success:false, error:'Channel name required' }); let avatar=''; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/channels'); avatar=r.secure_url; } const channel={ id:uuidv4(), user_id:userId, name:name.trim(), bio:bio||'', avatar, category:category||'', created_at:new Date().toISOString() }; await col('channels').insertOne(channel); res.json({ success:true, channel }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const { userId, name, bio, category }=req.body;
+        if(!userId||!name||!name.trim()) return res.json({ success:false, error:'Channel name required' });
+        let avatar=''; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/channels'); avatar=r.secure_url; }
+        const channel={ id:uuidv4(), user_id:userId, name:name.trim(), bio:bio||'', avatar, category:category||'General', created_at:new Date().toISOString() };
+        await col('channels').insertOne(channel);
+        res.json({ success:true, channel });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
+app.put('/api/channels/:id', upload.single('avatar'), async (req, res) => {
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const c=await col('channels').findOne({ id:req.params.id });
+        if(!c) return res.json({ success:false, error:'Channel not found' });
+        const { userId, name, bio, category }=req.body;
+        if(c.user_id!==userId) return res.json({ success:false, error:'Only the owner can edit' });
+        const update={};
+        if(name&&name.trim()) update.name=name.trim();
+        if(bio!==undefined) update.bio=bio;
+        if(category) update.category=category;
+        if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/channels'); update.avatar=r.secure_url; }
+        await col('channels').updateOne({ id:c.id },{ $set:update });
+        res.json({ success:true });
+    } catch(err){ res.json({ success:false, error:err.message }); }
+});
+
 app.get('/api/channels/:id', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const c=await col('channels').findOne({ id:req.params.id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const o=await col('users').findOne({ id:c.user_id }); const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); const pc=await col('channel_posts').countDocuments({ channel_id:c.id }); const sub=uid?await col('channel_subscriptions').findOne({ channel_id:c.id, user_id:uid }):null; res.json({ success:true, channel:{ id:c.id, user_id:c.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:c.name, bio:c.bio||'', avatar:c.avatar||'', category:c.category||'', subscriber_count:sc, post_count:pc, is_subscribed:!!sub, is_owner:c.user_id===uid } }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const uid=req.query.userId||'';
+        const c=await col('channels').findOne({ id:req.params.id });
+        if(!c) return res.json({ success:false, error:'Channel not found' });
+        res.json({ success:true, channel: await formatChannel(c, uid) });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.post('/api/channels/:id/subscribe', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const c=await col('channels').findOne({ id:req.params.id }); if(!c) return res.json({ success:false, error:'Channel not found' }); if(c.user_id===userId) return res.json({ success:false, error:'Cannot subscribe to your own channel' }); const ex=await col('channel_subscriptions').findOne({ channel_id:c.id, user_id:userId }); let subscribed; if(ex){ await col('channel_subscriptions').deleteOne({ channel_id:c.id, user_id:userId }); subscribed=false; } else { await col('channel_subscriptions').insertOne({ id:uuidv4(), channel_id:c.id, user_id:userId, created_at:new Date().toISOString() }); subscribed=true; const u=await col('users').findOne({ id:userId }); await col('notifications').insertOne({ id:uuidv4(), user_id:c.user_id, from_user_id:userId, channel_id:c.id, type:'channel_subscribe', text:(u?u.tag_name:'Someone')+' subscribed to your channel '+c.name, is_read:false, created_at:new Date().toISOString() }); } const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); res.json({ success:true, subscribed, subscriber_count:sc }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const { userId }=req.body; const c=await col('channels').findOne({ id:req.params.id });
+        if(!c) return res.json({ success:false, error:'Channel not found' });
+        if(c.user_id===userId) return res.json({ success:false, error:'Cannot subscribe to your own channel' });
+        const ex=await col('channel_subscriptions').findOne({ channel_id:c.id, user_id:userId });
+        let subscribed;
+        if(ex){ await col('channel_subscriptions').deleteOne({ channel_id:c.id, user_id:userId }); subscribed=false; }
+        else { await col('channel_subscriptions').insertOne({ id:uuidv4(), channel_id:c.id, user_id:userId, created_at:new Date().toISOString() }); subscribed=true; const u=await col('users').findOne({ id:userId }); await col('notifications').insertOne({ id:uuidv4(), user_id:c.user_id, from_user_id:userId, channel_id:c.id, type:'channel_subscribe', text:(u?u.tag_name:'Someone')+' subscribed to your channel '+c.name, is_read:false, created_at:new Date().toISOString() }); }
+        const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id });
+        res.json({ success:true, subscribed, subscriber_count:sc });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.get('/api/channels/:id/posts', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const vid=req.query.viewerId||''; const c=await col('channels').findOne({ id:req.params.id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const posts=await col('channel_posts').find({ channel_id:c.id }).sort({ created_at:-1 }).limit(50).toArray(); for(const p of posts){ if(vid){ p.liked=!!(await col('channel_likes').findOne({ channel_post_id:p.id, user_id:vid })); } else p.liked=false; } res.json({ success:true, posts }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const vid=req.query.viewerId||''; const q=(req.query.q||'').trim().toLowerCase(); const category=(req.query.category||'').trim();
+        const c=await col('channels').findOne({ id:req.params.id });
+        if(!c) return res.json({ success:false, error:'Channel not found' });
+        let posts=await col('channel_posts').find({ channel_id:c.id }).sort({ created_at:-1 }).limit(100).toArray();
+        if(category) posts=posts.filter(p=>(p.category||'General')===category);
+        if(q) posts=posts.filter(p=>((p.title||'')+' '+(p.description||'')+' '+(p.category||'')).toLowerCase().includes(q));
+        for(const p of posts){ if(vid) p.liked=!!(await col('channel_likes').findOne({ channel_post_id:p.id, user_id:vid })); else p.liked=false; }
+        res.json({ success:true, posts });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.post('/api/channels/:id/posts', upload.single('media'), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, title, description }=req.body; const c=await col('channels').findOne({ id:req.params.id }); if(!c) return res.json({ success:false, error:'Channel not found' }); if(c.user_id!==userId) return res.json({ success:false, error:'Only the channel owner can post' }); if(!req.file) return res.json({ success:false, error:'Media file required' }); const r=await uploadToCloudinary(req.file.buffer,'muse-social/channel-posts'); const mediaType=(req.file.mimetype||'').startsWith('video/')?'video':'image'; const post={ id:uuidv4(), channel_id:c.id, title:title||'', description:description||'', media:r.secure_url, media_type:mediaType, views_count:0, likes_count:0, created_at:new Date().toISOString() }; await col('channel_posts').insertOne(post); res.json({ success:true, post }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const { userId, title, description, category }=req.body;
+        const c=await col('channels').findOne({ id:req.params.id });
+        if(!c) return res.json({ success:false, error:'Channel not found' });
+        if(c.user_id!==userId) return res.json({ success:false, error:'Only the channel owner can post' });
+        if(!req.file) return res.json({ success:false, error:'Media file required' });
+        const r=await uploadToCloudinary(req.file.buffer,'muse-social/channel-posts');
+        const mediaType=(req.file.mimetype||'').startsWith('video/')?'video':'image';
+        const post={ id:uuidv4(), channel_id:c.id, title:title||'', description:description||'', category:category||'General', media:r.secure_url, media_type:mediaType, views_count:0, likes_count:0, created_at:new Date().toISOString() };
+        await col('channel_posts').insertOne(post);
+        res.json({ success:true, post });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.post('/api/channels/posts/:postId/view', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); if(userId && userId!==c.user_id){ const already=await col('channel_views').findOne({ channel_post_id:post.id, user_id:userId }); if(!already){ await col('channel_views').insertOne({ id:uuidv4(), channel_post_id:post.id, user_id:userId, created_at:new Date().toISOString() }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ views_count:1 } }); await col('users').updateOne({ id:c.user_id },{ $inc:{ muse_coins:1 } }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:c.user_id, amount:1, type:'channel_view', description:'View reward: channel post', created_at:new Date().toISOString() }); } } const upd=await col('channel_posts').findOne({ id:post.id }); res.json({ success:true, views_count:upd?upd.views_count:post.views_count }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.post('/api/channels/posts/:postId/like', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const ex=await col('channel_likes').findOne({ channel_post_id:post.id, user_id:userId }); let liked; if(ex){ await col('channel_likes').deleteOne({ channel_post_id:post.id, user_id:userId }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ likes_count:-1 } }); await col('users').updateOne({ id:c.user_id, muse_coins:{ $gte:2 } },{ $inc:{ muse_coins:-2 } }); liked=false; } else { await col('channel_likes').insertOne({ id:uuidv4(), channel_post_id:post.id, user_id:userId, created_at:new Date().toISOString() }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ likes_count:1 } }); await col('users').updateOne({ id:c.user_id },{ $inc:{ muse_coins:2 } }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:c.user_id, amount:2, type:'channel_like', description:'Like reward: channel post', created_at:new Date().toISOString() }); liked=true; } const upd=await col('channel_posts').findOne({ id:post.id }); res.json({ success:true, liked, likes_count:upd?upd.likes_count:post.likes_count }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.delete('/api/channels/posts/:postId', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); if(c.user_id!==userId) return res.json({ success:false, error:'Only the uploader can delete this post' }); await col('channel_posts').deleteOne({ id:post.id }); await col('channel_likes').deleteMany({ channel_post_id:post.id }); await col('channel_views').deleteMany({ channel_post_id:post.id }); res.json({ success:true }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.post('/api/channels/posts/:postId/report', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, reason }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const reporter=await col('users').findOne({ id:userId }); const owner=await col('users').findOne({ id:c.user_id }); if(await col('disputes').findOne({ channel_post_id:post.id, reporter_id:userId, status:'open' })) return res.json({ success:true, message:'Already reported' }); await col('disputes').insertOne({ id:uuidv4(), type:'channel_post', channel_post_id:post.id, channel_id:c.id, reporter_id:userId, reporter:reporter?reporter.tag_name:'unknown', reported_user_id:c.user_id, reported_user:owner?owner.tag_name:'unknown', reason:reason||'Offensive channel post', status:'open', created_at:new Date().toISOString() }); res.json({ success:true, message:'Channel post reported' }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
 // ===== SHOPS =====
 app.get('/api/shops', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const shops=await col('shops').find({}).sort({ created_at:-1 }).toArray(); const out=[]; for(const s of shops){ const o=await col('users').findOne({ id:s.user_id }); const pc=await col('products').countDocuments({ shop_id:s.id }); out.push({ id:s.id, user_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:s.name, bio:s.bio||'', avatar:s.avatar||'', product_count:pc, is_owner:s.user_id===uid }); } res.json({ success:true, shops:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const uid=req.query.userId||''; const q=(req.query.q||'').trim().toLowerCase(); const category=(req.query.category||'').trim();
+        const shops=await col('shops').find({}).sort({ created_at:-1 }).toArray();
+        const out=[];
+        for(const s of shops){
+            const o=await col('users').findOne({ id:s.user_id });
+            const ownerTag=o?o.tag_name:'unknown';
+            if(category && (s.category||'General')!==category) continue;
+            if(q){ const hay=((s.name||'')+' '+(s.bio||'')+' '+(s.category||'')+' '+ownerTag).toLowerCase(); if(!hay.includes(q)) continue; }
+            const pc=await col('products').countDocuments({ shop_id:s.id });
+            out.push({ id:s.id, user_id:s.user_id, owner_tag:ownerTag, owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:s.name, bio:s.bio||'', category:s.category||'General', contact_email:s.contact_email||'', contact_phone:s.contact_phone||'', contact_address:s.contact_address||'', avatar:s.avatar||'', product_count:pc, is_owner:s.user_id===uid });
+        }
+        res.json({ success:true, shops:out });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
+app.get('/api/shops/mine/:userId', async (req, res) => {
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const uid=req.params.userId; const q=(req.query.q||'').trim().toLowerCase(); const category=(req.query.category||'').trim();
+        const shops=await col('shops').find({ user_id:uid }).sort({ created_at:-1 }).toArray();
+        const out=[];
+        for(const s of shops){
+            const o=await col('users').findOne({ id:s.user_id });
+            if(category && (s.category||'General')!==category) continue;
+            if(q){ const hay=((s.name||'')+' '+(s.bio||'')+' '+(s.category||'')).toLowerCase(); if(!hay.includes(q)) continue; }
+            const pc=await col('products').countDocuments({ shop_id:s.id });
+            out.push({ id:s.id, user_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:s.name, bio:s.bio||'', category:s.category||'General', contact_email:s.contact_email||'', contact_phone:s.contact_phone||'', contact_address:s.contact_address||'', avatar:s.avatar||'', product_count:pc, is_owner:true });
+        }
+        res.json({ success:true, shops:out });
+    } catch(err){ res.json({ success:false, error:err.message }); }
+});
+
 app.post('/api/shops', upload.single('avatar'), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, name, bio }=req.body; if(!userId||!name||!name.trim()) return res.json({ success:false, error:'Shop name required' }); let avatar=''; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/shops'); avatar=r.secure_url; } const shop={ id:uuidv4(), user_id:userId, name:name.trim(), bio:bio||'', avatar, created_at:new Date().toISOString() }; await col('shops').insertOne(shop); res.json({ success:true, shop }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const { userId, name, bio, category, contact_email, contact_phone, contact_address }=req.body;
+        if(!userId||!name||!name.trim()) return res.json({ success:false, error:'Shop name required' });
+        let avatar=''; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/shops'); avatar=r.secure_url; }
+        const shop={ id:uuidv4(), user_id:userId, name:name.trim(), bio:bio||'', category:category||'General', contact_email:contact_email||'', contact_phone:contact_phone||'', contact_address:contact_address||'', avatar, created_at:new Date().toISOString() };
+        await col('shops').insertOne(shop);
+        res.json({ success:true, shop });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
+app.put('/api/shops/:id', upload.single('avatar'), async (req, res) => {
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const s=await col('shops').findOne({ id:req.params.id });
+        if(!s) return res.json({ success:false, error:'Shop not found' });
+        const { userId, name, bio, category, contact_email, contact_phone, contact_address }=req.body;
+        if(s.user_id!==userId) return res.json({ success:false, error:'Only the owner can edit' });
+        const update={};
+        if(name&&name.trim()) update.name=name.trim();
+        if(bio!==undefined) update.bio=bio;
+        if(category) update.category=category;
+        if(contact_email!==undefined) update.contact_email=contact_email;
+        if(contact_phone!==undefined) update.contact_phone=contact_phone;
+        if(contact_address!==undefined) update.contact_address=contact_address;
+        if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/shops'); update.avatar=r.secure_url; }
+        await col('shops').updateOne({ id:s.id },{ $set:update });
+        res.json({ success:true });
+    } catch(err){ res.json({ success:false, error:err.message }); }
+});
+
 app.get('/api/shops/:id', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const s=await col('shops').findOne({ id:req.params.id }); if(!s) return res.json({ success:false, error:'Shop not found' }); const o=await col('users').findOne({ id:s.user_id }); const products=await col('products').find({ shop_id:s.id }).sort({ created_at:-1 }).toArray(); for(const p of products){ p.image = (p.images && p.images.length) ? p.images[0] : (p.image || ''); } res.json({ success:true, shop:{ id:s.id, user_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:s.name, bio:s.bio||'', avatar:s.avatar||'', product_count:products.length, is_owner:s.user_id===uid }, products }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const uid=req.query.userId||''; const q=(req.query.q||'').trim().toLowerCase();
+        const category=(req.query.category||'').trim(); const country=(req.query.country||'').trim(); const city=(req.query.city||'').trim();
+        const s=await col('shops').findOne({ id:req.params.id });
+        if(!s) return res.json({ success:false, error:'Shop not found' });
+        const o=await col('users').findOne({ id:s.user_id });
+        let products=await col('products').find({ shop_id:s.id }).sort({ created_at:-1 }).toArray();
+        products=products.filter(function(p){
+            if(category && (p.category||'General')!==category) return false;
+            if(country && (p.country||'').toLowerCase()!==country.toLowerCase()) return false;
+            if(city && !(p.city||'').toLowerCase().includes(city.toLowerCase())) return false;
+            if(q){ const hay=((p.title||'')+' '+(p.description||'')+' '+(p.category||'')+' '+(p.city||'')+' '+(p.country||'')).toLowerCase(); if(!hay.includes(q)) return false; }
+            return true;
+        });
+        for(const p of products){ p.images=(p.images&&p.images.length)?p.images:(p.image?[p.image]:[]); p.image=p.images[0]||''; }
+        res.json({ success:true, shop:{ id:s.id, user_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), name:s.name, bio:s.bio||'', category:s.category||'General', contact_email:s.contact_email||'', contact_phone:s.contact_phone||'', contact_address:s.contact_address||'', avatar:s.avatar||'', product_count:products.length, is_owner:s.user_id===uid }, products });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
+
 app.post('/api/shops/:id/products', upload.array('images', 6), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, title, description, price, condition }=req.body; const s=await col('shops').findOne({ id:req.params.id }); if(!s) return res.json({ success:false, error:'Shop not found' }); if(s.user_id!==userId) return res.json({ success:false, error:'Only the shop owner can add products' }); if(!title||!title.trim()) return res.json({ success:false, error:'Product title required' }); if(!req.files || !req.files.length) return res.json({ success:false, error:'Product image required' }); const urls=[]; for(const f of req.files){ const r=await uploadToCloudinary(f.buffer,'muse-social/products'); urls.push(r.secure_url); } const product={ id:uuidv4(), shop_id:s.id, user_id:s.user_id, title:title.trim(), description:description||'', price:price||'', condition:condition||'new', images:urls, image:urls[0], created_at:new Date().toISOString() }; await col('products').insertOne(product); res.json({ success:true, product }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const { userId, title, description, price, condition, category, country, city }=req.body;
+        const s=await col('shops').findOne({ id:req.params.id });
+        if(!s) return res.json({ success:false, error:'Shop not found' });
+        if(s.user_id!==userId) return res.json({ success:false, error:'Only the shop owner can add products' });
+        if(!title||!title.trim()) return res.json({ success:false, error:'Product title required' });
+        if(!req.files || !req.files.length) return res.json({ success:false, error:'Product image required' });
+        const urls=[]; for(const f of req.files){ const r=await uploadToCloudinary(f.buffer,'muse-social/products'); urls.push(r.secure_url); }
+        const product={ id:uuidv4(), shop_id:s.id, user_id:s.user_id, title:title.trim(), description:description||'', price:price||'', condition:condition||'new', category:category||'General', country:country||'', city:city||'', images:urls, image:urls[0], created_at:new Date().toISOString() };
+        await col('products').insertOne(product);
+        res.json({ success:true, product });
+    } catch(err){ res.json({ success:false, error:err.message }); }
+});
+
+app.get('/api/products', async (req, res) => {
+    try {
+        if(!db) return res.json({ success:false, error:'Database not connected' });
+        const q=(req.query.q||'').trim().toLowerCase(); const category=(req.query.category||'').trim();
+        const country=(req.query.country||'').trim(); const city=(req.query.city||'').trim(); const shopId=req.query.shopId||'';
+        let query={}; if(shopId) query.shop_id=shopId;
+        let products=await col('products').find(query).sort({ created_at:-1 }).limit(100).toArray();
+        const out=[];
+        for(const p of products){
+            const s=await col('shops').findOne({ id:p.shop_id }); if(!s) continue;
+            if(category && (p.category||'General')!==category) continue;
+            if(country && (p.country||'').toLowerCase()!==country.toLowerCase()) continue;
+            if(city && !(p.city||'').toLowerCase().includes(city.toLowerCase())) continue;
+            if(q){ const hay=((p.title||'')+' '+(p.description||'')+' '+(p.category||'')+' '+(p.city||'')+' '+(p.country||'')+' '+(s.name||'')).toLowerCase(); if(!hay.includes(q)) continue; }
+            const o=await col('users').findOne({ id:s.user_id });
+            p.images=(p.images&&p.images.length)?p.images:(p.image?[p.image]:[]); p.image=p.images[0]||'';
+            p.shop_name=s.name; p.shop_avatar=s.avatar||''; p.shop_owner_tag=o?o.tag_name:'unknown'; p.shop_owner_id=s.user_id; p.shop_owner_is_registered=reg(o);
+            p.contact_email=s.contact_email||''; p.contact_phone=s.contact_phone||''; p.contact_address=s.contact_address||'';
+            out.push(p);
+        }
+        res.json({ success:true, products:out });
+    } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
 // ===== GROUPS =====
 app.get('/api/groups', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const groups=await col('groups').find({}).sort({ created_at:-1 }).toArray(); const out=[]; for(const g of groups){ const cr=await col('users').findOne({ id:g.creator_id }); const ms=g.members||[]; const rq=g.join_requests||[]; out.push({ id:g.id, creator_id:g.creator_id, creator_name:cr?cr.tag_name:'unknown', name:g.name, description:g.description||'', privacy:g.privacy||'public', image:g.image||'', member_count:ms.length, is_member:ms.indexOf(uid)!==-1, is_creator:g.creator_id===uid, is_pending:!!rq.find(r=>r.user_id===uid), pending_count:rq.length, join_requests:g.creator_id===uid?rq:[] }); } res.json({ success:true, groups:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const groups=await col('groups').find({}).sort({ created_at:-1 }).toArray(); const out=[]; for(const g of groups){ const cr=await col('users').findOne({ id:g.creator_id }); const ms=g.members||[]; const rq=g.join_requests||[]; out.push({ id:g.id, creator_id:g.creator_id, creator_name:cr?cr.tag_name:'unknown', creator_is_registered:reg(cr), name:g.name, description:g.description||'', privacy:g.privacy||'public', image:g.image||'', member_count:ms.length, is_member:ms.indexOf(uid)!==-1, is_creator:g.creator_id===uid, is_pending:!!rq.find(r=>r.user_id===uid), pending_count:rq.length, join_requests:g.creator_id===uid?rq:[] }); } res.json({ success:true, groups:out }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 app.get('/api/groups/:groupId/members', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const g=await col('groups').findOne({ id:req.params.groupId }); if(!g) return res.json({ success:false, error:'Group not found' }); const members=[]; for(const uid of (g.members||[])){ const u=await col('users').findOne({ id:uid }); if(u) members.push({ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', country_flag:u.country_flag||'', is_registered:reg(u) }); } res.json({ success:true, members }); } catch(err){ res.json({ success:false, error:err.message }); }
@@ -574,18 +847,17 @@ app.delete('/api/admin/events/:eventId', checkAdmin, async (req, res) => { try {
 app.get('/api/admin/polls', checkAdmin, async (req, res) => { try { if(!db) return res.json({ success:false, error:'Database not connected' }); const ps=await col('polls').find({}).sort({ created_at:-1 }).limit(100).toArray(); const out=[]; for(const p of ps){ const u=await col('users').findOne({ id:p.user_id }); const total=await col('poll_votes').countDocuments({ poll_id:p.id }); out.push({ id:p.id, question:p.question, options:p.options||[], image:p.image||'', visibility:p.visibility||'public', creator_name:u?u.tag_name:'unknown', total_votes:total, created_at:p.created_at }); } res.json({ success:true, polls:out }); } catch(err){ res.json({ success:false, error:err.message }); } });
 app.delete('/api/admin/polls/:pollId', checkAdmin, async (req, res) => { try { if(!db) return res.json({ success:false, error:'Database not connected' }); await col('polls').deleteOne({ id:req.params.pollId }); await col('poll_votes').deleteMany({ poll_id:req.params.pollId }); res.json({ success:true }); } catch(err){ res.json({ success:false, error:err.message }); } });
 
-// ===== ADMIN SHOPS / CHANNELS =====
 app.get('/api/admin/shops', checkAdmin, async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const shops=await col('shops').find({}).sort({ created_at:-1 }).limit(100).toArray(); const out=[]; for(const s of shops){ const o=await col('users').findOne({ id:s.user_id }); const pc=await col('products').countDocuments({ shop_id:s.id }); out.push({ id:s.id, name:s.name, bio:s.bio||'', avatar:s.avatar||'', owner_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), product_count:pc, created_at:s.created_at }); } res.json({ success:true, shops:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const shops=await col('shops').find({}).sort({ created_at:-1 }).limit(100).toArray(); const out=[]; for(const s of shops){ const o=await col('users').findOne({ id:s.user_id }); const pc=await col('products').countDocuments({ shop_id:s.id }); out.push({ id:s.id, name:s.name, bio:s.bio||'', category:s.category||'General', contact_email:s.contact_email||'', contact_phone:s.contact_phone||'', contact_address:s.contact_address||'', avatar:s.avatar||'', owner_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), product_count:pc, created_at:s.created_at }); } res.json({ success:true, shops:out }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 app.get('/api/admin/shops/:id', checkAdmin, async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const s=await col('shops').findOne({ id:req.params.id }); if(!s) return res.json({ success:false, error:'Shop not found' }); const o=await col('users').findOne({ id:s.user_id }); const products=await col('products').find({ shop_id:s.id }).sort({ created_at:-1 }).toArray(); res.json({ success:true, shop:{ id:s.id, name:s.name, bio:s.bio||'', avatar:s.avatar||'', owner_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o) }, products }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const s=await col('shops').findOne({ id:req.params.id }); if(!s) return res.json({ success:false, error:'Shop not found' }); const o=await col('users').findOne({ id:s.user_id }); const products=await col('products').find({ shop_id:s.id }).sort({ created_at:-1 }).toArray(); for(const p of products){ p.images=(p.images&&p.images.length)?p.images:(p.image?[p.image]:[]); p.image=p.images[0]||''; } res.json({ success:true, shop:{ id:s.id, name:s.name, bio:s.bio||'', category:s.category||'General', contact_email:s.contact_email||'', contact_phone:s.contact_phone||'', contact_address:s.contact_address||'', avatar:s.avatar||'', owner_id:s.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o) }, products }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 app.get('/api/admin/channels', checkAdmin, async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const chs=await col('channels').find({}).sort({ created_at:-1 }).limit(100).toArray(); const out=[]; for(const c of chs){ const o=await col('users').findOne({ id:c.user_id }); const pc=await col('channel_posts').countDocuments({ channel_id:c.id }); const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); out.push({ id:c.id, name:c.name, bio:c.bio||'', avatar:c.avatar||'', owner_id:c.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), post_count:pc, subscriber_count:sc, created_at:c.created_at }); } res.json({ success:true, channels:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const chs=await col('channels').find({}).sort({ created_at:-1 }).limit(100).toArray(); const out=[]; for(const c of chs){ const o=await col('users').findOne({ id:c.user_id }); const pc=await col('channel_posts').countDocuments({ channel_id:c.id }); const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); out.push({ id:c.id, name:c.name, bio:c.bio||'', category:c.category||'General', avatar:c.avatar||'', owner_id:c.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), post_count:pc, subscriber_count:sc, created_at:c.created_at }); } res.json({ success:true, channels:out }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 app.get('/api/admin/channels/:id', checkAdmin, async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const c=await col('channels').findOne({ id:req.params.id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const o=await col('users').findOne({ id:c.user_id }); const posts=await col('channel_posts').find({ channel_id:c.id }).sort({ created_at:-1 }).limit(50).toArray(); const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); res.json({ success:true, channel:{ id:c.id, name:c.name, bio:c.bio||'', avatar:c.avatar||'', owner_id:c.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), subscriber_count:sc }, posts }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const c=await col('channels').findOne({ id:req.params.id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const o=await col('users').findOne({ id:c.user_id }); const posts=await col('channel_posts').find({ channel_id:c.id }).sort({ created_at:-1 }).limit(50).toArray(); const sc=await col('channel_subscriptions').countDocuments({ channel_id:c.id }); res.json({ success:true, channel:{ id:c.id, name:c.name, bio:c.bio||'', category:c.category||'General', avatar:c.avatar||'', owner_id:c.user_id, owner_tag:o?o.tag_name:'unknown', owner_avatar:o?o.avatar||'':'', owner_is_registered:reg(o), subscriber_count:sc }, posts }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
 // ===== FORGOT PASSWORD / ACCOUNT =====
