@@ -806,8 +806,12 @@ app.delete('/api/events/:eventId', async (req, res) => {
 });
 
 // ===== ADMIN =====
-const ADMIN_KEY = process.env.ADMIN_KEY || 'museadmin2026';
-function checkAdmin(req, res, next) { if (req.headers['x-admin-key'] !== ADMIN_KEY) return res.json({ success:false, error:'Unauthorized' }); next(); }
+const ADMIN_KEY = process.env.ADMIN_KEY;
+function checkAdmin(req, res, next) {
+    if (!ADMIN_KEY) return res.json({ success: false, error: 'Admin key not configured on server' });
+    if (req.headers['x-admin-key'] !== ADMIN_KEY) return res.json({ success: false, error: 'Unauthorized' });
+    next();
+}
 
 app.get('/api/admin/users', checkAdmin, async (req, res) => { try { if(!db) return res.json({ success:false, error:'Database not connected' }); res.json({ success:true, users: await col('users').find({}).toArray() }); } catch(err){ res.json({ success:false, error:err.message }); } });
 app.get('/api/admin/posts', checkAdmin, async (req, res) => { try { if(!db) return res.json({ success:false, error:'Database not connected' }); res.json({ success:true, posts: await col('posts').find({}).sort({ created_at:-1 }).limit(100).toArray() }); } catch(err){ res.json({ success:false, error:err.message }); } });
@@ -874,5 +878,13 @@ const pages = ['admin','index','login','register','centre','profile','friends','
 pages.forEach(p => app.get('/' + p + '.html', (req, res) => res.sendFile(path.join(__dirname, 'public', p + '.html'))));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
-async function startServer() { await connectDB(); app.listen(PORT, () => { console.log(''); console.log('🎭  MUSE SOCIAL MEDIA SERVER'); console.log('    Port: ' + PORT + ' | MongoDB Atlas | Cloudinary Moderation'); console.log(''); }); }
-startServer();
+async function startServer() {
+    if (!ADMIN_KEY) console.warn('⚠️ ADMIN_KEY env missing — admin panel will stay locked.');
+    await connectDB();
+    app.listen(PORT, () => {
+        console.log('');
+        console.log('🎭  MUSE SOCIAL MEDIA SERVER');
+        console.log('    Port: ' + PORT + ' | MongoDB Atlas | Cloudinary Moderation');
+        console.log('');
+    });
+}
