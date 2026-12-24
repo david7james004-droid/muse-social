@@ -122,3 +122,24 @@
   });
   window.museApplyLanguage = applyLanguage;
 })();
+/* === Muse session ensure === */
+(function(){
+    try {
+        var raw = localStorage.getItem('muse_user');
+        if (!raw) return;
+        var user = JSON.parse(raw);
+        if (!user || !user.id) return;
+        var p = (location.pathname || '').toLowerCase();
+        var exempt = p.indexOf('login.html') !== -1 || p.indexOf('register.html') !== -1 || p.indexOf('admin.html') !== -1 || p === '/' || p.indexOf('index.html') !== -1 || p === '';
+        fetch('/api/auth/from-local', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: user.id })
+        }).then(function(r){ return r.json(); }).then(function(res){
+            if (res && res.needs_login && !exempt) {
+                localStorage.removeItem('muse_user');
+                window.location.href = 'login.html';
+            }
+        }).catch(function(){});
+    } catch(e) {}
+})();
