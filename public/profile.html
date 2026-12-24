@@ -134,7 +134,7 @@
     <div class="profile-posts" id="profilePosts"><p style="color:var(--text-muted);text-align:center;padding:40px;">Loading posts...</p></div>
 </div>
 
-<div class="modal-overlay" id="editModal"><div class="modal-box"><h3>Edit Profile</h3><div class="input-group"><label>Tag Name</label><input type="text" id="editTagName" maxlength="30"></div><div class="input-group"><label>Bio</label><textarea id="editBio" maxlength="160" rows="3"></textarea></div><div class="input-group"><label>Country</label><select id="editCountry"><option value="">🌍 Select Country</option></select></div><div class="modal-buttons"><button class="btn-cancel" id="cancelEditBtn">Cancel</button><button class="btn-save" id="saveEditBtn">Save Changes</button></div></div></div>
+<div class="modal-overlay" id="editModal"><div class="modal-box"><h3>Edit Profile</h3><div class="input-group"><label>Country</label><select id="editCountry"><option value="">🌍 Select Country</option></select></div><div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ccc;"><input type="checkbox" id="editPrivate" style="width:auto;height:auto;"> <span>🔒 Make my profile private (only friends see my posts)</span></label></div><div class="modal-buttons"><button class="btn-cancel" id="cancelEditBtn">Cancel</button><button class="btn-save" id="saveEditBtn">Save Changes</button></div></div></div>
 <div class="modal-overlay" id="deleteModal"><div class="modal-box" style="text-align:center;"><h3 style="color:var(--danger);">Delete Post?</h3><p style="color:var(--text-muted);margin:12px 0;">This cannot be undone.</p><div class="modal-buttons"><button class="btn-cancel" id="cancelDeleteBtn">Cancel</button><button class="btn-save" style="background:var(--danger);" id="confirmDeleteBtn">Delete</button></div></div></div>
 <div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')">✕</button><img id="lightboxImg" src="" alt="Media"></div>
 
@@ -213,7 +213,28 @@ function loadProfile() {
         else { document.getElementById('avatarText').style.display = 'block'; document.getElementById('avatarText').textContent = (u.tag_name || '?')[0].toUpperCase(); document.getElementById('avatarImg').style.display = 'none'; }
         document.getElementById('statPosts').textContent = result.stats.posts || 0;
         document.getElementById('statFriends').textContent = result.stats.friends || 0;
-        document.getElementById('statCoins').textContent = u.muse_coins || 0;
+                document.getElementById('statCoins').textContent = u.muse_coins || 0;
+
+        currentUser.private_profile = !!u.private_profile;
+        if (isOwnProfile) localStorage.setItem('muse_user', JSON.stringify(currentUser));
+
+        // If viewing someone else's private profile and we're not a friend, show locked state
+        if (!isOwnProfile && u.private_profile && !result.can_view_posts) {
+            document.getElementById('profilePosts').innerHTML = '<div style="text-align:center;padding:60px 20px;color:#999;"><div style="font-size:3rem;">🔒</div><h3 style="margin:10px 0;">This profile is private</h3><p>Only friends can see @' + escHtml(u.tag_name) + '\'s posts.</p></div>';
+            document.getElementById('postCount').textContent = 'Private';
+            document.getElementById('statPosts').textContent = '0';
+
+            // Still finish UI wiring (avatar, friend button etc)
+            var aw2 = document.getElementById('avatarWrapper'); aw2.style.cursor='pointer';
+            aw2.onclick = function(){ if(u.avatar) openLightbox(u.avatar); };
+            document.getElementById('avatarEditBtn').style.display = 'none';
+            document.getElementById('editProfileBtn').style.display = 'none';
+            document.getElementById('postsSectionTitle').textContent = 'Their Posts';
+            checkFriendStatus();
+            return;
+        }
+
+        // Avatar viewing + upload handlers
 
         // Avatar viewing + upload handlers
         var aw = document.getElementById('avatarWrapper');
@@ -368,7 +389,10 @@ function toggleProfileBookmark(postId, btn) {
 function openEditModal() {
     document.getElementById('editTagName').value = currentUser.tag_name || '';
     document.getElementById('editBio').value = currentUser.bio || '';
-    if (window.populateCountrySelect) window.populateCountrySelect(document.getElementById('editCountry'), true, currentUser.country || currentUser.country_flag || '');
+    if (window.populateCountrySelect) {
+        window.populateCountrySelect(document.getElementById('editCountry'), true, currentUser.country || currentUser.country_flag || '');
+    }
+    document.getElementById('editPrivate').checked = !!currentUser.private_profile;
     document.getElementById('editModal').classList.add('active');
 }
 function saveProfile() {
@@ -376,7 +400,13 @@ function saveProfile() {
     var countrySelect = document.getElementById('editCountry'); var country = countrySelect.value;
     var opt = countrySelect.options[countrySelect.selectedIndex]; var countryFlag = (opt && opt.dataset && opt.dataset.flag) ? opt.dataset.flag : '';
     if (!tagName || tagName.length < 2) { showToast('Tag name must be at least 2 characters'); return; }
-    var formData = new FormData(); formData.append('userId', currentUser.id); formData.append('bio', bio); formData.append('tagName', tagName); formData.append('country', country); formData.append('countryFlag', countryFlag);
+        var formData = new FormData();
+    formData.append('userId', currentUser.id);
+    formData.append('bio', bio);
+    formData.append('tagName', tagName);
+    formData.append('country', country);
+    formData.append('countryFlag', countryFlag);
+    formData.append('privateProfile', document.getElementById('editPrivate').checked ? 'true' : 'false');
     fetch(API_BASE + '/profile/update', { method: 'POST', body: formData }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { document.getElementById('editModal').classList.remove('active'); loadProfile(); showToast('Profile updated! ✅'); } else { showToast(result.error || 'Failed'); } });
 }
 function uploadAvatar(e) {
