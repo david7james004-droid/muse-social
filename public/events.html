@@ -4,83 +4,76 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Events | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="manifest" href="manifest.json">
     <style>
-        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; --radius: 16px; --radius-sm: 8px; --footer-height: 70px; --nav-height: 50px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding-bottom: calc(var(--footer-height) + 100px); }
-        .app-container { max-width: 600px; margin: 0 auto; min-height: 100vh; }
-        .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-dark); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1); height: var(--nav-height); }
-        .nav-left { position: relative; }
-        .muse-menu-btn { background: none; border: none; cursor: pointer; padding: 4px; }
-        .nav-logo-icon { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); }
-        .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: var(--bg-darker); border-radius: var(--radius-sm); min-width: 200px; max-height: 350px; overflow-y: auto; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.4); list-style: none; }
-        .dropdown-menu.show { display: block; }
-        .dropdown-menu li a { display: block; padding: 10px 16px; color: var(--text); text-decoration: none; font-size: 0.9rem; transition: background 0.2s; }
-        .dropdown-menu li a:hover { background: var(--accent); color: #000; }
-        .nav-center .page-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
-        .nav-right { display: flex; gap: 12px; align-items: center; }
-        .nav-icon { text-decoration: none; font-size: 1.3rem; position: relative; }
-        .notification-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
-        .notification-dot.has-unread { display: block; animation: blink 1s infinite; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .btn-primary { padding: 10px 24px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-size: 0.9rem; font-family: inherit; display: block; margin: 12px 16px; }
-        .event-card { background: var(--bg-card); border-radius: var(--radius-sm); overflow: hidden; margin: 0 16px 10px; position: relative; }
-        .event-card.highlight { outline: 2px solid var(--gold); }
-        .event-img { width: 100%; height: 140px; object-fit: cover; background: linear-gradient(135deg,rgba(173,216,230,0.1),rgba(255,215,0,0.1)); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
-        .event-body { padding: 12px; }
-        .event-title { font-weight: 600; color: #fff; font-size: 0.95rem; }
-        .event-desc { font-size: 0.75rem; color: #bbb; margin: 4px 0; }
-        .event-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.65rem; color: #aaa; margin: 6px 0; }
-        .event-meta span { background: rgba(255,255,255,0.04); padding: 3px 8px; border-radius: 10px; }
-        .visibility-badge { font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
-        .vis-public { background: rgba(76,175,80,0.2); color: var(--success); }
-        .vis-friends { background: rgba(255,167,38,0.2); color: #FFA726; }
-        .creator-line { font-size: 0.7rem; color: #999; margin: 4px 0; }
-        .creator-line span { color: var(--accent); font-weight: 600; cursor: pointer; }
-        .attendees-list { font-size: 0.72rem; color: #ddd; margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 8px; line-height: 1.9; }
-        .attendees-list .label { color: var(--accent); font-weight: 600; margin-right: 4px; }
-        .attendee-chip { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; margin-right: 8px; padding: 2px 6px; border-radius: 10px; background: rgba(173,216,230,0.1); transition: background 0.2s; }
-        .attendee-chip:hover { background: rgba(173,216,230,0.25); }
-        .attendee-av { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 0.65rem; overflow: hidden; flex-shrink: 0; }
-        .attendee-av img { width: 100%; height: 100%; object-fit: cover; }
-        .event-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.04); gap: 6px; flex-wrap: wrap; }
-        .event-count { font-size: 0.7rem; color: var(--accent); }
-        .btn-rsvp { padding: 6px 18px; border-radius: 14px; font-size: 0.7rem; cursor: pointer; font-weight: 600; border: none; font-family: inherit; }
-        .btn-going { background: rgba(76,175,80,0.2); color: var(--success); border: 1px solid rgba(76,175,80,0.3); }
-        .btn-attend { background: var(--accent); color: #000; }
-        .event-actions { display: flex; gap: 4px; flex-wrap: wrap; }
-        .event-btn { padding: 5px 10px; border-radius: 12px; border: none; cursor: pointer; font-size: 0.65rem; font-weight: 600; font-family: inherit; }
-        .btn-share { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid #555; }
-        .btn-delete { background: rgba(255,107,107,0.2); color: var(--danger); border: 1px solid var(--danger); }
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
-        .modal-overlay.active { display: flex; }
-        .modal-box { background: var(--bg-darker); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
-        .modal-box h3 { color: var(--accent); margin-bottom: 12px; text-align: center; }
-        .input-group { margin-bottom: 10px; }
-        .input-group label { display: block; color: var(--text-muted); font-size: 0.75rem; margin-bottom: 4px; }
-        .input-group input, .input-group textarea, .input-group select { width: 100%; padding: 10px 12px; background: rgba(255,255,255,0.08); border: 2px solid #666; border-radius: 10px; color: #fff; font-size: 0.85rem; font-family: inherit; outline: none; resize: vertical; }
-        .input-group select option { background: #404040; color: #fff; }
-        .modal-buttons { display: flex; gap: 8px; margin-top: 12px; }
-        .btn-cancel { flex: 1; padding: 10px; background: transparent; border: 1px solid #666; color: var(--text-muted); border-radius: 20px; cursor: pointer; font-family: inherit; }
-        .btn-save { flex: 1; padding: 10px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-family: inherit; }
-        .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
-        .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
-        .footer-handle { text-align: center; padding: 6px; cursor: pointer; }
-        .footer-handle-bar { display: inline-block; width: 40px; height: 4px; background: var(--text-muted); border-radius: 2px; }
-        .footer-paths { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px 12px; gap: 4px; }
-        .footer-path { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--text-muted); font-size: 0.65rem; padding: 6px 8px; border-radius: var(--radius-sm); transition: all 0.2s; min-width: 50px; }
-        .footer-path:hover, .footer-path.active { color: var(--accent); background: rgba(173,216,230,0.1); }
-        .footer-path-icon { font-size: 1.3rem; }
-        .footer-path-label { font-size: 0.6rem; text-align: center; }
-        .footer-muse-btn { width: 56px; height: 56px; border-radius: 50%; background: #000; border: 3px solid var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin: 0 6px; padding: 0; }
-        .footer-muse-btn svg { width: 30px; height: 30px; }
-        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-        @media (max-width: 480px) { .footer-muse-btn { width: 46px; height: 46px; } .footer-muse-btn svg { width: 24px; height: 24px; } }
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--radius:16px;--radius-sm:8px;--footer-height:70px;--nav-height:50px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
+        .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu li a:hover{background:var(--accent);color:#000;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
+        .tabs{display:flex;gap:6px;padding:10px 16px;}
+        .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
+        .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+        .search-bar{padding:0 16px 8px;display:flex;gap:6px;flex-wrap:wrap;}
+        .search-bar input{flex:1;min-width:140px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
+        .search-bar select{padding:9px 10px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.8rem;outline:none;}
+        .search-bar select option{background:#404040;color:#fff;}
+        #mineActionBar{display:none;padding:0 16px 8px;}
+        .events-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .event-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
+        .event-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
+        .event-cover img{width:100%;height:100%;object-fit:cover;}
+        .event-cover span{font-size:1.8rem;}
+        .event-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
+        .event-title{font-weight:700;color:#fff;font-size:0.85rem;cursor:pointer;line-height:1.2;}
+        .vis-badge{font-size:0.6rem;padding:1px 6px;border-radius:8px;}
+        .vis-public{background:rgba(76,175,80,0.2);color:var(--success);}
+        .vis-friends{background:rgba(255,167,38,0.2);color:#FFA726;}
+        .event-meta{font-size:0.65rem;color:var(--text-muted);line-height:1.4;}
+        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;}
+        .owner-av{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.55rem;overflow:hidden;flex-shrink:0;}
+        .owner-av img{width:100%;height:100%;object-fit:cover;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .owner-tag{font-size:0.65rem;color:var(--accent);font-weight:600;}
+        .event-actions{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
+        .event-btn{flex:1;min-width:56px;padding:5px 6px;border-radius:10px;border:none;cursor:pointer;font-size:0.62rem;font-weight:600;font-family:inherit;white-space:nowrap;}
+        .btn-open{background:var(--accent);color:#000;}
+        .btn-going{background:rgba(76,175,80,0.2);color:var(--success);border:1px solid rgba(76,175,80,0.4);}
+        .btn-attend{background:var(--accent);color:#000;}
+        .btn-share{background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;}
+        .btn-delete{background:rgba(255,107,107,0.2);color:var(--danger);border:1px solid var(--danger);}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
+        .modal-overlay.active{display:flex;}
+        .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
+        .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
+        .input-group{margin-bottom:10px;}.input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
+        .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
+        .input-group select option{background:#404040;color:#fff;}
+        .modal-buttons{display:flex;gap:8px;margin-top:12px;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .event-detail-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:10px;}
+        .attendee-chip{display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:3px 8px;border-radius:12px;background:rgba(173,216,230,0.1);margin:2px;font-size:0.72rem;}
+        .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
+        .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
+        .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);min-width:50px;}
+        .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
+        .footer-muse-btn svg{width:30px;height:30px;}
+        #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
     </style>
 </head>
 <body>
@@ -89,15 +82,35 @@
         <div class="nav-left">
             <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
             <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Muse Search</a></li><li><a href="explore.html">🌐 Explore Web</a></li><li><a href="channels.html">📺 Channels</a></li><li><a href="shops.html">🛍️ Shops</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
             </ul>
         </div>
         <div class="nav-center"><h1 class="page-title">🎫 Events</h1></div>
-        <div class="nav-right"><a href="messages.html" class="nav-icon" id="msgIcon">💬<span class="notification-dot" id="msgDot"></span></a><a href="notifications.html" class="nav-icon" id="notifIcon">🔔<span class="notification-dot" id="notifDot"></span></a></div>
+        <div class="nav-right"><a href="messages.html" class="nav-icon">💬</a><a href="notifications.html" class="nav-icon">🔔</a></div>
     </header>
 
-    <button class="btn-primary" id="toggleFormBtn">+ Create Event</button>
-    <div id="eventsList"><div style="text-align:center;color:var(--text-muted);padding:40px;">Loading events...</div></div>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="all">All Events</button>
+        <button class="tab-btn" data-tab="mine">My Events</button>
+    </div>
+    <div class="search-bar">
+        <input type="text" id="eventSearch" placeholder="Search events, places or owners...">
+        <select id="eventVisibilityFilter">
+            <option value="">All Visibility</option>
+            <option value="public">🌍 Public</option>
+            <option value="friends">👫 Friends</option>
+        </select>
+    </div>
+    <div id="mineActionBar"><button class="btn-save" id="newEventBtn" style="width:100%;">+ Create Event</button></div>
+    <div id="eventsList" class="events-grid"></div>
+</div>
+
+<div class="modal-overlay" id="eventDetailModal">
+    <div class="modal-box">
+        <h3 id="eventDetailTitle">Event</h3>
+        <div id="eventDetailBody"></div>
+        <div class="modal-buttons"><button class="btn-save" id="eventDetailClose">Close</button></div>
+    </div>
 </div>
 
 <div class="modal-overlay" id="eventModal">
@@ -126,152 +139,152 @@
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-var pendingEventId = null;
-
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'index.html'; return; }
-    currentUser = JSON.parse(stored);
-    var params = new URLSearchParams(window.location.search);
-    pendingEventId = params.get('event');
-    setupUI();
-    loadEvents();
-    checkUnread();
-    setInterval(checkUnread, 15000);
+var API_BASE='/api', currentUser=null, currentTab='all', allEvents=[], activeEventId=null, pendingEventId=null;
+document.addEventListener('DOMContentLoaded', function(){
+    var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
+    pendingEventId=new URLSearchParams(location.search).get('event');
+    setupUI(); loadEvents();
 });
-
-function setupUI() {
-    document.getElementById('museMenuBtn').addEventListener('click', function(e){e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
-    document.addEventListener('click', function(){document.getElementById('dropdownMenu').classList.remove('show');});
-    document.getElementById('toggleFormBtn').addEventListener('click', openEventModal);
-    document.getElementById('eventCancelBtn').addEventListener('click', function(){document.getElementById('eventModal').classList.remove('active');});
-    document.getElementById('eventModal').addEventListener('click', function(e){if(e.target===this)this.classList.remove('active');});
+function setupUI(){
+    document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
+    document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
+        document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
+        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display=currentTab==='mine'?'block':'none'; renderEvents();
+    }));
+    document.getElementById('eventSearch').addEventListener('input', debounce(renderEvents,200));
+    document.getElementById('eventVisibilityFilter').addEventListener('change', renderEvents);
+    document.getElementById('newEventBtn').addEventListener('click', openEventModal);
+    document.getElementById('eventCancelBtn').addEventListener('click', ()=>document.getElementById('eventModal').classList.remove('active'));
+    document.getElementById('eventModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
     document.getElementById('eventCreateBtn').addEventListener('click', createEvent);
-    document.getElementById('footerHandle').addEventListener('click', function(){document.getElementById('footerDashboard').classList.toggle('collapsed');});
+    document.getElementById('eventDetailClose').addEventListener('click', ()=>document.getElementById('eventDetailModal').classList.remove('active'));
+    document.getElementById('eventDetailModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
+    document.getElementById('footerHandle').addEventListener('click', ()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
 }
-
-function checkUnread() {
-    fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0)d.classList.add('has-unread');else d.classList.remove('has-unread');});
-    fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}});
+function ownerRow(av, tag, uid, isReg){
+    var inner=av?'<img src="'+av+'">':escHtml((tag||'?')[0].toUpperCase());
+    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(uid||tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+inner+'</div><span class="owner-tag">@'+escHtml(tag)+'</span></div>';
 }
-
-function openEventModal() {
+function loadEvents(){
+    fetch(API_BASE+'/events?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        allEvents=(res.success&&res.events)?res.events:[]; renderEvents();
+        if(pendingEventId){ var e=allEvents.find(x=>x.id===pendingEventId); if(e) openEventDetail(pendingEventId); pendingEventId=null; }
+    });
+}
+function renderEvents(){
+    var q=document.getElementById('eventSearch').value.trim().toLowerCase();
+    var vis=document.getElementById('eventVisibilityFilter').value;
+    var list=allEvents.slice();
+    if(currentTab==='mine') list=list.filter(e=>e.user_id===currentUser.id);
+    if(vis) list=list.filter(e=>(e.visibility||'public')===vis);
+    if(q) list=list.filter(e=>((e.title||'')+' '+(e.description||'')+' '+(e.location||'')+' '+(e.tag_name||'')).toLowerCase().includes(q));
+    var c=document.getElementById('eventsList');
+    if(!list.length){ c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No events found.</div>'; return; }
+    c.innerHTML=list.map(function(e){
+        var cover=e.image?'<img src="'+e.image+'">':'<span>🎫</span>';
+        var d=new Date(e.event_date); if(isNaN(d.getTime())) d=new Date();
+        var ds=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+        var going=e.attendees&&e.attendees.indexOf(currentUser.id)>-1;
+        var vb=e.visibility==='friends'?'<span class="vis-badge vis-friends">👫</span>':'<span class="vis-badge vis-public">🌍</span>';
+        var acts='<button class="event-btn btn-open" onclick="openEventDetail(\''+e.id+'\')">View</button>';
+        acts+='<button class="event-btn '+(going?'btn-going':'btn-attend')+'" onclick="rsvp(\''+e.id+'\')">'+(going?'✅ Going':'🎟️ Attend')+'</button>';
+        acts+='<button class="event-btn btn-share" onclick="shareEvent(\''+e.id+'\')">🔗</button>';
+        if(e.user_id===currentUser.id) acts+='<button class="event-btn btn-delete" onclick="deleteEvent(\''+e.id+'\')">🗑️</button>';
+        return '<div class="event-card">'+
+            '<div class="event-cover" onclick="openEventDetail(\''+e.id+'\')">'+cover+'</div>'+
+            '<div class="event-body">'+
+                '<div class="event-title" onclick="openEventDetail(\''+e.id+'\')">'+escHtml(e.title)+' '+vb+'</div>'+
+                '<div class="event-meta">📅 '+ds+' · 📍 '+escHtml(e.location||'TBA')+'</div>'+
+                ownerRow(e.creator_avatar, e.tag_name, e.user_id, e.creator_is_registered)+
+                '<div class="event-meta">🎟️ '+(e.attendee_count||0)+' attending</div>'+
+                '<div class="event-actions">'+acts+'</div>'+
+            '</div>'+
+        '</div>';
+    }).join('');
+}
+function openEventDetail(eventId){
+    activeEventId=eventId; var e=allEvents.find(x=>x.id===eventId); if(!e) return;
+    var d=new Date(e.event_date); var ds=isNaN(d.getTime())?e.event_date:d.toLocaleString('en-GB');
+    var going=e.attendees&&e.attendees.indexOf(currentUser.id)>-1;
+    var attHtml='';
+    if(e.attendee_details&&e.attendee_details.length){
+        attHtml='<div style="margin:10px 0;font-size:0.8rem;"><strong style="color:var(--accent);">🎟️ Going:</strong><br>'+e.attendee_details.map(function(a){
+            var av=a.avatar?'<img src="'+a.avatar+'" style="width:18px;height:18px;border-radius:50%;object-fit:cover;">':'';
+            return '<span class="attendee-chip" onclick="window.location.href=\'profile.html?user='+encodeURIComponent(a.id)+'\'">'+av+' @'+escHtml(a.tag_name)+' '+(a.country_flag||'')+'</span>';
+        }).join('')+'</div>';
+    }
+    var body=(e.image?'<img class="event-detail-img" src="'+e.image+'">':'')+
+        '<div style="font-size:0.8rem;color:var(--text-muted);">'+ds+' · 📍 '+escHtml(e.location||'TBA')+'</div>'+
+        (e.description?'<p style="margin:8px 0;font-size:0.85rem;line-height:1.4;">'+escHtml(e.description)+'</p>':'')+
+        ownerRow(e.creator_avatar, e.tag_name, e.user_id, e.creator_is_registered)+
+        attHtml+
+        '<div class="modal-buttons" style="margin-top:10px;">'+
+            '<button class="btn-save" onclick="rsvp(\''+e.id+'\')">'+(going?'✅ Going':'🎟️ Attend')+'</button>'+
+            '<button class="btn-cancel" onclick="shareEvent(\''+e.id+'\')">🔗 Share</button>'+
+            (e.user_id===currentUser.id?'<button class="btn-cancel" style="border-color:var(--danger);color:var(--danger);" onclick="deleteEvent(\''+e.id+'\')">🗑️ Delete</button>':'')+
+        '</div>';
+    document.getElementById('eventDetailTitle').textContent=e.title;
+    document.getElementById('eventDetailBody').innerHTML=body;
+    document.getElementById('eventDetailModal').classList.add('active');
+}
+function openEventModal(){
     document.getElementById('ename').value='';
     document.getElementById('edesc').value='';
-    var d = new Date(); d.setDate(d.getDate()+1); d.setHours(18,0,0,0);
-    document.getElementById('edate').value = d.toISOString().slice(0,16);
+    var d=new Date(); d.setDate(d.getDate()+1); d.setHours(18,0,0,0);
+    document.getElementById('edate').value=d.toISOString().slice(0,16);
     document.getElementById('eloc').value='';
     document.getElementById('evis').value='public';
     document.getElementById('eimage').value='';
     document.getElementById('eventModal').classList.add('active');
     document.getElementById('ename').focus();
 }
-
-function createEvent() {
-    var title = document.getElementById('ename').value.trim();
-    if (!title) { showToast('Enter event name'); return; }
-    var date = document.getElementById('edate').value;
-    if (!date) { showToast('Pick a date'); return; }
-    var isoDate = new Date(date).toISOString();
-    var fd = new FormData();
-    fd.append('userId', currentUser.id);
-    fd.append('title', title);
-    fd.append('description', document.getElementById('edesc').value.trim());
-    fd.append('eventDate', isoDate);
-    fd.append('location', document.getElementById('eloc').value.trim());
-    fd.append('visibility', document.getElementById('evis').value);
-    var file = document.getElementById('eimage').files[0];
-    if (file) fd.append('image', file);
-    fetch(API_BASE + '/events', { method:'POST', body: fd })
-        .then(function(r){return r.json();})
-        .then(function(result){ if (result.success) { document.getElementById('eventModal').classList.remove('active'); loadEvents(); showToast('Event created! 🎫'); } else showToast(result.error || 'Failed'); })
-        .catch(function(){ showToast('Network error'); });
+function createEvent(){
+    var title=document.getElementById('ename').value.trim(); if(!title){showToast('Enter event name');return;}
+    var date=document.getElementById('edate').value; if(!date){showToast('Pick a date');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',title);
+    fd.append('description',document.getElementById('edesc').value.trim());
+    fd.append('eventDate',new Date(date).toISOString());
+    fd.append('location',document.getElementById('eloc').value.trim());
+    fd.append('visibility',document.getElementById('evis').value);
+    var f=document.getElementById('eimage').files[0]; if(f) fd.append('image',f);
+    fetch(API_BASE+'/events',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('eventModal').classList.remove('active'); loadEvents(); showToast('Event created! 🎫'); }
+        else showToast(res.error||'Failed');
+    });
 }
-
-function loadEvents() {
-    fetch(API_BASE + '/events?userId=' + encodeURIComponent(currentUser.id))
-        .then(function(r){return r.json();})
-        .then(function(result){
-            var container = document.getElementById('eventsList');
-            if (!result.success || !result.events || !result.events.length) {
-                container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">No upcoming events. Create one!</div>';
-                return;
-            }
-            container.innerHTML = result.events.map(function(e) {
-                var going = e.attendees && e.attendees.indexOf(currentUser.id) > -1;
-                var d = new Date(e.event_date); if (isNaN(d.getTime())) d = new Date();
-                var ds = d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-                var ts = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-                var isOwner = e.user_id === currentUser.id;
-                var visBadge = e.visibility === 'friends' ? '<span class="visibility-badge vis-friends">👫 Friends</span>' : '<span class="visibility-badge vis-public">🌍 Public</span>';
-                var img = e.image ? '<img class="event-img" src="' + e.image + '" alt="">' : '<div class="event-img">🎫</div>';
-
-                var creatorLine = '<div class="creator-line">Created by <span onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(e.user_id) + '\'">@' + escHtml(e.tag_name || 'unknown') + '</span></div>';
-
-                var attendeeList = '';
-                if (e.attendee_details && e.attendee_details.length) {
-                    attendeeList = '<div class="attendees-list"><span class="label">🎟️ Going:</span>' +
-                        e.attendee_details.map(function(a) {
-                            var av = a.avatar ? '<img src="' + a.avatar + '">' : escHtml((a.tag_name || '?')[0].toUpperCase());
-                            return '<span class="attendee-chip" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(a.id) + '\'">' +
-                                '<span class="attendee-av">' + av + '</span>' +
-                                '<span>@' + escHtml(a.tag_name) + '</span>' +
-                                (a.country_flag || '') +
-                            '</span>';
-                        }).join('') +
-                    '</div>';
-                }
-
-                var actions = '<button class="event-btn btn-share" onclick="shareEvent(\'' + e.id + '\')">🔗 Share</button>';
-                if (isOwner) actions += '<button class="event-btn btn-delete" onclick="deleteEvent(\'' + e.id + '\')">🗑️ Delete</button>';
-
-                return '<div class="event-card" data-event-id="' + e.id + '">' + img +
-                    '<div class="event-body">' +
-                        '<div class="event-title">' + escHtml(e.title) + visBadge + '</div>' +
-                        creatorLine +
-                        (e.description ? '<div class="event-desc">' + escHtml(e.description) + '</div>' : '') +
-                        '<div class="event-meta"><span>📅 ' + ds + '</span><span>🕐 ' + ts + '</span><span>📍 ' + escHtml(e.location || 'TBA') + '</span></div>' +
-                        attendeeList +
-                        '<div class="event-foot"><span class="event-count">🎟️ ' + (e.attendee_count || 0) + ' attending</span>' +
-                        '<div class="event-actions"><button class="btn-rsvp ' + (going ? 'btn-going' : 'btn-attend') + '" onclick="rsvp(\'' + e.id + '\')">' + (going ? '✅ Going' : '🎟️ Attend') + '</button>' + actions + '</div></div>' +
-                    '</div>' +
-                '</div>';
-            }).join('');
-            if (pendingEventId) {
-                var el = document.querySelector('[data-event-id="' + pendingEventId + '"]');
-                if (el) { el.classList.add('highlight'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-                pendingEventId = null;
-            }
-        });
+function rsvp(eventId){
+    fetch(API_BASE+'/events/'+eventId+'/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){
+            showToast(res.going?'See you there! 🎉':'RSVP cancelled');
+            fetch(API_BASE+'/events?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(r2=>{
+                allEvents=(r2.success&&r2.events)?r2.events:[]; renderEvents();
+                if(activeEventId) openEventDetail(activeEventId);
+            });
+        }
+    });
 }
-
-function rsvp(eventId) {
-    fetch(API_BASE + '/events/' + eventId + '/rsvp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
-        .then(function(r){return r.json();})
-        .then(function(result){ if (result.success) { loadEvents(); showToast(result.going ? 'See you there! 🎉' : 'RSVP cancelled'); } });
+function deleteEvent(eventId){
+    if(!confirm('Delete this event?')) return;
+    fetch(API_BASE+'/events/'+eventId,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('eventDetailModal').classList.remove('active'); loadEvents(); showToast('Event deleted 🗑️'); }
+        else showToast(res.error||'Cannot delete');
+    });
 }
-
-function deleteEvent(eventId) {
-    if (!confirm('Delete this event?')) return;
-    fetch(API_BASE + '/events/' + eventId, { method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id }) })
-        .then(function(r){return r.json();})
-        .then(function(result){ if (result.success) { loadEvents(); showToast('Event deleted 🗑️'); } else showToast(result.error || 'Cannot delete'); });
-}
-
-function shareEvent(eventId) {
-    var url = window.location.origin + '/e/' + eventId;
-    if (navigator.share) navigator.share({ title:'Muse Event', url:url });
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Event link copied!'); });
+function shareEvent(eventId){
+    var url=location.origin+'/e/'+eventId;
+    if(navigator.share) navigator.share({title:'Muse Event',url:url});
+    else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>showToast('Event link copied!'));
     else showToast(url);
 }
-
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
-
-window.rsvp = rsvp; window.deleteEvent = deleteEvent; window.shareEvent = shareEvent;
+function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',3000); }
+function debounce(fn,ms){ var t; return function(){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,arguments),ms); }; }
+window.openEventDetail=openEventDetail; window.rsvp=rsvp; window.deleteEvent=deleteEvent; window.shareEvent=shareEvent;
 </script>
 <script src="i18n.js"></script>
+<script src="legal.js"></script>
 </body>
 </html>
