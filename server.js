@@ -1491,10 +1491,14 @@ async function startServer() {
     });
 
     connectDB()
-        .then(() => {
-            if (db) console.log('✅ MongoDB ready');
+            connectDB()
+        .then(async () => {
+            if (db) {
+                console.log('✅ MongoDB ready');
                 try { await ensureMuseTeamUser(); } catch (e) { console.warn('Muse team init:', e.message); }
-            else console.warn('⚠️  Server running WITHOUT DB — check MONGO_URI and Atlas Network Access (allow 0.0.0.0/0)');
+            } else {
+                console.warn('⚠️  Server running WITHOUT DB — check MONGO_URI and Atlas Network Access (allow 0.0.0.0/0)');
+            }
         })
         .catch(err => console.error('DB init error:', err));
 }
