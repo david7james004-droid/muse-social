@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { MongoClient } = require('mongodb');
 const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
+
 if (process.env.SENTRY_DSN) {
     try {
         const Sentry = require('@sentry/node');
@@ -20,6 +21,9 @@ if (process.env.SENTRY_DSN) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+process.on('unhandledRejection', (reason) => console.error('Unhandled rejection:', reason));
+process.on('uncaughtException', (err) => console.error('Uncaught exception:', err));
+
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
@@ -27,17 +31,36 @@ cloudinary.config({
     secure: true
 });
 
-const MODERATION_WEBHOOK_URL = process.env.MODERATION_WEBHOOK_URL || 'https://muse-social.app/api/webhook/moderation';
-const UPLOAD_PRESET = 'moderated uploads';
+const RENDER_URL = process.env.RENDER_EXTERNAL_URL || 'https://muse-social.app';
+const MODERATION_WEBHOOK_URL = process.env.MODERATION_WEBHOOK_URL || (RENDER_URL + '/api/webhook/moderation');
+const UPLOAD_PRESET = process.env.CLOUDINARY_UPLOAD_PRESET || 'moderated_uploads';
 
-function uploadToCloudinary(fileBuffer, folder, resourceType) {
+function rawCloudinaryUpload(fileBuffer, opts) {
     return new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-            { upload_preset: UPLOAD_PRESET, folder: folder, resource_type: resourceType || 'auto', notification_url: MODERATION_WEBHOOK_URL },
-            (error, result) => { if (error) return reject(error); resolve(result); }
-        );
+        const stream = cloudinary.uploader.upload_stream(opts, (error, result) => {
+            if (error) return reject(error);
+            resolve(result);
+        });
         stream.end(fileBuffer);
     });
+}
+
+async function uploadToCloudinary(fileBuffer, folder, resourceType) {
+    const base = {
+        folder: folder,
+        resource_type: resourceType || 'auto',
+        notification_url: MODERATION_WEBHOOK_URL
+    };
+    try {
+        return await rawCloudinaryUpload(fileBuffer, Object.assign({}, base, { upload_preset: UPLOAD_PRESET }));
+    } catch (err) {
+        const msg = String((err && err.message) || '');
+        if (/preset/i.test(msg)) {
+            console.warn('⚠️ Upload preset "' + UPLOAD_PRESET + '" rejected (' + msg + '). Retrying WITHOUT preset (uploads will not be moderated until preset exists).');
+            return await rawCloudinaryUpload(fileBuffer, base);
+        }
+        throw err;
+    }
 }
 
 function uploadAudioToCloudinary(fileBuffer, mimetype) {
@@ -57,7 +80,7 @@ let db;
 async function connectDB() {
     if (!MONGO_URI) { console.error('❌ MONGO_URI env var missing. Set it in Render → Environment.'); return null; }
     try {
-        const client = new MongoClient(MONGO_URI);
+        const client = new MongoClient(MONGO_URI, { serverSelectionTimeoutMS: 8000 });
         await client.connect();
         db = client.db(DB_NAME);
         console.log('✅ MongoDB connected!');
@@ -320,7 +343,6 @@ app.post('/api/auth/from-local', async (req, res) => {
         var id = (req.body && req.body.id) || '';
         if (!id) return res.json({ success: false, error: 'Missing id' });
 
-        // Already logged in with a valid session cookie for this user — allow
         if (req.authUserId && req.authUserId === id && req.authUser) {
             return res.json({ success: true, user: { id: req.authUser.id, tag_name: req.authUser.tag_name, is_registered: reg(req.authUser) } });
         }
@@ -329,7 +351,6 @@ app.post('/api/auth/from-local', async (req, res) => {
         if (!u) return res.json({ success: false, error: 'User not found' });
         if (u.blocked) return res.json({ success: false, error: 'Account blocked' });
 
-        // Registered accounts must sign in with password
         if (u.password_hash && u.password_hash.length > 0) {
             return res.json({ success: false, needs_login: true });
         }
@@ -391,7 +412,7 @@ app.get('/api/posts', async (req, res) => {
             const fships = await col('friends').find({ $or: [{ user_id: req.authUserId }, { friend_id: req.authUserId }], status: 'accepted' }).toArray();
             const ids = fships.map(f => f.user_id === req.authUserId ? f.friend_id : f.user_id); ids.push(req.authUserId);
             query.user_id = { $in: ids };
-               } else if (authorId) {
+        } else if (authorId) {
             query.user_id = authorId;
             const viewer = req.authUserId;
             let isFriendOrSelf = (viewer === authorId);
@@ -593,7 +614,7 @@ app.get('/api/profile/:userId', async (req, res) => {
 app.post('/api/profile/update', withUpload(upload.single('avatar')), async (req, res) => {
     try {
         if(!db) return res.json({ success:false, error:'Database not connected' });
-                const { userId, bio, tagName, countryFlag, country, email, phone, memorableWord, privateProfile }=req.body;
+        const { userId, bio, tagName, countryFlag, country, email, phone, memorableWord, privateProfile }=req.body;
         const update={ is_registered:true };
         if (privateProfile!==undefined) update.private_profile = (privateProfile === true || privateProfile === 'true');
         if (req.file) { const r=await uploadToCloudinary(req.file.buffer,'muse-social/avatars'); update.avatar=r.secure_url; }
@@ -606,7 +627,7 @@ app.post('/api/profile/update', withUpload(upload.single('avatar')), async (req,
         if (memorableWord!==undefined) update.memorable_word=memorableWord;
         await col('users').updateOne({ id:userId },{ $set:update });
         const u=await col('users').findOne({ id:userId });
-                res.json({ success:true, user:{ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', bio:u.bio||'', country:u.country||'', country_flag:u.country_flag||'', muse_coins:u.muse_coins||0, email:u.email||'', phone:u.phone||'', memorable_word:u.memorable_word||'', is_registered:reg(u), private_profile: !!u.private_profile } });
+        res.json({ success:true, user:{ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', bio:u.bio||'', country:u.country||'', country_flag:u.country_flag||'', muse_coins:u.muse_coins||0, email:u.email||'', phone:u.phone||'', memorable_word:u.memorable_word||'', is_registered:reg(u), private_profile: !!u.private_profile } });
     } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
@@ -1168,6 +1189,9 @@ app.post('/api/account/delete', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; await col('posts').deleteMany({ user_id:userId }); await col('likes').deleteMany({ user_id:userId }); await col('comments').deleteMany({ user_id:userId }); await col('friends').deleteMany({ $or:[{ user_id:userId },{ friend_id:userId }] }); await col('messages').deleteMany({ $or:[{ sender_id:userId },{ receiver_id:userId }] }); await col('notifications').deleteMany({ user_id:userId }); await col('bookmarks').deleteMany({ user_id:userId }); await col('users').deleteOne({ id:userId }); await col('sessions').deleteMany({ user_id:userId }); clearSessionCookie(res); res.json({ success:true }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
+// ===== HEALTH CHECK (before catch-all!) =====
+app.get('/health', (req, res) => res.status(200).json({ ok: true, db_connected: !!db }));
+
 // ===== REDIRECTS / PAGES =====
 app.get('/p/:postId', (req, res) => res.redirect('/post.html?id=' + encodeURIComponent(req.params.postId)));
 app.get('/u/:tagName', (req, res) => res.redirect('/profile.html?user=' + encodeURIComponent(req.params.tagName)));
@@ -1181,12 +1205,21 @@ app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.ht
 
 async function startServer() {
     if (!ADMIN_KEY) console.warn('⚠️ ADMIN_KEY env missing — admin panel will stay locked.');
-    await connectDB();
+
+    // Listen FIRST so Render's health check passes even if MongoDB is slow
     app.listen(PORT, () => {
         console.log('');
         console.log('🎭  MUSE SOCIAL MEDIA SERVER');
         console.log('    Port: ' + PORT + ' | MongoDB Atlas | Cloudinary Moderation');
         console.log('');
     });
+
+    connectDB()
+        .then(() => {
+            if (db) console.log('✅ MongoDB ready');
+            else console.warn('⚠️  Server running WITHOUT DB — check MONGO_URI and Atlas Network Access (allow 0.0.0.0/0)');
+        })
+        .catch(err => console.error('DB init error:', err));
 }
+
 startServer();
