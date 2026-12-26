@@ -4,441 +4,223 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <title>Admin | Muse</title>
+    <title>Register | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <style>
-        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--warning:#FFA726;--radius:16px;--radius-sm:8px;}
         *{margin:0;padding:0;box-sizing:border-box;}
-        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:80px;}
-        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
-        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-darker);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,215,0,0.3);height:50px;}
-        .muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
-        .nav-logo-icon{width:38px;height:38px;}
-        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--gold);}
-        .admin-badge{background:var(--danger);color:#fff;padding:4px 10px;border-radius:12px;font-size:0.65rem;font-weight:700;}
-        .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 16px;}
-        .stat-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:14px;text-align:center;}
-        .stat-value{font-size:1.6rem;font-weight:700;color:var(--accent);}.stat-label{font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;}
-        .admin-tabs{display:flex;gap:4px;padding:0 16px;margin-bottom:10px;overflow-x:auto;}
-        .admin-tab{padding:7px 12px;background:rgba(255,255,255,0.04);border:1px solid #555;border-radius:20px;color:var(--text-muted);cursor:pointer;font-size:0.72rem;white-space:nowrap;font-family:inherit;}
-        .admin-tab.active{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600;}
-        .admin-panel{padding:0 16px;display:none;}.admin-panel.active{display:block;}
-        .admin-search{padding:0 16px 10px;}.admin-search input{width:100%;padding:9px 14px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:25px;color:#fff;font-family:inherit;outline:none;}
-        .user-table{width:100%;border-collapse:collapse;font-size:0.75rem;}
-        .user-table th{text-align:left;padding:8px 6px;color:var(--accent);font-size:0.65rem;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.1);}
-        .user-table td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.03);}
-        .user-av{width:26px;height:26px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:bold;color:#000;font-size:0.65rem;margin-right:6px;vertical-align:middle;overflow:hidden;}
-        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
-        .action-btn{padding:4px 9px;border-radius:12px;border:none;cursor:pointer;font-size:0.65rem;font-weight:600;font-family:inherit;margin:1px;text-decoration:none;display:inline-block;}
-        .btn-block{background:var(--danger);color:#fff;}.btn-unblock{background:var(--success);color:#fff;}.btn-reset{background:var(--warning);color:#000;}.btn-delete{background:var(--danger);color:#fff;}.btn-view{background:var(--accent);color:#000;}
-        .dispute-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;border-left:3px solid var(--warning);}
-        .dispute-card.resolved{border-left-color:var(--success);opacity:0.7;}
-        .dispute-header{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;}
-        .dispute-reporter{color:var(--accent);font-weight:600;font-size:0.8rem;}
-        .dispute-status{font-size:0.65rem;padding:2px 8px;border-radius:10px;}
-        .status-pending{background:rgba(255,167,38,0.2);color:var(--warning);}.status-resolved{background:rgba(76,175,80,0.2);color:var(--success);}.status-dismissed{background:rgba(255,107,107,0.2);color:var(--danger);}
-        .dispute-text{font-size:0.8rem;margin-bottom:8px;line-height:1.4;}
-        .dispute-actions{display:flex;gap:6px;flex-wrap:wrap;}
-        .empty-state{text-align:center;padding:30px;color:var(--text-muted);}
-        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
-        .modal-overlay.active{display:flex;}
-        .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
-        .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
-        .modal-buttons{display:flex;gap:8px;margin-top:12px;}
-        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
-        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
-        #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
-        .admin-gate{position:fixed;inset:0;background:#606060;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;}
-        .gate-box{background:#404040;border-radius:16px;padding:24px;width:100%;max-width:360px;text-align:center;}
-        .gate-box h2{color:#ADD8E6;margin-bottom:8px;}.gate-box p{color:#999;font-size:0.85rem;margin-bottom:16px;}
-        .gate-box input{width:100%;padding:12px;border:2px solid #666;border-radius:12px;background:rgba(255,255,255,0.08);color:#fff;outline:none;margin-bottom:10px;font-family:inherit;}
-        .gate-btn{width:100%;padding:12px;background:#ADD8E6;color:#000;border:none;border-radius:25px;font-weight:600;cursor:pointer;font-family:inherit;}
-        .gate-back{display:block;margin-top:14px;color:#999;font-size:0.8rem;text-decoration:none;}
+        body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#808080;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:20px 0;}
+        .container{text-align:center;padding:2rem;max-width:420px;width:100%;}
+        .logo-circle{width:120px;height:120px;margin:0 auto 1rem;filter:drop-shadow(0 0 20px rgba(255,215,0,0.6));animation:float 3s ease-in-out infinite;}
+        @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+        .app-title{font-family:'Arial',sans-serif;font-size:2rem;font-weight:300;color:#ADD8E6;letter-spacing:4px;margin-bottom:0.25rem;}
+        .company-branding{display:flex;flex-direction:column;align-items:center;margin-bottom:1.5rem;}
+        .amusement{font-size:1rem;color:#FFFFFF;letter-spacing:2px;text-transform:uppercase;}
+        .inc{font-size:0.7rem;color:#D3D3D3;letter-spacing:3px;text-transform:uppercase;}
+        .form-box{background:rgba(0,0,0,0.2);border-radius:16px;padding:1.5rem;margin-bottom:1rem;text-align:left;}
+        .form-box h3{color:#ADD8E6;margin-bottom:1rem;font-size:1rem;text-align:center;}
+        .input-group{margin-bottom:0.75rem;}
+        .input-group label{display:block;color:#ccc;font-size:0.75rem;margin-bottom:4px;padding-left:10px;}
+        .input-group input,.input-group select{width:100%;padding:0.75rem 1rem;border:2px solid #666;border-radius:25px;background:rgba(255,255,255,0.08);color:white;font-size:0.95rem;font-family:inherit;outline:none;box-sizing:border-box;}
+        .input-group input:focus,.input-group select:focus{border-color:#ADD8E6;}
+        .input-group input::placeholder{color:#999;}
+        .input-group select option{background:#404040;color:#fff;}
+        .input-row{display:flex;gap:0.5rem;}.input-row .input-group{flex:1;}
+        .phone-row{display:flex;gap:0.5rem;align-items:stretch;}
+        .phone-row .code-select{flex:0 0 130px;padding:0.75rem 0.5rem;border:2px solid #666;border-radius:25px;background:rgba(255,255,255,0.08);color:white;font-size:0.95rem;font-family:inherit;outline:none;box-sizing:border-box;}
+        .phone-row .code-select:focus{border-color:#ADD8E6;}
+        .phone-row .code-select option{background:#404040;color:#fff;}
+        .phone-row .phone-input{flex:1;padding:0.75rem 1rem;border:2px solid #666;border-radius:25px;background:rgba(255,255,255,0.08);color:white;font-size:0.95rem;font-family:inherit;outline:none;box-sizing:border-box;min-width:0;}
+        .phone-row .phone-input:focus{border-color:#ADD8E6;}
+        .phone-row .phone-input::placeholder{color:#999;}
+        .btn-register{width:100%;padding:0.9rem;border:none;border-radius:50px;background:#ADD8E6;color:#000;font-size:1.1rem;font-weight:600;cursor:pointer;letter-spacing:1px;text-transform:uppercase;font-family:inherit;}
+        .btn-register:hover{background:#9EC5D6;}.btn-register:disabled{opacity:0.6;cursor:not-allowed;}
+        .error-msg{color:#FF6B6B;font-size:0.8rem;margin-top:0.5rem;display:none;text-align:center;}
+        .success-msg{color:#4CAF50;font-size:0.8rem;margin-top:0.5rem;display:none;text-align:center;}
+        .login-link{color:#999;font-size:0.85rem;margin-top:1rem;}
+        .login-link a{color:#ADD8E6;text-decoration:none;font-weight:600;}
+        .footer-text{font-size:0.7rem;color:#999;margin-top:1rem;}
+        .terms-row{display:flex;gap:8px;align-items:flex-start;color:#ccc;font-size:0.78rem;text-align:left;margin:10px 0 4px;}
+        .terms-row input{width:16px;height:16px;margin-top:2px;cursor:pointer;flex-shrink:0;}
+        .terms-row a{color:#ADD8E6;text-decoration:underline;}
+        .loading-spinner{display:none;width:20px;height:20px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto;}
+        @keyframes spin{to{transform:rotate(360deg);}}
+        .password-strength{height:4px;background:#333;border-radius:2px;margin-top:4px;overflow:hidden;}
+        .password-strength-fill{height:100%;width:0%;transition:width 0.3s,background 0.3s;}
     </style>
 </head>
 <body>
-<div class="admin-gate" id="adminGate">
-    <div class="gate-box">
-        <h2>🔒 Admin Access</h2>
-        <p>Enter the admin key to open the dashboard.</p>
-        <input type="password" id="gatePassword" placeholder="Admin key" autocomplete="off">
-        <p id="gateError" style="color:#FF6B6B;display:none;"></p>
-        <button class="gate-btn" id="gateUnlockBtn">Unlock Dashboard</button>
-        <a href="centre.html" class="gate-back">← Back to Centre</a>
+    <div class="container">
+        <div class="logo-circle">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><filter id="ys"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#FFD700" flood-opacity="0.8"/></filter></defs><circle cx="100" cy="100" r="95" fill="#000" filter="url(#ys)"/><text x="100" y="115" text-anchor="middle" font-family="Arial" font-weight="300" font-size="110" fill="#ADD8E6" letter-spacing="-2">M</text><path id="cp" d="M 30 145 A 65 65 0 0 0 170 145" fill="transparent"/><text font-family="Arial" font-size="12" fill="#ADD8E6"><textPath href="#cp" startOffset="50%" text-anchor="middle">Muse Social Media 2026</textPath></text></svg>
+        </div>
+        <h1 class="app-title">Muse</h1>
+        <div class="company-branding"><span class="amusement">Amusement</span><span class="inc">Inc.</span></div>
+        <div class="form-box">
+            <h3>Create Your Account</h3>
+            <div class="input-group"><input type="text" id="regTagName" placeholder="Choose a Tag Name" maxlength="30" autocomplete="off"></div>
+            <div class="input-group"><input type="email" id="regEmail" placeholder="Email Address" autocomplete="email"></div>
+            <div class="input-group">
+                <label>📞 Phone number with country calling code</label>
+                <div class="phone-row">
+                    <select id="regCallingCode" class="code-select" aria-label="Country calling code"></select>
+                    <input type="tel" id="regPhone" class="phone-input" placeholder="801 234 5678" autocomplete="tel">
+                </div>
+            </div>
+            <div class="input-group"><input type="password" id="regPassword" placeholder="Create Password" maxlength="50"><div class="password-strength"><div class="password-strength-fill" id="passwordStrength"></div></div></div>
+            <div class="input-group"><input type="password" id="regConfirmPassword" placeholder="Confirm Password" maxlength="50"></div>
+            <div class="input-group"><input type="text" id="regMemorable" placeholder="Memorable Word (for account recovery)" maxlength="50" autocomplete="off"></div>
+            <div class="input-group"><select id="regCountry"><option value="">🌍 Select Country</option></select></div>
+            <div class="input-row"><div class="input-group"><input type="number" id="regAge" placeholder="Age" min="13" max="120"></div></div>
+            <label class="terms-row">
+                <input type="checkbox" id="agreeTerms">
+                <span>I have read and agree to the <a href="terms.html" target="_blank">Terms of Service</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</span>
+            </label>
+            <p class="error-msg" id="regError"></p>
+            <p class="success-msg" id="regSuccess">Account created! Redirecting...</p>
+            <button class="btn-register" id="btnRegister" style="margin-top:8px;"><span id="regText">Create Account</span><div class="loading-spinner" id="regSpinner"></div></button>
+        </div>
+        <p class="login-link">Already have an account? <a href="login.html">Sign In</a></p>
+        <p class="login-link"><a href="index.html">← Skip for now</a></p>
+        <p class="footer-text">&copy; 2026 Muse Social-Media by Amusement Inc. · <a href="terms.html" style="color:#ADD8E6;">Terms</a> · <a href="privacy.html" style="color:#ADD8E6;">Privacy</a></p>
     </div>
-</div>
 
-<div class="app-container" id="appContainer" style="display:none;">
-    <header class="top-nav">
-        <div class="nav-left"><button class="muse-menu-btn" onclick="location.href='centre.html'"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-size="20" fill="#ADD8E6">M</text></svg></button></div>
-        <div class="nav-center"><h1 class="page-title">🛡️ Admin Panel</h1></div>
-        <div class="nav-right"><span class="admin-badge">ADMIN</span></div>
-    </header>
+    <script src="countries.js"></script>
+    <script>
+        var API_BASE='/api';
 
-    <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value" id="statUsers">0</div><div class="stat-label">Users</div></div>
-        <div class="stat-card"><div class="stat-value" id="statPosts">0</div><div class="stat-label">Posts</div></div>
-        <div class="stat-card"><div class="stat-value" id="statDisputes">0</div><div class="stat-label">Open Disputes</div></div>
-        <div class="stat-card"><div class="stat-value" id="statToday">0</div><div class="stat-label">Active Today</div></div>
-    </div>
+        // ===== CALLING CODE LIST =====
+        var CALLING_CODES = [
+            {code:'+1',   label:'🇺🇸 US +1',         aliases:['United States','USA','US','Canada','CA']},
+            {code:'+44',  label:'🇬🇧 UK +44',         aliases:['United Kingdom','UK','GB','England','Scotland','Wales']},
+            {code:'+234', label:'🇳🇬 Nigeria +234',   aliases:['Nigeria','NG']},
+            {code:'+27',  label:'🇿🇦 S. Africa +27',  aliases:['South Africa','ZA']},
+            {code:'+254', label:'🇰🇪 Kenya +254',     aliases:['Kenya','KE']},
+            {code:'+233', label:'🇬🇭 Ghana +233',     aliases:['Ghana','GH']},
+            {code:'+91',  label:'🇮🇳 India +91',      aliases:['India','IN']},
+            {code:'+86',  label:'🇨🇳 China +86',      aliases:['China','CN']},
+            {code:'+81',  label:'🇯🇵 Japan +81',      aliases:['Japan','JP']},
+            {code:'+82',  label:'🇰🇷 S. Korea +82',   aliases:['South Korea','Korea','KR']},
+            {code:'+61',  label:'🇦🇺 Australia +61',  aliases:['Australia','AU']},
+            {code:'+64',  label:'🇳🇿 New Zealand +64',aliases:['New Zealand','NZ']},
+            {code:'+49',  label:'🇩🇪 Germany +49',    aliases:['Germany','DE']},
+            {code:'+33',  label:'🇫🇷 France +33',     aliases:['France','FR']},
+            {code:'+39',  label:'🇮🇹 Italy +39',      aliases:['Italy','IT']},
+            {code:'+34',  label:'🇪🇸 Spain +34',      aliases:['Spain','ES']},
+            {code:'+31',  label:'🇳🇱 Netherlands +31',aliases:['Netherlands','NL']},
+            {code:'+32',  label:'🇧🇪 Belgium +32',    aliases:['Belgium','BE']},
+            {code:'+41',  label:'🇨🇭 Switzerland +41',aliases:['Switzerland','CH']},
+            {code:'+46',  label:'🇸🇪 Sweden +46',     aliases:['Sweden','SE']},
+            {code:'+47',  label:'🇳🇴 Norway +47',     aliases:['Norway','NO']},
+            {code:'+45',  label:'🇩🇰 Denmark +45',    aliases:['Denmark','DK']},
+            {code:'+353', label:'🇮🇪 Ireland +353',   aliases:['Ireland','IE']},
+            {code:'+351', label:'🇵🇹 Portugal +351',  aliases:['Portugal','PT']},
+            {code:'+48',  label:'🇵🇱 Poland +48',     aliases:['Poland','PL']},
+            {code:'+7',   label:'🇷🇺 Russia +7',      aliases:['Russia','RU']},
+            {code:'+90',  label:'🇹🇷 Turkey +90',     aliases:['Turkey','TR']},
+            {code:'+971', label:'🇦🇪 UAE +971',       aliases:['United Arab Emirates','UAE','AE']},
+            {code:'+966', label:'🇸🇦 Saudi Arabia +966',aliases:['Saudi Arabia','SA']},
+            {code:'+20',  label:'🇪🇬 Egypt +20',      aliases:['Egypt','EG']},
+            {code:'+212', label:'🇲🇦 Morocco +212',   aliases:['Morocco','MA']},
+            {code:'+62',  label:'🇮🇩 Indonesia +62',  aliases:['Indonesia','ID']},
+            {code:'+63',  label:'🇵🇭 Philippines +63',aliases:['Philippines','PH']},
+            {code:'+60',  label:'🇲🇾 Malaysia +60',   aliases:['Malaysia','MY']},
+            {code:'+65',  label:'🇸🇬 Singapore +65',  aliases:['Singapore','SG']},
+            {code:'+66',  label:'🇹🇭 Thailand +66',   aliases:['Thailand','TH']},
+            {code:'+84',  label:'🇻🇳 Vietnam +84',    aliases:['Vietnam','VN']},
+            {code:'+92',  label:'🇵🇰 Pakistan +92',   aliases:['Pakistan','PK']},
+            {code:'+880', label:'🇧🇩 Bangladesh +880',aliases:['Bangladesh','BD']},
+            {code:'+55',  label:'🇧🇷 Brazil +55',     aliases:['Brazil','BR']},
+            {code:'+52',  label:'🇲🇽 Mexico +52',     aliases:['Mexico','MX']},
+            {code:'+54',  label:'🇦🇷 Argentina +54',  aliases:['Argentina','AR']},
+            {code:'+57',  label:'🇨🇴 Colombia +57',   aliases:['Colombia','CO']},
+            {code:'+56',  label:'🇨🇱 Chile +56',      aliases:['Chile','CL']},
+            {code:'+51',  label:'🇵🇪 Peru +51',       aliases:['Peru','PE']}
+        ];
 
-    <div class="admin-tabs">
-        <button class="admin-tab active" data-panel="users">👥 Users</button>
-        <button class="admin-tab" data-panel="disputes">⚠️ Disputes</button>
-        <button class="admin-tab" data-panel="activity">📊 Activity</button>
-        <button class="admin-tab" data-panel="posts-panel">📝 Posts</button>
-        <button class="admin-tab" data-panel="groups">👥 Groups</button>
-        <button class="admin-tab" data-panel="events">🎫 Events</button>
-        <button class="admin-tab" data-panel="polls">📊 Polls</button>
-        <button class="admin-tab" data-panel="shops">🛍️ Shops</button>
-        <button class="admin-tab" data-panel="channels">📺 Channels</button>
-        <button class="admin-tab" data-panel="password-resets">🔑 Resets</button>
-    </div>
-    <div class="admin-search"><input type="text" id="adminSearch" placeholder="Search users by tag name..."></div>
-
-    <div class="admin-panel active" id="panel-users"><div id="usersList"></div></div>
-    <div class="admin-panel" id="panel-disputes"><div id="disputesList"></div></div>
-    <div class="admin-panel" id="panel-activity"><div id="activityList"></div></div>
-    <div class="admin-panel" id="panel-posts-panel"><div id="postsPanelList"></div></div>
-    <div class="admin-panel" id="panel-groups"><div id="groupsAdminList"></div></div>
-    <div class="admin-panel" id="panel-events"><div id="eventsAdminList"></div></div>
-    <div class="admin-panel" id="panel-polls"><div id="pollsAdminList"></div></div>
-    <div class="admin-panel" id="panel-shops"><div id="shopsAdminList"></div></div>
-    <div class="admin-panel" id="panel-channels"><div id="channelsAdminList"></div></div>
-    <div class="admin-panel" id="panel-password-resets"><div id="passwordResetsList"></div></div>
-</div>
-
-<div class="modal-overlay" id="confirmModal"><div class="modal-box"><h3 id="confirmTitle">Confirm</h3><p id="confirmText" style="color:var(--text-muted);text-align:center;"></p><div class="modal-buttons"><button class="btn-cancel" id="confirmCancel">Cancel</button><button class="btn-save" id="confirmOk" style="background:var(--danger);">Confirm</button></div></div></div>
-<div class="modal-overlay" id="contextModal"><div class="modal-box"><h3 id="contextTitle">Details</h3><div id="contextContent" style="max-height:60vh;overflow-y:auto;font-size:0.8rem;"></div><div class="modal-buttons"><button class="btn-save" id="contextCloseBtn">Close</button></div></div></div>
-<div id="toast"></div>
-
-<script>
-var API_BASE='/api', currentUser=null, adminKey='', allUsers=[], allPosts=[], allGroups=[], allEvents=[], allPolls=[], allResets=[], allShops=[], allChannels=[], pendingAction=null;
-
-document.addEventListener('DOMContentLoaded', function(){
-    var s=localStorage.getItem('muse_user'); if(!s){ location.href='login.html'; return; }
-    currentUser=JSON.parse(s);
-    var saved=sessionStorage.getItem('muse_admin_key');
-    if(saved){
-        verifyKey(saved).then(function(ok){
-            if(ok){ adminKey=saved; unlockDashboard(); }
-            else { sessionStorage.removeItem('muse_admin_key'); showGate(); }
-        });
-    } else showGate();
-});
-
-function showGate(){
-    document.getElementById('adminGate').style.display='flex';
-    document.getElementById('appContainer').style.display='none';
-    document.getElementById('gateUnlockBtn').onclick=tryUnlock;
-    document.getElementById('gatePassword').onkeydown=function(e){ if(e.key==='Enter') tryUnlock(); };
-}
-
-function verifyKey(key){
-    return fetch(API_BASE+'/admin/users', { headers: { 'x-admin-key': key } })
-        .then(function(r){ return r.json(); })
-        .then(function(res){ return !!res.success; })
-        .catch(function(){ return false; });
-}
-
-function tryUnlock(){
-    var val=document.getElementById('gatePassword').value;
-    var err=document.getElementById('gateError');
-    err.style.display='none';
-    if(!val){ err.textContent='Enter the admin key'; err.style.display='block'; return; }
-    var btn=document.getElementById('gateUnlockBtn');
-    btn.disabled=true; btn.textContent='Checking...';
-    verifyKey(val).then(function(ok){
-        btn.disabled=false; btn.textContent='Unlock Dashboard';
-        if(ok){
-            adminKey=val;
-            sessionStorage.setItem('muse_admin_key', val);
-            document.getElementById('gatePassword').value='';
-            unlockDashboard();
-        } else {
-            err.textContent='Incorrect admin key';
-            err.style.display='block';
-            document.getElementById('gatePassword').value='';
-            document.getElementById('gatePassword').focus();
+        function populateCallingCodes(){
+            var sel=document.getElementById('regCallingCode');
+            sel.innerHTML='<option value="">Code</option>'+CALLING_CODES.map(function(c){
+                return '<option value="'+c.code+'">'+c.label+'</option>';
+            }).join('');
         }
-    });
-}
 
-function unlockDashboard(){
-    document.getElementById('adminGate').style.display='none';
-    document.getElementById('appContainer').style.display='block';
-    setupUI();
-    loadAllData();
-}
-
-function setupUI(){
-    document.querySelectorAll('.admin-tab').forEach(function(tab){
-        tab.addEventListener('click', function(){
-            document.querySelectorAll('.admin-tab').forEach(function(x){ x.classList.remove('active'); });
-            this.classList.add('active');
-            document.querySelectorAll('.admin-panel').forEach(function(p){ p.classList.remove('active'); });
-            document.getElementById('panel-'+this.dataset.panel).classList.add('active');
-        });
-    });
-    document.getElementById('adminSearch').addEventListener('input', debounce(function(){ renderUsers(this.value); },250));
-    document.getElementById('confirmCancel').addEventListener('click', function(){ document.getElementById('confirmModal').classList.remove('active'); pendingAction=null; });
-    document.getElementById('confirmOk').addEventListener('click', function(){ if(pendingAction) pendingAction(); document.getElementById('confirmModal').classList.remove('active'); pendingAction=null; });
-    document.getElementById('contextCloseBtn').addEventListener('click', function(){ document.getElementById('contextModal').classList.remove('active'); });
-    document.getElementById('contextModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('active'); });
-}
-
-function loadAllData(){
-    var h={'x-admin-key':adminKey};
-    Promise.all([
-        fetch(API_BASE+'/admin/users',{headers:h}).then(function(r){return r.json();}),
-        fetch(API_BASE+'/admin/posts',{headers:h}).then(function(r){return r.json();}),
-        fetch(API_BASE+'/admin/disputes',{headers:h}).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE+'/admin/password-resets',{headers:h}).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE+'/admin/groups',{headers:h}).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE+'/admin/events',{headers:h}).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE+'/admin/polls',{headers:h}).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE+'/admin/shops',{headers:h}).then(function(r){return r.json();}).catch(function(){return {success:false};}),
-        fetch(API_BASE+'/admin/channels',{headers:h}).then(function(r){return r.json();}).catch(function(){return {success:false};})
-    ]).then(function(rs){
-        if(rs[0].success) allUsers=rs[0].users||[];
-        if(rs[1].success) allPosts=rs[1].posts||[];
-        var disputes=rs[2].success?(rs[2].disputes||[]):[]; allResets=rs[3].success?(rs[3].requests||[]):[];
-        allGroups=rs[4].success?(rs[4].groups||[]):[]; allEvents=rs[5].success?(rs[5].events||[]):[];
-        allPolls=rs[6].success?(rs[6].polls||[]):[]; allShops=rs[7].success?(rs[7].shops||[]):[];
-        allChannels=rs[8].success?(rs[8].channels||[]):[];
-        updateStats(); renderUsers(); renderDisputes(disputes); renderActivity(); renderPostsPanel();
-        renderGroupsAdmin(); renderEventsAdmin(); renderPollsAdmin(); renderShopsAdmin(); renderChannelsAdmin(); renderResets();
-    }).catch(function(){ showToast('Failed to load admin data'); });
-}
-
-function updateStats(){
-    document.getElementById('statUsers').textContent=allUsers.length;
-    document.getElementById('statPosts').textContent=allPosts.length;
-    var t=new Date().toISOString().split('T')[0];
-    document.getElementById('statToday').textContent=allPosts.filter(function(p){return (p.created_at||'').startsWith(t);}).length;
-}
-function userDisplay(uid){ var u=allUsers.find(function(x){return x.id===uid;}); return u?'@'+u.tag_name:'@unknown'; }
-
-function renderUsers(filter){
-    var c=document.getElementById('usersList'), us=allUsers;
-    if(filter) us=us.filter(function(u){return (u.tag_name||'').toLowerCase().includes(filter.toLowerCase());});
-    if(!us.length){ c.innerHTML='<div class="empty-state">No users found</div>'; return; }
-    c.innerHTML='<table class="user-table"><thead><tr><th>User</th><th>Posts</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+us.map(function(u){
-        var pc=allPosts.filter(function(p){return p.user_id===u.id;}).length;
-        var blocked=!!u.blocked;
-        var regFlag=u.is_registered===true||(u.password_hash&&u.password_hash.length>0);
-        var av=u.avatar?'<img src="'+u.avatar+'" style="width:100%;height:100%;object-fit:cover;">':escHtml((u.tag_name||'?')[0].toUpperCase());
-        return '<tr><td><span class="user-av '+(regFlag?'avatar-reg':'')+'">'+av+'</span>@'+escHtml(u.tag_name||'unknown')+(regFlag?' 🟢':'')+'</td><td>'+pc+'</td><td>'+(blocked?'🚫 Blocked':'✅ Active')+'</td><td>'+
-            '<button class="action-btn btn-reset" onclick="resetUserPassword(\''+u.id+'\')">🔑</button>'+
-            (blocked?'<button class="action-btn btn-unblock" onclick="toggleBlockUser(\''+u.id+'\',false)">Unblock</button>':'<button class="action-btn btn-block" onclick="toggleBlockUser(\''+u.id+'\',true)">Block</button>')+
-            '<button class="action-btn btn-delete" onclick="deleteUser(\''+u.id+'\')">🗑️</button></td></tr>';
-    }).join('')+'</tbody></table>';
-}
-
-function renderDisputes(ds){
-    var c=document.getElementById('disputesList');
-    document.getElementById('statDisputes').textContent=ds.filter(function(d){return d.status==='open';}).length;
-    if(!ds.length){ c.innerHTML='<div class="empty-state">No disputes</div>'; return; }
-    c.innerHTML=ds.map(function(d){
-        var sc=d.status==='open'?'status-pending':(d.status==='dismissed'?'status-dismissed':'status-resolved');
-        var sl=d.status==='open'?'⚠️ Open':(d.status==='dismissed'?'✕ Dismissed':'✅ Resolved');
-        var link='';
-        if(d.post_id) link='<div><a href="post.html?id='+d.post_id+'" target="_blank" style="color:var(--accent);font-size:0.75rem;">View reported post →</a></div>';
-        if(d.channel_id) link='<div><a href="channels.html?channel='+d.channel_id+'" target="_blank" style="color:var(--accent);font-size:0.75rem;">View reported channel post →</a></div>';
-        if(d.poll_id) link='<div><a href="polls.html?poll='+d.poll_id+'" target="_blank" style="color:var(--accent);font-size:0.75rem;">View reported poll →</a></div>';
-        var acts='';
-        if(d.status==='open'){
-            if(d.post_id) acts+='<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_post\')">🗑️ Delete Post</button>';
-            if(d.poll_id) acts+='<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_poll\')">🗑️ Delete Poll</button>';
-            if(d.channel_post_id) acts+='<button class="action-btn btn-delete" onclick="resolveDispute(\''+d.id+'\',\'delete_channel_post\')">🗑️ Delete Channel Post</button>';
-            acts+='<button class="action-btn btn-block" onclick="resolveDispute(\''+d.id+'\',\'block\')">🚫 Block User</button><button class="action-btn btn-unblock" onclick="resolveDispute(\''+d.id+'\',\'dismiss\')">✕ Dismiss</button>';
+        function findCallingCode(countryVal){
+            if(!countryVal) return '';
+            var v=String(countryVal).trim().toLowerCase();
+            for(var i=0;i<CALLING_CODES.length;i++){
+                var c=CALLING_CODES[i];
+                for(var j=0;j<c.aliases.length;j++){
+                    if(c.aliases[j].toLowerCase()===v) return c.code;
+                }
+            }
+            return '';
         }
-        return '<div class="dispute-card '+(d.status!=='open'?'resolved':'')+'"><div class="dispute-header"><span class="dispute-reporter">Reporter: @'+escHtml(d.reporter||'unknown')+'</span><span class="dispute-status '+sc+'">'+sl+'</span></div><div class="dispute-text"><strong>Reported:</strong> @'+escHtml(d.reported_user||'unknown')+'<br><strong>Reason:</strong> '+escHtml(d.reason||'No reason')+'</div>'+link+(acts?'<div class="dispute-actions">'+acts+'</div>':'')+'</div>';
-    }).join('');
-}
 
-function renderActivity(){
-    var c=document.getElementById('activityList');
-    var rs=allPosts.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,30);
-    if(!rs.length){ c.innerHTML='<div class="empty-state">No activity</div>'; return; }
-    c.innerHTML=rs.map(function(p){
-        return '<div class="dispute-card"><strong>'+escHtml(userDisplay(p.user_id))+'</strong> posted: "'+escHtml((p.text||'').substring(0,60))+'"</div>';
-    }).join('');
-}
+        document.addEventListener('DOMContentLoaded', function(){
+            if(window.populateCountrySelect) window.populateCountrySelect(document.getElementById('regCountry'), true, '');
+            populateCallingCodes();
+            // Auto-select calling code when country changes
+            document.getElementById('regCountry').addEventListener('change', function(){
+                var code=findCallingCode(this.value);
+                if(code){
+                    document.getElementById('regCallingCode').value=code;
+                    document.getElementById('regPhone').focus();
+                }
+            });
+        });
 
-function renderPostsPanel(){
-    var c=document.getElementById('postsPanelList');
-    var rs=allPosts.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,20);
-    if(!rs.length){ c.innerHTML='<div class="empty-state">No posts</div>'; return; }
-    c.innerHTML=rs.map(function(p){
-        return '<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">'+escHtml(userDisplay(p.user_id))+'</span></div><div class="dispute-text">'+escHtml(p.text||'(No text)')+'</div><div class="dispute-actions"><a href="post.html?id='+p.id+'" target="_blank" class="action-btn btn-view">👁️ View</a><button class="action-btn btn-delete" onclick="deletePost(\''+p.id+'\')">🗑️ Delete</button></div></div>';
-    }).join('');
-}
+        document.getElementById('regPassword').addEventListener('input', function(){
+            var s=0,p=this.value;
+            if(p.length>=4)s+=25; if(p.length>=8)s+=25; if(/[A-Z]/.test(p))s+=25; if(/[0-9]/.test(p)||/[^A-Za-z0-9]/.test(p))s+=25;
+            var f=document.getElementById('passwordStrength'); f.style.width=s+'%';
+            f.style.background=s<=25?'#FF6B6B':s<=50?'#FFD700':s<=75?'#ADD8E6':'#4CAF50';
+        });
 
-function renderGroupsAdmin(){
-    var c=document.getElementById('groupsAdminList');
-    if(!allGroups.length){ c.innerHTML='<div class="empty-state">No groups</div>'; return; }
-    c.innerHTML=allGroups.map(function(g){
-        return '<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">👥 '+escHtml(g.name)+' ('+(g.privacy==='private'?'🔒':'🌍')+')</span></div><div class="dispute-text">Creator: @'+escHtml(g.creator_name)+' · Members: '+g.member_count+' · Requests: '+g.request_count+'</div><div class="dispute-actions"><button class="action-btn btn-view" onclick="openGroupContext(\''+g.id+'\')">🔍 View Context</button><button class="action-btn btn-delete" onclick="deleteAdminGroup(\''+g.id+'\')">🗑️ Delete</button></div></div>';
-    }).join('');
-}
+        document.getElementById('btnRegister').addEventListener('click', async function(){
+            var tagName=document.getElementById('regTagName').value.trim();
+            var email=document.getElementById('regEmail').value.trim();
+            var callingCode=document.getElementById('regCallingCode').value;
+            var phoneRaw=document.getElementById('regPhone').value.trim();
+            var password=document.getElementById('regPassword').value;
+            var confirmPassword=document.getElementById('regConfirmPassword').value;
+            var memorableWord=document.getElementById('regMemorable').value.trim();
+            var age=parseInt(document.getElementById('regAge').value)||null;
+            var countrySelect=document.getElementById('regCountry');
+            var country=countrySelect.value;
+            var selectedOption=countrySelect.options[countrySelect.selectedIndex];
+            var countryFlag=(selectedOption&&selectedOption.dataset&&selectedOption.dataset.flag)?selectedOption.dataset.flag:(country&&window.flagFromCode?window.flagFromCode(country):'');
+            var agreed=document.getElementById('agreeTerms').checked;
+            var errorEl=document.getElementById('regError'), successEl=document.getElementById('regSuccess');
+            errorEl.style.display='none'; successEl.style.display='none';
 
-function renderEventsAdmin(){
-    var c=document.getElementById('eventsAdminList');
-    if(!allEvents.length){ c.innerHTML='<div class="empty-state">No events</div>'; return; }
-    c.innerHTML=allEvents.map(function(e){
-        return '<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">🎫 '+escHtml(e.title)+' ('+(e.visibility==='friends'?'👫':'🌍')+')</span></div><div class="dispute-text">Creator: @'+escHtml(e.creator_name)+' · Attendees: '+e.attendee_count+'</div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminEvent(\''+e.id+'\')">🗑️ Delete</button></div></div>';
-    }).join('');
-}
+            if(!agreed){ errorEl.textContent='You must accept the Terms of Service and Privacy Policy to register.'; errorEl.style.display='block'; return; }
+            if(!tagName||tagName.length<2){ errorEl.textContent='Tag name must be at least 2 characters'; errorEl.style.display='block'; return; }
+            if(!email||!/^\S+@\S+\.\S+$/.test(email)){ errorEl.textContent='Enter a valid email address'; errorEl.style.display='block'; return; }
+            if(!callingCode){ errorEl.textContent='Please select your country calling code'; errorEl.style.display='block'; return; }
+            if(!phoneRaw||phoneRaw.replace(/[^0-9]/g,'').length<6){ errorEl.textContent='Enter a valid phone number (at least 6 digits)'; errorEl.style.display='block'; return; }
+            if(!password||password.length<4){ errorEl.textContent='Password must be at least 4 characters'; errorEl.style.display='block'; return; }
+            if(password!==confirmPassword){ errorEl.textContent='Passwords do not match'; errorEl.style.display='block'; return; }
+            if(!memorableWord||memorableWord.length<2){ errorEl.textContent='Enter a memorable word for account recovery'; errorEl.style.display='block'; return; }
+            if(!country){ errorEl.textContent='Please select your country'; errorEl.style.display='block'; return; }
 
-function renderPollsAdmin(){
-    var c=document.getElementById('pollsAdminList');
-    if(!allPolls.length){ c.innerHTML='<div class="empty-state">No polls</div>'; return; }
-    c.innerHTML=allPolls.map(function(p){
-        return '<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">📊 '+escHtml(p.question)+'</span></div><div class="dispute-text">Creator: @'+escHtml(p.creator_name)+' · Votes: '+p.total_votes+'</div><div class="dispute-actions"><button class="action-btn btn-delete" onclick="deleteAdminPoll(\''+p.id+'\')">🗑️ Delete</button></div></div>';
-    }).join('');
-}
+            // Combine calling code + phone
+            var phoneLocal=phoneRaw.replace(/^\+/, '').replace(/^0+/, '').replace(/[^0-9]/g, '');
+            var phone=phoneRaw.startsWith('+') ? phoneRaw : (callingCode + phoneLocal);
 
-function renderShopsAdmin(){
-    var c=document.getElementById('shopsAdminList');
-    if(!allShops.length){ c.innerHTML='<div class="empty-state">No shops</div>'; return; }
-    c.innerHTML=allShops.map(function(s){
-        return '<div class="dispute-actions"><button class="action-btn btn-view" onclick="openShopContext(\''+s.id+'\')">🔍 View</button><button class="action-btn btn-delete" onclick="deleteAdminShop(\''+s.id+'\')">🗑️ Delete</button></div></div>';
-    }).join('');
-}
-
-function renderChannelsAdmin(){
-    var c=document.getElementById('channelsAdminList');
-    if(!allChannels.length){ c.innerHTML='<div class="empty-state">No channels</div>'; return; }
-    c.innerHTML=allChannels.map(function(ch){
-        return '<div class="dispute-actions"><button class="action-btn btn-view" onclick="openChannelContext(\''+ch.id+'\')">🔍 View</button><button class="action-btn btn-delete" onclick="deleteAdminChannel(\''+ch.id+'\')">🗑️ Delete</button></div></div>';
-    }).join('');
-}
-
-function renderResets(){
-    var c=document.getElementById('passwordResetsList');
-    if(!allResets.length){ c.innerHTML='<div class="empty-state">No reset requests</div>'; return; }
-    c.innerHTML=allResets.map(function(r){
-        return '<div class="dispute-card"><div class="dispute-header"><span class="dispute-reporter">@'+escHtml(r.tag_name||'unknown')+'</span><span class="dispute-status '+(r.status==='pending'?'status-pending':'status-resolved')+'">'+r.status+'</span></div><div class="dispute-text">'+escHtml(r.email||'')+' · '+escHtml(r.phone||'')+'</div>'+(r.status==='pending'?'<div class="dispute-actions"><button class="action-btn btn-unblock" onclick="resolveReset(\''+r.id+'\',\'resolve\')">🔑 Reset</button><button class="action-btn btn-delete" onclick="resolveReset(\''+r.id+'\',\'dismiss\')">✕ Dismiss</button></div>':'')+'</div>';
-    }).join('');
-}
-
-function openGroupContext(id){
-    fetch(API_BASE+'/admin/groups/'+id,{headers:{'x-admin-key':adminKey}}).then(function(r){return r.json();}).then(function(res){
-        if(!res.success){ showToast('Cannot load'); return; }
-        var g=res.group;
-        var h='<div><strong>'+escHtml(g.name)+'</strong> ('+(g.privacy==='private'?'Private':'Public')+')<br>Creator: @'+escHtml(g.creator_name)+'<br>'+escHtml(g.description||'')+'</div><div style="margin-top:8px;"><strong>Members:</strong> '+res.members.map(function(m){return '@'+escHtml(m.tag_name);}).join(', ')+'</div><div style="margin-top:8px;"><strong>Recent Messages:</strong><br>'+res.messages.map(function(m){return '@'+escHtml(m.sender_name)+': '+escHtml(m.text||'')+(m.media?' 📎':'')+'<br>';}).join('')+'</div>';
-        document.getElementById('contextTitle').textContent='👥 Group Context';
-        document.getElementById('contextContent').innerHTML=h;
-        document.getElementById('contextModal').classList.add('active');
-    });
-}
-
-function openShopContext(id){
-    fetch(API_BASE+'/admin/shops/'+id,{headers:{'x-admin-key':adminKey}}).then(function(r){return r.json();}).then(function(res){
-        if(!res.success){ showToast('Cannot load'); return; }
-        var s=res.shop;
-        var h='<div><strong>'+escHtml(s.name)+'</strong><br>Creator: @'+escHtml(s.owner_tag)+'<br>'+escHtml(s.bio||'')+'</div><div style="margin-top:8px;"><strong>Products ('+res.products.length+'):</strong><br>'+res.products.map(function(p){
-            var img=(p.images&&p.images[0])||p.image||'';
-            return '<div style="display:flex;gap:6px;margin-top:6px;"><img src="'+img+'" style="width:42px;height:42px;object-fit:cover;border-radius:6px;"><div>'+escHtml(p.title)+'<br>'+escHtml(p.price||'')+' · '+escHtml(p.condition||'')+'</div></div>';
-        }).join('')+'</div>';
-        document.getElementById('contextTitle').textContent='🛍️ Shop Context';
-        document.getElementById('contextContent').innerHTML=h;
-        document.getElementById('contextModal').classList.add('active');
-    });
-}
-
-function openChannelContext(id){
-    fetch(API_BASE+'/admin/channels/'+id,{headers:{'x-admin-key':adminKey}}).then(function(r){return r.json();}).then(function(res){
-        if(!res.success){ showToast('Cannot load'); return; }
-        var c=res.channel;
-        var h='<div><strong>'+escHtml(c.name)+'</strong><br>Creator: @'+escHtml(c.owner_tag)+' · Subs: '+c.subscriber_count+'<br>'+escHtml(c.bio||'')+'</div><div style="margin-top:8px;"><strong>Posts ('+res.posts.length+'):</strong><br>'+res.posts.map(function(p){
-            return '<div style="margin-top:6px;"><strong>'+escHtml(p.title||'Untitled')+'</strong><br>'+escHtml(p.description||'')+'<br>👁️ '+p.views_count+' · ❤️ '+p.likes_count+' · '+(p.media_type==='video'?'🎬':'🖼️')+'</div>';
-        }).join('')+'</div>';
-        document.getElementById('contextTitle').textContent='📺 Channel Context';
-        document.getElementById('contextContent').innerHTML=h;
-        document.getElementById('contextModal').classList.add('active');
-    });
-}
-
-function resolveDispute(id,action){
-    var labels={delete_post:'Delete post',delete_poll:'Delete poll',delete_channel_post:'Delete channel post',block:'Block user',dismiss:'Dismiss report'};
-    document.getElementById('confirmTitle').textContent='Resolve Dispute';
-    document.getElementById('confirmText').textContent=(labels[action]||action)+'?';
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction=function(){
-        fetch(API_BASE+'/admin/disputes/'+id,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminKey},body:JSON.stringify({action:action})})
-        .then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Resolved'); loadAllData(); } });
-    };
-}
-function toggleBlockUser(uid,block){
-    document.getElementById('confirmTitle').textContent=block?'Block User?':'Unblock User?';
-    document.getElementById('confirmText').textContent=(block?'Block':'Unblock')+' '+userDisplay(uid);
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction=function(){
-        fetch(API_BASE+'/admin/user/'+uid,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminKey},body:JSON.stringify({action:block?'block':'unblock'})})
-        .then(function(r){return r.json();}).then(function(res){ if(res.success) loadAllData(); });
-    };
-}
-function resetUserPassword(uid){
-    var p=prompt('New password for '+userDisplay(uid)+' (min 4):');
-    if(!p||p.length<4){ showToast('Too short'); return; }
-    fetch(API_BASE+'/admin/user/'+uid,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminKey},body:JSON.stringify({action:'reset_password',password:p})})
-    .then(function(r){return r.json();}).then(function(res){ if(res.success) showToast('Password reset'); });
-}
-function deleteUser(uid){
-    document.getElementById('confirmTitle').textContent='Delete User?';
-    document.getElementById('confirmText').textContent='Delete '+userDisplay(uid)+' and all data?';
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction=function(){
-        fetch(API_BASE+'/admin/user/'+uid,{method:'DELETE',headers:{'x-admin-key':adminKey}})
-        .then(function(r){return r.json();}).then(function(res){ if(res.success) loadAllData(); });
-    };
-}
-function deletePost(id){
-    document.getElementById('confirmTitle').textContent='Delete Post?';
-    document.getElementById('confirmText').textContent='Remove permanently?';
-    document.getElementById('confirmModal').classList.add('active');
-    pendingAction=function(){
-        fetch(API_BASE+'/admin/posts/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
-        .then(function(r){return r.json();}).then(function(res){ if(res.success) loadAllData(); });
-    };
-}
-function deleteAdminGroup(id){
-    if(!confirm('Delete group and messages?')) return;
-    fetch(API_BASE+'/admin/groups/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
-    .then(function(r){return r.json();}).then(function(res){ if(res.success) loadAllData(); });
-}
-function deleteAdminEvent(id){
-    if(!confirm('Delete event?')) return;
-    fetch(API_BASE+'/admin/events/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
-    .then(function(r){return r.json();}).then(function(res){ if(res.success) loadAllData(); });
-}
-function deleteAdminPoll(id){
-    if(!confirm('Delete poll?')) return;
-    fetch(API_BASE+'/admin/polls/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
-    .then(function(r){return r.json();}).then(function(res){ if(res.success) loadAllData(); });
-}
-    function deleteAdminShop(id){
-    if(!confirm('Delete this shop and all its products?')) return;
-    fetch(API_BASE+'/admin/shops/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
-    .then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Shop deleted'); loadAllData(); } else showToast(res.error||'Failed'); });
-}
-function deleteAdminChannel(id){
-    if(!confirm('Delete this channel, all its posts, and subscriptions?')) return;
-    fetch(API_BASE+'/admin/channels/'+id,{method:'DELETE',headers:{'x-admin-key':adminKey}})
-    .then(function(r){return r.json();}).then(function(res){ if(res.success){ showToast('Channel deleted'); loadAllData(); } else showToast(res.error||'Failed'); });
-}
-function resolveReset(id,action){
-    if(!confirm(action==='resolve'?'Reset password?':'Dismiss request?')) return;
-    fetch(API_BASE+'/admin/password-resets/'+id,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':adminKey},body:JSON.stringify({action:action})})
-    .then(function(r){return r.json();}).then(function(res){ if(res.success){ if(action==='resolve') alert('Temporary password: '+res.temp_password); loadAllData(); } });
-}
-function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
-function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){ t.style.opacity='0'; },3000); }
-function debounce(fn,ms){ var t; return function(){ clearTimeout(t); t=setTimeout(function(){ fn.apply(this,arguments); },ms); }; }
-</script>
-<script src="i18n.js"></script>
+            var btn=document.getElementById('btnRegister'), text=document.getElementById('regText'), spinner=document.getElementById('regSpinner');
+            btn.disabled=true; text.style.display='none'; spinner.style.display='block';
+            try {
+                var response=await fetch(API_BASE+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tagName:tagName,email:email,phone:phone,password:password,memorableWord:memorableWord,age:age,country:country,countryFlag:countryFlag})});
+                var data=await response.json();
+                if(data.success){ successEl.style.display='block'; localStorage.setItem('muse_user', JSON.stringify(data.user)); setTimeout(function(){ window.location.href='centre.html'; },1000); }
+                else { errorEl.textContent=data.error||'Registration failed'; errorEl.style.display='block'; }
+            } catch(err){ errorEl.textContent='Cannot connect to server'; errorEl.style.display='block'; }
+            btn.disabled=false; text.style.display='inline'; spinner.style.display='none';
+        });
+        document.addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('btnRegister').click(); });
+    </script>
+    <script src="i18n.js"></script>
 </body>
 </html>
