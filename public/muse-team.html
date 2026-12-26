@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Muse Team — Official Broadcasts</title>
-    <script src="guard.js"></script>
-<link rel="stylesheet" href="muse-ui.css">
 <style>
     body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;background:#0f0f1e;color:#e8e8f0;}
-    .topbar{background:#16162a;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a45;}
+    .topbar{background:#16162a;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a45;gap:12px;flex-wrap:wrap;}
     .topbar h1{margin:0;font-size:18px;font-weight:700;}
+    .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
     .topbar .badge{background:#2a2a45;padding:4px 10px;border-radius:12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8a8aa8;}
+    .nav-link{color:#ADD8E6;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border:1px solid #2a2a45;border-radius:8px;background:#121222;}
+    .nav-link:hover{border-color:#6c5ce7;color:#fff;}
     .wrap{max-width:900px;margin:0 auto;padding:20px;}
     .login-box{background:#16162a;border:1px solid #2a2a45;border-radius:12px;padding:24px;max-width:420px;margin:60px auto;}
     .login-box h2{margin:0 0 12px;font-size:18px;}
     .login-box p{color:#8a8aa8;font-size:13px;margin:0 0 16px;}
-    .login-box input{width:100%;padding:10px 12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#e8e8f0;font-size:14px;margin-bottom:10px;}
+    .login-box input{width:100%;padding:10px 12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#e8e8f0;font-size:14px;margin-bottom:10px;box-sizing:border-box;}
     .login-box button{width:100%;padding:10px;background:#6c5ce7;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px;}
     .login-box .err{color:#ff6b6b;font-size:13px;margin-top:8px;}
     .section{background:#16162a;border:1px solid #2a2a45;border-radius:10px;padding:20px;margin-bottom:20px;}
@@ -36,14 +37,22 @@
     .hist-item .text{color:#e8e8f0;white-space:pre-wrap;word-wrap:break-word;}
     .hidden{display:none;}
     .empty{color:#8a8aa8;text-align:center;padding:20px;font-size:13px;}
+    .quick-links{display:flex;gap:10px;flex-wrap:wrap;}
+    .quick-link{flex:1;min-width:200px;display:block;padding:14px 16px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:10px;text-decoration:none;color:#e8e8f0;transition:all .2s;}
+    .quick-link:hover{border-color:#6c5ce7;background:#17172e;}
+    .quick-link strong{display:block;font-size:14px;color:#ADD8E6;margin-bottom:4px;}
+    .quick-link span{font-size:12px;color:#8a8aa8;}
     @media(max-width:600px){.wrap{padding:12px;}}
 </style>
 </head>
 <body>
-
 <div class="topbar">
     <h1>🎭 Muse Team</h1>
-    <span class="badge">Official Broadcasts</span>
+    <div class="topbar-right">
+        <a class="nav-link" href="muse-ads.html">📢 Sponsored Ads</a>
+        <a class="nav-link" href="muse-accounts.html">💰 Muse Accounts</a>
+        <span class="badge">Official Broadcasts</span>
+    </div>
 </div>
 
 <div id="loginBox" class="login-box">
@@ -69,6 +78,21 @@
         <textarea id="postText" placeholder="e.g. 🎁 PRIZE GIVEAWAY! We're giving away 500 Muse Coins to 10 lucky users this week..."></textarea>
         <button class="btn btn-green" id="postBtn" onclick="sendPost()">Publish Post</button>
         <div id="postStatus"></div>
+    </div>
+
+    <div class="section">
+        <h2>⚡ Team Tools</h2>
+        <div class="sub">Manage sponsored ads and monitor Muse Coin distribution.</div>
+        <div class="quick-links">
+            <a class="quick-link" href="muse-ads.html">
+                <strong>📢 Muse Sponsored Ads</strong>
+                <span>Create and manage ads featured on Centre, Hot, Slideshow, Explore and more.</span>
+            </a>
+            <a class="quick-link" href="muse-accounts.html">
+                <strong>💰 Muse Accounts</strong>
+                <span>Monitor every user's coin earnings, top earners leaderboard and full ledger.</span>
+            </a>
+        </div>
     </div>
 
     <div class="section">
@@ -118,7 +142,7 @@ function showStatus(elId, message, ok) {
     const el = document.getElementById(elId);
     el.className = 'status ' + (ok ? 'ok' : 'err');
     el.textContent = message;
-    setTimeout(() => { el.className = ''; el.textContent = ''; }, 5000);
+    setTimeout(() => { el.className = ''; el.textContent = ''; }, 6000);
 }
 
 async function sendBroadcast() {
@@ -130,7 +154,7 @@ async function sendBroadcast() {
     try {
         const d = await api('/api/muse-team/broadcast', 'POST', { text });
         if (d.success) {
-            showStatus('broadcastStatus', `✅ Broadcast sent to ${d.sent_to} users`, true);
+            showStatus('broadcastStatus', '✅ Broadcast sent to ' + d.sent_to + ' users', true);
             document.getElementById('broadcastText').value = '';
             loadHistory();
         } else {
