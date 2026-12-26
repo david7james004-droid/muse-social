@@ -216,9 +216,14 @@ app.use(async function(req, res, next) {
         } catch (e) {}
     }
 
-    var isMutating = (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE');
-    if (isMutating && !PUBLIC_AUTH_PATHS.has(req.path) && !req.path.startsWith('/api/admin/')) {
+       var isMutating = (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE');
+    var isAdminSurface = req.path.startsWith('/api/admin/')
+        || req.path.startsWith('/api/muse-team/')
+        || req.path.startsWith('/api/muse-accounts/')
+        || req.path.startsWith('/api/ads');
+    if (isMutating && !PUBLIC_AUTH_PATHS.has(req.path) && !isAdminSurface) {
         if (!req.authUserId) return res.json({ success: false, error: 'Please sign in to continue' });
+    
     }
     next();
 });
@@ -398,9 +403,56 @@ if (age === null) return res.json({ success: false, error: 'Invalid date of birt
 if (age < 16) return res.json({ success: false, error: 'You must be at least 16 years old to register' });
 if (await col('users').findOne({ tag_name: tagName })) return res.json({ success: false, error: 'Tag name taken' });
 const nu = { id: uuidv4(), tag_name: tagName, password_hash: bcrypt.hashSync(password, 10), email: email || '', phone: phone || '', memorable_word: memorableWord || '', dob: dob, age: age, country: country || '', country_flag: countryFlag || '', bio: '', avatar: '', join_date: new Date().toISOString(), last_seen: new Date().toISOString(), muse_coins: 100, is_online: 1, is_live: 0, is_registered: true };
-        await col('users').insertOne(nu);
+                await col('users').insertOne(nu);
         var t = await createSession(nu.id);
         setSessionCookie(res, t);
+
+        // Record welcome bonus in coin ledger
+        try {
+            await col('wallet_transactions').insertOne({
+                id: uuidv4(),
+                user_id: nu.id,
+                amount: 100,
+                type: 'welcome_bonus',
+                description: 'Welcome bonus for registering on Muse Social',
+                metadata: {},
+                created_at: new Date().toISOString()
+            });
+        } catch (e) { console.warn('Welcome bonus log error:', e.message); }
+
+        // Send welcome message from Muse Team + notification
+        try {
+            if (typeof ensureMuseTeamUser === 'function') await ensureMuseTeamUser();
+            const welcomeText = '👋 Welcome to Muse Social, @' + tagName + '!\n\n' +
+                'We are so glad you joined. Here are a few things you can do right away:\n' +
+                '• Complete your profile (add a bio, hometown and social links)\n' +
+                '• Add friends and share your first post to earn Muse Coins\n' +
+                '• Explore Hot, Slideshow, Channels, Groups, Shops and Events\n' +
+                '• Check your Wallet — you already have 100 welcome coins!\n\n' +
+                'If you ever need help, go to Settings → Contact Muse Admin. Welcome to the Muse family! 🎭';
+            await col('messages').insertOne({
+                id: uuidv4(),
+                sender_id: typeof MUSE_TEAM_ID !== 'undefined' ? MUSE_TEAM_ID : 'muse_team',
+                receiver_id: nu.id,
+                text: welcomeText,
+                media: '',
+                media_type: '',
+                is_read: false,
+                is_broadcast: false,
+                is_welcome: true,
+                created_at: new Date().toISOString()
+            });
+            await col('notifications').insertOne({
+                id: uuidv4(),
+                user_id: nu.id,
+                from_user_id: typeof MUSE_TEAM_ID !== 'undefined' ? MUSE_TEAM_ID : 'muse_team',
+                type: 'welcome',
+                text: '👋 Welcome to Muse Social! Check your messages for a welcome note from the Muse Team.',
+                is_read: false,
+                created_at: new Date().toISOString()
+            });
+        } catch (e) { console.warn('Welcome message error:', e.message); }
+
         res.json({ success: true, user: { id: nu.id, tag_name: nu.tag_name, country_flag: nu.country_flag, avatar: nu.avatar, muse_coins: nu.muse_coins, is_registered: true } });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
@@ -1491,6 +1543,127 @@ app.get('/api/muse-team/status', checkAdmin, async (req, res) => {
         res.json({ success: true, account: t, post_count: posts, broadcast_message_count: broadcasts });
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
+// ===== MUSE SPONSORED ADS =====
+function parseAdPlacements(v) {
+    if (Array.isArray(v)) return v.map(function(s){ return String(s).toLowerCase().trim(); }).filter(Boolean);
+    if (!v) return ['all'];
+    try {
+        var a = JSON.parse(v);
+        if (Array.isArray(a)) return a.map(function(s){ return String(s).toLowerCase().trim(); }).filter(Boolean);
+    } catch (e) {}
+    return String(v).split(',').map(function(s){ return s.toLowerCase().trim(); }).filter(Boolean);
+}
+
+// Public: get active ads for a placement
+app.get('/api/ads', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const placement = (req.query.placement || '').toLowerCase().trim();
+        const ads = await col('ads').find({ active: { $ne: false } }).sort({ priority: -1, created_at: -1 }).limit(30).toArray();
+        const filtered = ads.filter(function(a) {
+            if (!placement) return true;
+            const ps = a.placements || ['all'];
+            return ps.indexOf('all') !== -1 || ps.indexOf(placement) !== -1;
+        }).slice(0, 10);
+        res.json({ success: true, ads: filtered });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// Public tracking
+app.post('/api/ads/:id/impression', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false });
+        await col('ads').updateOne({ id: req.params.id }, { $inc: { impressions: 1 } });
+        res.json({ success: true });
+    } catch (err) { res.json({ success: false }); }
+});
+
+app.post('/api/ads/:id/click', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const ad = await col('ads').findOneAndUpdate({ id: req.params.id }, { $inc: { clicks: 1 } }, { returnDocument: 'after' });
+        if (!ad) return res.json({ success: false, error: 'Ad not found' });
+        res.json({ success: true, link_url: ad.link_url || '' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// Admin: list ads
+app.get('/api/admin/ads', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const ads = await col('ads').find({}).sort({ created_at: -1 }).toArray();
+        res.json({ success: true, ads: ads });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// Admin: create ad (supports multipart upload OR JSON with image URL)
+app.post('/api/admin/ads', checkAdmin, withUpload(upload.single('image')), async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { sponsor, title, description, link_url, cta_text, image, placements, active, priority } = req.body || {};
+        if (!title || !String(title).trim()) return res.json({ success: false, error: 'Ad title is required' });
+        let imageUrl = image || '';
+        if (req.file) {
+            const r = await uploadToCloudinary(req.file.buffer, 'muse-social/ads');
+            imageUrl = r.secure_url;
+        }
+        const ps = parseAdPlacements(placements);
+        const ad = {
+            id: uuidv4(),
+            sponsor: (sponsor || 'Muse Sponsor').trim(),
+            title: String(title).trim(),
+            description: description || '',
+            image: imageUrl,
+            link_url: link_url || '',
+            cta_text: (cta_text || 'Learn More').trim(),
+            placements: ps.length ? ps : ['all'],
+            active: !(active === false || active === 'false' || active === 0 || active === '0'),
+            priority: parseInt(priority) || 0,
+            impressions: 0,
+            clicks: 0,
+            created_at: new Date().toISOString(),
+            created_by: MUSE_TEAM_ID
+        };
+        await col('ads').insertOne(ad);
+        res.json({ success: true, ad: ad });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// Admin: update / toggle / delete ad
+app.post('/api/admin/ads/:id', checkAdmin, withUpload(upload.single('image')), async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const ad = await col('ads').findOne({ id: req.params.id });
+        if (!ad) return res.json({ success: false, error: 'Ad not found' });
+        const body = req.body || {};
+        const action = body.action;
+        if (action === 'delete') {
+            await col('ads').deleteOne({ id: ad.id });
+            return res.json({ success: true });
+        }
+        if (action === 'toggle') {
+            await col('ads').updateOne({ id: ad.id }, { $set: { active: !ad.active } });
+            return res.json({ success: true });
+        }
+        const update = {};
+        if (body.sponsor !== undefined) update.sponsor = body.sponsor;
+        if (body.title !== undefined) update.title = body.title;
+        if (body.description !== undefined) update.description = body.description;
+        if (body.link_url !== undefined) update.link_url = body.link_url;
+        if (body.cta_text !== undefined) update.cta_text = body.cta_text;
+        if (body.placements !== undefined) update.placements = parseAdPlacements(body.placements);
+        if (body.priority !== undefined) update.priority = parseInt(body.priority) || 0;
+        if (body.active !== undefined) update.active = !(body.active === false || body.active === 'false' || body.active === 0 || body.active === '0');
+        if (req.file) {
+            const r = await uploadToCloudinary(req.file.buffer, 'muse-social/ads');
+            update.image = r.secure_url;
+        } else if (body.image !== undefined) {
+            update.image = body.image;
+        }
+        await col('ads').updateOne({ id: ad.id }, { $set: update });
+        res.json({ success: true });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
 // ===== FORGOT PASSWORD / ACCOUNT =====
 app.post('/api/forgot-password', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { email, phone, memorableWord, memorable_word, tagName }=req.body; const mw=memorableWord||memorable_word; if(!email||!phone||!mw) return res.json({ success:false, error:'Email, number and memorable word are required' }); const q={ email:{ $regex:'^'+escapeRegex(email.trim())+'$', $options:'i' }, phone:phone.trim(), memorable_word:{ $regex:'^'+escapeRegex(mw.trim())+'$', $options:'i' } }; if(tagName&&tagName.trim()) q.tag_name=tagName.trim(); const u=await col('users').findOne(q); if(!u) return res.json({ success:false, error:'Details do not match any account' }); await col('password_reset_requests').insertOne({ id:uuidv4(), user_id:u.id, tag_name:u.tag_name, email:u.email, phone:u.phone, status:'pending', created_at:new Date().toISOString() }); res.json({ success:true, message:'Reset request submitted. An admin will reset your password shortly.' }); } catch(err){ res.json({ success:false, error:err.message }); }
@@ -1553,7 +1726,7 @@ app.get('/g/:groupId', (req, res) => res.redirect('/groups.html?group=' + encode
 app.get('/poll/:pollId', (req, res) => res.redirect('/polls.html?poll=' + encodeURIComponent(req.params.pollId)));
 app.get('/e/:eventId', (req, res) => res.redirect('/events.html?event=' + encodeURIComponent(req.params.eventId)));
 
-const pages = ['admin','index','login','register','centre','profile','friends','messages','notifications','slideshow','hot','wallet','groups','events','polls','stories','search','media-uploads','settings','post','bookmarks','explore','channels','shops','muse-accounts','muse-team','contact-muse'];
+const pages = ['admin','index','login','register','centre','profile','friends','messages','notifications','slideshow','hot','wallet','groups','events','polls','stories','search','media-uploads','settings','post','bookmarks','explore','channels','shops','muse-accounts','muse-team','contact-muse','muse-ads'];
 pages.forEach(p => app.get('/' + p + '.html', (req, res) => res.sendFile(path.join(__dirname, 'public', p + '.html'))));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
