@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muse Team — Official Broadcasts</title>
+<link rel="stylesheet" href="muse-ui.css">
+<style>
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;background:#0f0f1e;color:#e8e8f0;}
+    .topbar{background:#16162a;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a45;}
+    .topbar h1{margin:0;font-size:18px;font-weight:700;}
+    .topbar .badge{background:#2a2a45;padding:4px 10px;border-radius:12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8a8aa8;}
+    .wrap{max-width:900px;margin:0 auto;padding:20px;}
+    .login-box{background:#16162a;border:1px solid #2a2a45;border-radius:12px;padding:24px;max-width:420px;margin:60px auto;}
+    .login-box h2{margin:0 0 12px;font-size:18px;}
+    .login-box p{color:#8a8aa8;font-size:13px;margin:0 0 16px;}
+    .login-box input{width:100%;padding:10px 12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#e8e8f0;font-size:14px;margin-bottom:10px;}
+    .login-box button{width:100%;padding:10px;background:#6c5ce7;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px;}
+    .login-box .err{color:#ff6b6b;font-size:13px;margin-top:8px;}
+    .section{background:#16162a;border:1px solid #2a2a45;border-radius:10px;padding:20px;margin-bottom:20px;}
+    .section h2{margin:0 0 6px;font-size:16px;}
+    .section .sub{color:#8a8aa8;font-size:12px;margin-bottom:14px;}
+    textarea{width:100%;padding:12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#e8e8f0;font-family:inherit;font-size:14px;resize:vertical;min-height:100px;box-sizing:border-box;}
+    .btn{padding:10px 20px;background:#6c5ce7;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px;margin-top:10px;}
+    .btn:hover{background:#5a4bd1;}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;}
+    .btn-green{background:#16a34a;}
+    .btn-green:hover{background:#15803d;}
+    .status{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;}
+    .status.ok{background:#1a4d2e;color:#4ade80;}
+    .status.err{background:#4d1a1a;color:#ff6b6b;}
+    .history{max-height:400px;overflow-y:auto;}
+    .hist-item{padding:10px 12px;background:#0f0f1e;border-radius:8px;margin-bottom:8px;font-size:13px;}
+    .hist-item .meta{font-size:11px;color:#8a8aa8;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;}
+    .hist-item .text{color:#e8e8f0;white-space:pre-wrap;word-wrap:break-word;}
+    .hidden{display:none;}
+    .empty{color:#8a8aa8;text-align:center;padding:20px;font-size:13px;}
+    @media(max-width:600px){.wrap{padding:12px;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <h1>🎭 Muse Team</h1>
+    <span class="badge">Official Broadcasts</span>
+</div>
+
+<div id="loginBox" class="login-box">
+    <h2>Team Access</h2>
+    <p>Enter the admin key to send broadcasts and public posts.</p>
+    <input id="adminKeyInput" type="password" placeholder="Admin key..." autocomplete="off">
+    <button onclick="login()">Unlock</button>
+    <div id="loginErr" class="err"></div>
+</div>
+
+<div id="app" class="wrap hidden">
+    <div class="section">
+        <h2>📢 Send Broadcast Message</h2>
+        <div class="sub">Send a private message to every Muse user. They'll find it in their messages inbox as a Muse Team broadcast. Use for bulletins, well wishes, reminders.</div>
+        <textarea id="broadcastText" placeholder="e.g. 🎄 Merry Christmas from the Muse Team! Thank you for being part of our community..."></textarea>
+        <button class="btn" id="broadcastBtn" onclick="sendBroadcast()">Send Broadcast</button>
+        <div id="broadcastStatus"></div>
+    </div>
+
+    <div class="section">
+        <h2>📝 Create Public Post</h2>
+        <div class="sub">Publish a post as the official MuseSocial account. Visible to all users on the public feed. Use for updates, giveaways, sponsored events.</div>
+        <textarea id="postText" placeholder="e.g. 🎁 PRIZE GIVEAWAY! We're giving away 500 Muse Coins to 10 lucky users this week..."></textarea>
+        <button class="btn btn-green" id="postBtn" onclick="sendPost()">Publish Post</button>
+        <div id="postStatus"></div>
+    </div>
+
+    <div class="section">
+        <h2>🕘 Broadcast History</h2>
+        <div class="sub">Recent broadcasts sent to all users.</div>
+        <div class="history" id="broadcastHistory"></div>
+    </div>
+
+    <div class="section">
+        <h2>🕘 Public Post History</h2>
+        <div class="sub">Recent public posts from MuseSocial account.</div>
+        <div class="history" id="postHistory"></div>
+    </div>
+</div>
+
+<script>
+let ADMIN_KEY = localStorage.getItem('muse_admin_key') || '';
+function authHeaders() { return { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' }; }
+
+async function api(path, method='GET', body) {
+    const opts = { method, headers: authHeaders() };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(path, opts);
+    return await r.json();
+}
+
+async function login() {
+    const key = document.getElementById('adminKeyInput').value.trim();
+    if (!key) { document.getElementById('loginErr').textContent = 'Enter a key'; return; }
+    ADMIN_KEY = key;
+    try {
+        const d = await api('/api/muse-team/status');
+        if (d.success) {
+            localStorage.setItem('muse_admin_key', key);
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            loadHistory();
+        } else {
+            document.getElementById('loginErr').textContent = d.error || 'Invalid key';
+        }
+    } catch (e) {
+        document.getElementById('loginErr').textContent = e.message || 'Invalid key';
+    }
+}
+
+function showStatus(elId, message, ok) {
+    const el = document.getElementById(elId);
+    el.className = 'status ' + (ok ? 'ok' : 'err');
+    el.textContent = message;
+    setTimeout(() => { el.className = ''; el.textContent = ''; }, 5000);
+}
+
+async function sendBroadcast() {
+    const text = document.getElementById('broadcastText').value.trim();
+    if (!text) { showStatus('broadcastStatus', 'Enter a message', false); return; }
+    if (!confirm('Send this broadcast to EVERY user? This cannot be undone.')) return;
+    const btn = document.getElementById('broadcastBtn');
+    btn.disabled = true;
+    try {
+        const d = await api('/api/muse-team/broadcast', 'POST', { text });
+        if (d.success) {
+            showStatus('broadcastStatus', `✅ Broadcast sent to ${d.sent_to} users`, true);
+            document.getElementById('broadcastText').value = '';
+            loadHistory();
+        } else {
+            showStatus('broadcastStatus', d.error || 'Failed', false);
+        }
+    } catch (e) { showStatus('broadcastStatus', e.message, false); }
+    btn.disabled = false;
+}
+
+async function sendPost() {
+    const text = document.getElementById('postText').value.trim();
+    if (!text) { showStatus('postStatus', 'Enter post text', false); return; }
+    if (!confirm('Publish this as a public post from MuseSocial?')) return;
+    const btn = document.getElementById('postBtn');
+    btn.disabled = true;
+    try {
+        const d = await api('/api/muse-team/post', 'POST', { text, visibility: 'public' });
+        if (d.success) {
+            showStatus('postStatus', '✅ Public post published', true);
+            document.getElementById('postText').value = '';
+            loadHistory();
+        } else {
+            showStatus('postStatus', d.error || 'Failed', false);
+        }
+    } catch (e) { showStatus('postStatus', e.message, false); }
+    btn.disabled = false;
+}
+
+async function loadHistory() {
+    try {
+        const d = await api('/api/muse-team/history');
+        if (!d.success) return;
+        const bh = document.getElementById('broadcastHistory');
+        const ph = document.getElementById('postHistory');
+        if (!d.broadcasts.length) {
+            bh.innerHTML = '<div class="empty">No broadcasts yet.</div>';
+        } else {
+            bh.innerHTML = d.broadcasts.map(b => `
+                <div class="hist-item">
+                    <div class="meta">${new Date(b.created_at).toLocaleString()}</div>
+                    <div class="text">${escapeHtml(b.text)}</div>
+                </div>
+            `).join('');
+        }
+        if (!d.posts.length) {
+            ph.innerHTML = '<div class="empty">No posts yet.</div>';
+        } else {
+            ph.innerHTML = d.posts.map(p => `
+                <div class="hist-item">
+                    <div class="meta">${new Date(p.created_at).toLocaleString()}</div>
+                    <div class="text">${escapeHtml(p.text)}</div>
+                </div>
+            `).join('');
+        }
+    } catch (e) { console.error(e); }
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+(async function init() {
+    if (ADMIN_KEY) {
+        try {
+            const d = await api('/api/muse-team/status');
+            if (d.success) {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                loadHistory();
+            }
+        } catch (e) { console.error(e); }
+    }
+})();
+</script>
+</body>
+</html>
