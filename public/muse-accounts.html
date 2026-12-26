@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muse Accounts — Coin Monitoring</title>
+<link rel="stylesheet" href="muse-ui.css">
+<style>
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;background:#0f0f1e;color:#e8e8f0;}
+    .topbar{background:#16162a;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a45;}
+    .topbar h1{margin:0;font-size:18px;font-weight:700;}
+    .topbar .badge{background:#2a2a45;padding:4px 10px;border-radius:12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8a8aa8;}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px;}
+    .login-box{background:#16162a;border:1px solid #2a2a45;border-radius:12px;padding:24px;max-width:420px;margin:60px auto;}
+    .login-box h2{margin:0 0 12px;font-size:18px;}
+    .login-box p{color:#8a8aa8;font-size:13px;margin:0 0 16px;}
+    .login-box input{width:100%;padding:10px 12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#e8e8f0;font-size:14px;margin-bottom:10px;}
+    .login-box button{width:100%;padding:10px;background:#6c5ce7;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px;}
+    .login-box button:hover{background:#5a4bd1;}
+    .login-box .err{color:#ff6b6b;font-size:13px;margin-top:8px;}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;}
+    .card{background:#16162a;border:1px solid #2a2a45;border-radius:10px;padding:16px;}
+    .card .label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8a8aa8;margin-bottom:6px;}
+    .card .value{font-size:22px;font-weight:700;color:#fff;}
+    .card .sub{font-size:12px;color:#8a8aa8;margin-top:4px;}
+    .section{background:#16162a;border:1px solid #2a2a45;border-radius:10px;padding:20px;margin-bottom:20px;}
+    .section h2{margin:0 0 14px;font-size:16px;}
+    .tabs{display:flex;gap:8px;margin-bottom:14px;}
+    .tab{padding:6px 14px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#8a8aa8;cursor:pointer;font-size:13px;}
+    .tab.active{background:#6c5ce7;color:#fff;border-color:#6c5ce7;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{text-align:left;padding:10px 8px;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:#8a8aa8;border-bottom:1px solid #2a2a45;}
+    td{padding:10px 8px;border-bottom:1px solid #1e1e35;}
+    tr:hover td{background:#1e1e35;}
+    .coin{color:#fbbf24;font-weight:600;}
+    .coin.neg{color:#ff6b6b;}
+    .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;background:#2a2a45;color:#8a8aa8;text-transform:uppercase;letter-spacing:0.5px;}
+    .pill.reg{background:#1a4d2e;color:#4ade80;}
+    .pill.unreg{background:#4d1a1a;color:#ff6b6b;}
+    .search{display:flex;gap:8px;margin-bottom:12px;}
+    .search input,.search select{background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;padding:8px 12px;color:#e8e8f0;font-size:13px;}
+    .search input{flex:1;}
+    .search button{padding:8px 16px;background:#6c5ce7;border:none;border-radius:8px;color:#fff;cursor:pointer;font-size:13px;}
+    .btn-sm{padding:4px 10px;background:#2a2a45;border:none;border-radius:6px;color:#e8e8f0;cursor:pointer;font-size:12px;}
+    .btn-sm:hover{background:#3a3a55;}
+    .hidden{display:none;}
+    .empty{color:#8a8aa8;text-align:center;padding:30px;font-size:13px;}
+    .detail{background:#0f0f1e;border:1px solid #2a2a45;border-radius:10px;padding:16px;margin-top:12px;}
+    .detail h3{margin:0 0 10px;font-size:15px;}
+    .detail .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:12px;}
+    .detail .grid div span{color:#8a8aa8;font-size:11px;display:block;}
+    @media(max-width:600px){
+        .wrap{padding:12px;}
+        .search{flex-direction:column;}
+        .detail .grid{grid-template-columns:1fr;}
+        table{font-size:12px;}
+        th,td{padding:8px 4px;}
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <h1>🎭 Muse Accounts</h1>
+    <span class="badge">Team Only</span>
+</div>
+
+<div id="loginBox" class="login-box">
+    <h2>Team Access</h2>
+    <p>Enter the admin key to view coin monitoring data.</p>
+    <input id="adminKeyInput" type="password" placeholder="Admin key..." autocomplete="off">
+    <button onclick="login()">Unlock</button>
+    <div id="loginErr" class="err"></div>
+</div>
+
+<div id="app" class="wrap hidden">
+    <div class="cards" id="summaryCards"></div>
+
+    <div class="section">
+        <h2>🏆 Top Earners Leaderboard</h2>
+        <div class="tabs">
+            <div class="tab active" data-window="all" onclick="setWindow('all')">All Time</div>
+            <div class="tab" data-window="month" onclick="setWindow('month')">This Month</div>
+            <div class="tab" data-window="week" onclick="setWindow('week')">This Week</div>
+            <div class="tab" data-window="today" onclick="setWindow('today')">Today</div>
+        </div>
+        <table id="leaderboardTable">
+            <thead><tr><th>#</th><th>User</th><th>Earned</th><th>Spent</th><th>Balance</th><th>Txns</th><th></th></tr></thead>
+            <tbody id="leaderboardBody"></tbody>
+        </table>
+        <div id="leaderboardEmpty" class="empty hidden">No data for this window yet.</div>
+    </div>
+
+    <div class="section">
+        <h2>💸 All Coin Transactions</h2>
+        <div class="search">
+            <input id="txSearch" type="text" placeholder="Filter by user ID or type...">
+            <select id="txTypeFilter">
+                <option value="">All types</option>
+                <option value="post_created">Post created</option>
+                <option value="channel_view">Channel view</option>
+                <option value="channel_like">Channel like</option>
+                <option value="weekly_reward">Weekly reward</option>
+                <option value="send">Send</option>
+                <option value="receive">Receive</option>
+                <option value="admin_adjust">Admin adjust</option>
+            </select>
+            <button onclick="loadTransactions()">Filter</button>
+            <button onclick="loadTransactions(true)">Refresh</button>
+        </div>
+        <table>
+            <thead><tr><th>Time</th><th>User</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
+            <tbody id="txBody"></tbody>
+        </table>
+        <div id="txEmpty" class="empty hidden">No transactions match.</div>
+    </div>
+
+    <div id="userDetail" class="detail hidden"></div>
+</div>
+
+<script>
+let ADMIN_KEY = localStorage.getItem('muse_admin_key') || '';
+let currentWindow = 'all';
+
+function authHeaders() { return { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' }; }
+
+async function api(path, method='GET', body) {
+    const opts = { method, headers: authHeaders() };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(path, opts);
+    const d = await r.json();
+    if (!d.success && /unauthorized|admin/i.test(d.error || '')) throw new Error(d.error);
+    return d;
+}
+
+async function login() {
+    const key = document.getElementById('adminKeyInput').value.trim();
+    if (!key) { document.getElementById('loginErr').textContent = 'Enter a key'; return; }
+    ADMIN_KEY = key;
+    try {
+        const d = await api('/api/muse-accounts/summary');
+        if (d.success) {
+            localStorage.setItem('muse_admin_key', key);
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            loadSummary();
+            loadLeaderboard();
+            loadTransactions();
+        } else {
+            document.getElementById('loginErr').textContent = d.error || 'Invalid key';
+        }
+    } catch (e) {
+        document.getElementById('loginErr').textContent = e.message || 'Invalid key';
+    }
+}
+
+function fmtCoins(n) {
+    if (n === undefined || n === null) return '0';
+    return (n > 0 ? '+' : '') + n.toLocaleString();
+}
+
+async function loadSummary() {
+    try {
+        const d = await api('/api/muse-accounts/summary');
+        if (!d.success) return;
+        const s = d.summary;
+        document.getElementById('summaryCards').innerHTML = `
+            <div class="card"><div class="label">Total Users</div><div class="value">${s.total_users.toLocaleString()}</div><div class="sub">${s.registered_users} registered · ${s.unregistered_users} unregistered</div></div>
+            <div class="card"><div class="label">Coins in Circulation</div><div class="value">${s.total_coins_in_circulation.toLocaleString()}</div><div class="sub">sum of all balances</div></div>
+            <div class="card"><div class="label">Total Earned</div><div class="value" style="color:#4ade80">${s.total_earned.toLocaleString()}</div><div class="sub">logged transactions</div></div>
+            <div class="card"><div class="label">Total Spent</div><div class="value" style="color:#ff6b6b">${s.total_spent.toLocaleString()}</div><div class="sub">logged transactions</div></div>
+            <div class="card"><div class="label">Transactions</div><div class="value">${s.transaction_count.toLocaleString()}</div><div class="sub">total logged</div></div>
+        `;
+    } catch (e) { console.error(e); }
+}
+
+function setWindow(w) {
+    currentWindow = w;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.window === w));
+    loadLeaderboard();
+}
+
+async function loadLeaderboard() {
+    try {
+        const d = await api('/api/muse-accounts/leaderboard?window=' + currentWindow);
+        if (!d.success) return;
+        const body = document.getElementById('leaderboardBody');
+        const empty = document.getElementById('leaderboardEmpty');
+        body.innerHTML = '';
+        if (!d.leaderboard.length) { empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        d.leaderboard.forEach(e => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${e.rank}</td>
+                <td>${e.tag_name} ${e.is_registered ? '<span class="pill reg">reg</span>' : '<span class="pill unreg">unreg</span>'}</td>
+                <td class="coin">${fmtCoins(e.earned)}</td>
+                <td class="coin neg">${e.spent ? '-' + e.spent : '0'}</td>
+                <td>${e.current_balance}</td>
+                <td>${e.tx_count}</td>
+                <td><button class="btn-sm" onclick="viewUser('${e.user_id}')">Details</button></td>
+            `;
+            body.appendChild(tr);
+        });
+    } catch (e) { console.error(e); }
+}
+
+async function loadTransactions(force) {
+    try {
+        const q = document.getElementById('txSearch').value.trim();
+        const type = document.getElementById('txTypeFilter').value;
+        let params = '?limit=500';
+        if (type) params += '&type=' + encodeURIComponent(type);
+        if (q) params += '&userId=' + encodeURIComponent(q);
+        const d = await api('/api/muse-accounts/transactions' + params);
+        if (!d.success) return;
+        const body = document.getElementById('txBody');
+        const empty = document.getElementById('txEmpty');
+        body.innerHTML = '';
+        if (!d.transactions.length) { empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        d.transactions.forEach(t => {
+            const tr = document.createElement('tr');
+            const time = new Date(t.created_at).toLocaleString();
+            tr.innerHTML = `
+                <td>${time}</td>
+                <td>${t.tag_name || t.user_id}</td>
+                <td><span class="pill">${t.type}</span></td>
+                <td class="${t.amount > 0 ? 'coin' : 'coin neg'}">${fmtCoins(t.amount)}</td>
+                <td>${t.description || ''}</td>
+            `;
+            body.appendChild(tr);
+        });
+    } catch (e) { console.error(e); }
+}
+
+async function viewUser(userId) {
+    try {
+        const d = await api('/api/muse-accounts/user/' + userId + '/transactions');
+        if (!d.success) return;
+        const u = d.user;
+        const div = document.getElementById('userDetail');
+        div.classList.remove('hidden');
+        div.innerHTML = `
+            <h3>${u.tag_name} ${u.is_registered ? '<span class="pill reg">registered</span>' : '<span class="pill unreg">unregistered</span>'}</h3>
+            <div class="grid">
+                <div><span>Email</span>${u.email || '—'}</div>
+                <div><span>Phone</span>${u.phone || '—'}</div>
+                <div><span>Age</span>${u.age || '—'}</div>
+                <div><span>Country</span>${u.country || '—'}</div>
+                <div><span>Balance</span>${u.current_balance}</div>
+                <div><span>Total Earned (recorded)</span>${u.total_earned_recorded}</div>
+                <div><span>Total Spent (recorded)</span>${u.total_spent_recorded}</div>
+                <div><span>User ID</span><code style="font-size:11px">${u.id}</code></div>
+            </div>
+            <h3>Transaction History</h3>
+            <table>
+                <thead><tr><th>Time</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
+                <tbody>
+                    ${d.transactions.length ? d.transactions.map(t => `
+                        <tr>
+                            <td>${new Date(t.created_at).toLocaleString()}</td>
+                            <td><span class="pill">${t.type}</span></td>
+                            <td class="${t.amount > 0 ? 'coin' : 'coin neg'}">${fmtCoins(t.amount)}</td>
+                            <td>${t.description || ''}</td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="4" style="text-align:center;color:#8a8aa8;padding:20px">No transactions recorded</td></tr>'}
+                </tbody>
+            </table>
+            <button class="btn-sm" style="margin-top:12px" onclick="document.getElementById('userDetail').classList.add('hidden')">Close</button>
+        `;
+        div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) { console.error(e); }
+}
+
+(async function init() {
+    if (ADMIN_KEY) {
+        try {
+            const d = await api('/api/muse-accounts/summary');
+            if (d.success) {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                loadSummary();
+                loadLeaderboard();
+                loadTransactions();
+            }
+        } catch (e) { console.error(e); }
+    }
+})();
+</script>
+</body>
+</html>
