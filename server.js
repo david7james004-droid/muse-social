@@ -9,6 +9,13 @@ const crypto = require('crypto');
 const { MongoClient } = require('mongodb');
 const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
+if (process.env.SENTRY_DSN) {
+    try {
+        const Sentry = require('@sentry/node');
+        Sentry.init({ dsn: process.env.SENTRY_DSN, tracesSampleRate: 0.1 });
+        console.log('✅ Sentry enabled');
+    } catch (e) { console.warn('Sentry init skipped:', e.message); }
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
