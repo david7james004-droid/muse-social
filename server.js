@@ -661,6 +661,15 @@ if (facebook !== undefined) update.facebook = facebook;
 instagram: u.instagram || '', facebook: u.facebook || '', country:u.country||'', country_flag:u.country_flag||'', muse_coins:u.muse_coins||0, email:u.email||'', phone:u.phone||'', memorable_word:u.memorable_word||'', is_registered:reg(u), private_profile: !!u.private_profile } });
     } catch(err){ res.json({ success:false, error:err.message }); }
 });
+app.get('/api/account/recovery/:userId', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        if (!req.authUserId || req.params.userId !== req.authUserId) return res.json({ success: false, error: 'Please sign in to continue' });
+        var u = await col('users').findOne({ id: req.params.userId });
+        if (!u) return res.json({ success: false, error: 'User not found' });
+        res.json({ success: true, email: u.email || '', phone: u.phone || '', memorable_word: u.memorable_word || '' });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
 
 app.post('/api/settings/password', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, currentPassword, newPassword }=req.body; const u=await col('users').findOne({ id:userId }); if(!u) return res.json({ success:false, error:'User not found' }); if(!newPassword||newPassword.length<4) return res.json({ success:false, error:'Password too short' }); if(u.password_hash && u.password_hash.length>0){ if(!currentPassword||!bcrypt.compareSync(currentPassword,u.password_hash)) return res.json({ success:false, error:'Wrong current password' }); } await col('users').updateOne({ id:userId },{ $set:{ password_hash:bcrypt.hashSync(newPassword,10), is_registered:true } }); res.json({ success:true }); } catch(err){ res.json({ success:false, error:err.message }); }
