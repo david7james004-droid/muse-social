@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Settings | Muse</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
-    <script src="guard.js"></script>
+<script src="guard.js"></script>
 <link rel="stylesheet" href="muse-ui.css">
 <style>
 :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--radius:16px;--radius-sm:8px;--footer-height:70px;}
@@ -99,16 +99,24 @@ input:checked + .toggle-slider:before{transform:translateX(22px);}
 <div class="settings-card" onclick="openPasswordModal()"><div class="settings-card-left"><div class="settings-card-icon">🔒</div><div><div class="settings-card-label">Change Password</div><div class="settings-card-desc">Update or set your account password</div></div></div><span class="settings-card-arrow">›</span></div>
 <div class="settings-card" onclick="logoutUser()"><div class="settings-card-left"><div class="settings-card-icon">🚪</div><div><div class="settings-card-label">Sign Out</div><div class="settings-card-desc">Log out of your account</div></div></div><span class="settings-card-arrow">›</span></div>
 </div>
+
 <div class="settings-section"><div class="settings-section-header">🎨 Appearance</div>
 <div class="settings-card"><div class="settings-card-left"><div class="settings-card-icon">🔔</div><div><div class="settings-card-label">Notification Sound</div><div class="settings-card-desc">Play sound for new notifications</div></div></div><label class="toggle-switch"><input type="checkbox" id="soundToggle" checked><span class="toggle-slider"></span></label></div>
 </div>
+
 <div class="settings-section"><div class="settings-section-header">🔒 Privacy</div>
 <div class="settings-card" onclick="clearLocalData()"><div class="settings-card-left"><div class="settings-card-icon">🧹</div><div><div class="settings-card-label">Clear Local Data</div><div class="settings-card-desc">Reset stored preferences</div></div></div><span class="settings-card-arrow">›</span></div>
 </div>
+
+<div class="settings-section"><div class="settings-section-header">📞 Support</div>
+<div class="settings-card" onclick="window.location.href='contact-muse.html'"><div class="settings-card-left"><div class="settings-card-icon">📧</div><div><div class="settings-card-label">Contact Muse Admin</div><div class="settings-card-desc">Questions, bug reports or queries — we'll reply to your email</div></div></div><span class="settings-card-arrow">›</span></div>
+</div>
+
 <div class="settings-section"><div class="settings-section-header">⚠️ Danger Zone</div>
 <div class="settings-card" onclick="exportData()"><div class="settings-card-left"><div class="settings-card-icon">📥</div><div><div class="settings-card-label">Export My Data</div><div class="settings-card-desc">Download your posts and profile</div></div></div><span class="settings-card-arrow">›</span></div>
 <div class="settings-card danger" onclick="openDeleteAccountModal()"><div class="settings-card-left"><div class="settings-card-icon" style="background:rgba(255,107,107,0.15);">🗑️</div><div><div class="settings-card-label">Delete Account</div><div class="settings-card-desc">Permanently remove your account and all data</div></div></div><span class="settings-card-arrow" style="color:var(--danger);">›</span></div>
 </div>
+
 <div class="about-section"><div class="about-logo">Muse</div><div class="about-company">Amusement Inc. — 24/7</div><div class="about-version">Version 1.0.0</div><div class="about-sponsor">🐋 Sponsored by The Blue Whale Family 🐋</div><div class="about-version" style="margin-top:8px;color:var(--accent);" id="aboutUserTag"></div></div>
 </div>
 
