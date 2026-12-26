@@ -239,10 +239,15 @@ async function checkAndAwardWeeklyLeaderboard() {
         var posts = await col('posts').find({ created_at: { $gte: ws.toISOString(), $lt: we.toISOString() } }).toArray();
         var scores = {};
         posts.forEach(function(p) { scores[p.user_id] = (scores[p.user_id] || 0) + scorePost(p); });
-        var sorted = Object.entries(scores).sort(function(a,b){return b[1]-a[1];}).slice(0,3);
-        var awarded = [];
-        for (var i=0; i<sorted.length; i++) {
-            var uid = sorted[i][0];
+        var rawSorted = Object.entries(scores).sort(function(a,b){return b[1]-a[1];});
+var sorted = [];
+for (var r=0; r<rawSorted.length && sorted.length<3; r++) {
+    var ru = await col('users').findOne({ id: rawSorted[r][0] });
+    if (ru && reg(ru)) sorted.push(rawSorted[r]);
+}
+var awarded = [];
+for (var i=0; i<sorted.length; i++) {
+    var uid = sorted[i][0];
             await col('users').updateOne({ id: uid }, { $inc: { muse_coins: 25 } });
             var u = await col('users').findOne({ id: uid });
             if (u) {
@@ -446,9 +451,12 @@ app.post('/api/posts', withUpload(upload.fields([{ name:'image', maxCount:4 }, {
         const hasMedia = Boolean(media && mediaType);
         const slide = (slideshow === 'true' || slideshow === true) && hasMedia && vis !== 'friends';
         const post = { id:uuidv4(), user_id:userId, text:text||'', media, media_type:mediaType, visibility:vis, slideshow:slide, views_count:0, created_at:new Date().toISOString(), likes_count:0, comments_count:0, shares_count:0 };
-        await col('posts').insertOne(post);
-        await col('users').updateOne({ id:userId }, { $inc:{ muse_coins:5 } });
-        const u = await col('users').findOne({ id:userId });
+       await col('posts').insertOne(post);
+if (reg(req.authUser)) {
+    await col('users').updateOne({ id:userId }, { $inc:{ muse_coins:5 } });
+    await recordCoinTransaction(userId, 5, 'post_created', 'Earned 5 coins for creating a post', { post_id: post.id });
+}
+const u = await col('users').findOne({ id:userId });
         hottestCache.timestamp=0;
         res.json({ success:true, post:{ ...post, tag_name:u?u.tag_name:'unknown', avatar:u?u.avatar||'':'', country_flag:u?u.country_flag||'':'', is_registered:reg(u) } });
     } catch (err) { res.json({ success:false, error:err.message }); }
@@ -607,14 +615,15 @@ app.get('/api/profile/:userId', async (req, res) => {
         const canView = !priv || isFriend;
         const postCount = canView ? await col('posts').countDocuments({ user_id: u.id }) : 0;
         const friendCount = await col('friends').countDocuments({ $or: [{ user_id: u.id }, { friend_id: u.id }], status:'accepted' });
-        res.json({ success:true, user:{ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', bio:u.bio||'', country:u.country||'', country_flag:u.country_flag||'', join_date:u.join_date, muse_coins:u.muse_coins||0, is_registered:reg(u), private_profile: priv }, stats:{ posts:postCount, friends:friendCount }, can_view_posts: canView, is_friend: isFriend, is_self: viewer === u.id });
+        res.json({ success:true, user:{ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', bio:u.bio||'', snapchat: u.snapchat || '', tiktok: u.tiktok || '', twitter: u.twitter || '',
+instagram: u.instagram || '', facebook: u.facebook || '', country:u.country||'', country_flag:u.country_flag||'', join_date:u.join_date, muse_coins:u.muse_coins||0, is_registered:reg(u), private_profile: priv }, stats:{ posts:postCount, friends:friendCount }, can_view_posts: canView, is_friend: isFriend, is_self: viewer === u.id });
     } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
 app.post('/api/profile/update', withUpload(upload.single('avatar')), async (req, res) => {
     try {
         if(!db) return res.json({ success:false, error:'Database not connected' });
-        const { userId, bio, tagName, countryFlag, country, email, phone, memorableWord, privateProfile }=req.body;
+        const { userId, bio, tagName, countryFlag, country, email, phone, memorableWord, privateProfile, snapchat, tiktok, twitter, instagram, facebook }=req.body;
         const update={ is_registered:true };
         if (privateProfile!==undefined) update.private_profile = (privateProfile === true || privateProfile === 'true');
         if (req.file) { const r=await uploadToCloudinary(req.file.buffer,'muse-social/avatars'); update.avatar=r.secure_url; }
@@ -625,9 +634,15 @@ app.post('/api/profile/update', withUpload(upload.single('avatar')), async (req,
         if (email!==undefined) update.email=email;
         if (phone!==undefined) update.phone=phone;
         if (memorableWord!==undefined) update.memorable_word=memorableWord;
+        if (snapchat !== undefined) update.snapchat = snapchat;
+if (tiktok !== undefined) update.tiktok = tiktok;
+if (twitter !== undefined) update.twitter = twitter;
+if (instagram !== undefined) update.instagram = instagram;
+if (facebook !== undefined) update.facebook = facebook;
         await col('users').updateOne({ id:userId },{ $set:update });
         const u=await col('users').findOne({ id:userId });
-        res.json({ success:true, user:{ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', bio:u.bio||'', country:u.country||'', country_flag:u.country_flag||'', muse_coins:u.muse_coins||0, email:u.email||'', phone:u.phone||'', memorable_word:u.memorable_word||'', is_registered:reg(u), private_profile: !!u.private_profile } });
+        res.json({ success:true, user:{ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', bio:u.bio||'', snapchat: u.snapchat || '', tiktok: u.tiktok || '', twitter: u.twitter || '',
+instagram: u.instagram || '', facebook: u.facebook || '', country:u.country||'', country_flag:u.country_flag||'', muse_coins:u.muse_coins||0, email:u.email||'', phone:u.phone||'', memorable_word:u.memorable_word||'', is_registered:reg(u), private_profile: !!u.private_profile } });
     } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
@@ -711,7 +726,7 @@ app.get('/api/wallet/:userId', async (req, res) => {
     } catch(err){ res.json({ success:false, error:err.message }); }
 });
 app.post('/api/wallet/send', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { fromUserId, toTagName, amount }=req.body; const amt=parseInt(amount); const sender=await col('users').findOne({ id:fromUserId }); if(!sender||(sender.muse_coins||0)<amt) return res.json({ success:false, error:'Insufficient coins' }); const rec=await col('users').findOne({ tag_name:toTagName }); if(!rec) return res.json({ success:false, error:'User not found' }); await col('users').updateOne({ id:fromUserId },{ $inc:{ muse_coins:-amt } }); await col('users').updateOne({ id:rec.id },{ $inc:{ muse_coins:amt } }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:fromUserId, amount:-amt, type:'send', description:'Sent to '+rec.tag_name, created_at:new Date().toISOString() }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:rec.id, amount:amt, type:'receive', description:'Received from '+sender.tag_name, created_at:new Date().toISOString() }); res.json({ success:true, newBalance:(sender.muse_coins||0)-amt }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) if (!reg(req.authUser)) return res.json({ success:false, error:'Please register your account to send Muse Coins' });return res.json({ success:false, error:'Database not connected' }); const { fromUserId, toTagName, amount }=req.body; const amt=parseInt(amount); const sender=await col('users').findOne({ id:fromUserId }); if(!sender||(sender.muse_coins||0)<amt) return res.json({ success:false, error:'Insufficient coins' }); const rec=await col('users').findOne({ tag_name:toTagName }); if(!rec) return res.json({ success:false, error:'User not found' }); await col('users').updateOne({ id:fromUserId },{ $inc:{ muse_coins:-amt } }); await col('users').updateOne({ id:rec.id },{ $inc:{ muse_coins:amt } }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:fromUserId, amount:-amt, type:'send', description:'Sent to '+rec.tag_name, created_at:new Date().toISOString() }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:rec.id, amount:amt, type:'receive', description:'Received from '+sender.tag_name, created_at:new Date().toISOString() }); res.json({ success:true, newBalance:(sender.muse_coins||0)-amt }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
 // ===== STORIES =====
@@ -898,11 +913,19 @@ app.post('/api/channels/:id/posts', withUpload(upload.single('media')), async (r
 });
 
 app.post('/api/channels/posts/:postId/view', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); if(userId && userId!==c.user_id){ const already=await col('channel_views').findOne({ channel_post_id:post.id, user_id:userId }); if(!already){ await col('channel_views').insertOne({ id:uuidv4(), channel_post_id:post.id, user_id:userId, created_at:new Date().toISOString() }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ views_count:1 } }); await col('users').updateOne({ id:c.user_id },{ $inc:{ muse_coins:1 } }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:c.user_id, amount:1, type:'channel_view', description:'View reward: channel post', created_at:new Date().toISOString() }); } } const upd=await col('channel_posts').findOne({ id:post.id }); res.json({ success:true, views_count:upd?upd.views_count:post.views_count }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); if(userId && userId!==c.user_id){ const already=await col('channel_views').findOne({ channel_post_id:post.id, user_id:userId }); if(!already){ await col('channel_views').insertOne({ id:uuidv4(), channel_post_id:post.id, user_id:userId, created_at:new Date().toISOString() }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ views_count:1 } }); const ownerU = await col('users').findOne({ id: c.user_id });
+if (ownerU && reg(ownerU)) {
+    await col('users').updateOne({ id:c.user_id },{ $inc:{ muse_coins:1 } });
+    await recordCoinTransaction(c.user_id, 1, 'channel_view', 'View reward: channel post', { post_id: post.id, viewer_id: userId });
+} } } const upd=await col('channel_posts').findOne({ id:post.id }); res.json({ success:true, views_count:upd?upd.views_count:post.views_count }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
 app.post('/api/channels/posts/:postId/like', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const ex=await col('channel_likes').findOne({ channel_post_id:post.id, user_id:userId }); let liked; if(ex){ await col('channel_likes').deleteOne({ channel_post_id:post.id, user_id:userId }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ likes_count:-1 } }); await col('users').updateOne({ id:c.user_id, muse_coins:{ $gte:2 } },{ $inc:{ muse_coins:-2 } }); liked=false; } else { await col('channel_likes').insertOne({ id:uuidv4(), channel_post_id:post.id, user_id:userId, created_at:new Date().toISOString() }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ likes_count:1 } }); await col('users').updateOne({ id:c.user_id },{ $inc:{ muse_coins:2 } }); await col('wallet_transactions').insertOne({ id:uuidv4(), user_id:c.user_id, amount:2, type:'channel_like', description:'Like reward: channel post', created_at:new Date().toISOString() }); liked=true; } const upd=await col('channel_posts').findOne({ id:post.id }); res.json({ success:true, liked, likes_count:upd?upd.likes_count:post.likes_count }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const post=await col('channel_posts').findOne({ id:req.params.postId }); if(!post) return res.json({ success:false, error:'Post not found' }); const c=await col('channels').findOne({ id:post.channel_id }); if(!c) return res.json({ success:false, error:'Channel not found' }); const ex=await col('channel_likes').findOne({ channel_post_id:post.id, user_id:userId }); let liked; if(ex){ await col('channel_likes').deleteOne({ channel_post_id:post.id, user_id:userId }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ likes_count:-1 } }); await col('users').updateOne({ id:c.user_id, muse_coins:{ $gte:2 } },{ $inc:{ muse_coins:-2 } }); liked=false; } else { await col('channel_likes').insertOne({ id:uuidv4(), channel_post_id:post.id, user_id:userId, created_at:new Date().toISOString() }); await col('channel_posts').updateOne({ id:post.id },{ $inc:{ likes_count:1 } });const ownerU = await col('users').findOne({ id: c.user_id });
+if (ownerU && reg(ownerU)) {
+    await col('users').updateOne({ id:c.user_id },{ $inc:{ muse_coins:2 } });
+    await recordCoinTransaction(c.user_id, 2, 'channel_like', 'Like reward: channel post', { post_id: post.id, liker_id: userId });
+} liked=true; } const upd=await col('channel_posts').findOne({ id:post.id }); res.json({ success:true, liked, likes_count:upd?upd.likes_count:post.likes_count }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
 app.delete('/api/channels/posts/:postId', async (req, res) => {
@@ -1180,7 +1203,260 @@ app.delete('/api/admin/channels/:id', checkAdmin, async (req, res) => {
         res.json({ success:true });
     } catch (err) { res.json({ success:false, error:err.message }); }
 });
+// ===== MUSE TEAM ACCOUNT =====
+const MUSE_TEAM_ID = 'muse_team';
+const MUSE_TEAM_TAG = 'MuseSocial';
 
+async function ensureMuseTeamUser() {
+    if (!db) return;
+    const existing = await col('users').findOne({ id: MUSE_TEAM_ID });
+    if (existing) return;
+    await col('users').insertOne({
+        id: MUSE_TEAM_ID,
+        tag_name: MUSE_TEAM_TAG,
+        password_hash: '',
+        email: '',
+        phone: '',
+        memorable_word: '',
+        age: null,
+        country: '',
+        country_flag: '',
+        bio: 'Official Muse Social team account',
+        avatar: '',
+        join_date: new Date().toISOString(),
+        last_seen: new Date().toISOString(),
+        muse_coins: 0,
+        is_online: 1,
+        is_live: 0,
+        is_registered: true,
+        is_muse_team: true
+    });
+    console.log('✅ Muse Team account created (id: ' + MUSE_TEAM_ID + ')');
+}
+
+// ===== COIN TRANSACTION HELPER =====
+async function recordCoinTransaction(userId, amount, type, description, metadata) {
+    if (!db || !userId || !amount) return;
+    await col('wallet_transactions').insertOne({
+        id: uuidv4(),
+        user_id: userId,
+        amount: amount,
+        type: type,
+        description: description || '',
+        metadata: metadata || {},
+        created_at: new Date().toISOString()
+    });
+}
+
+// ===== REGISTRATION REQUIREMENT MIDDLEWARE =====
+function requireRegistered(req, res, next) {
+    if (!req.authUserId) return res.json({ success: false, error: 'Please sign in to continue' });
+    if (!reg(req.authUser)) return res.json({ success: false, error: 'Please register your account to earn or send Muse Coins' });
+    next();
+}
+
+// ===== MUSE ACCOUNTS (COIN MONITORING) =====
+app.get('/api/muse-accounts/summary', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const users = await col('users').find({}).toArray();
+        const registeredCount = users.filter(u => reg(u)).length;
+        const totalCoins = users.reduce((s, u) => s + (u.muse_coins || 0), 0);
+        const txs = await col('wallet_transactions').find({}).toArray();
+        const totalEarned = txs.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+        const totalSpent = txs.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+        const byType = {};
+        txs.forEach(t => {
+            if (!byType[t.type]) byType[t.type] = { count: 0, total: 0 };
+            byType[t.type].count++;
+            byType[t.type].total += t.amount;
+        });
+        res.json({
+            success: true,
+            summary: {
+                total_users: users.length,
+                registered_users: registeredCount,
+                unregistered_users: users.length - registeredCount,
+                total_coins_in_circulation: totalCoins,
+                total_earned: totalEarned,
+                total_spent: totalSpent,
+                transaction_count: txs.length,
+                by_type: byType
+            }
+        });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/muse-accounts/leaderboard', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const w = req.query.window || 'all';
+        const query = {};
+        if (w === 'today') {
+            const s = new Date(); s.setUTCHours(0,0,0,0);
+            query.created_at = { $gte: s.toISOString() };
+        } else if (w === 'week') {
+            const ws = getWeekStartUTC(new Date());
+            query.created_at = { $gte: ws.toISOString() };
+        } else if (w === 'month') {
+            const m = new Date(); m.setUTCDate(1); m.setUTCHours(0,0,0,0);
+            query.created_at = { $gte: m.toISOString() };
+        }
+        const txs = await col('wallet_transactions').find(query).toArray();
+        const map = {};
+        txs.forEach(t => {
+            if (!map[t.user_id]) map[t.user_id] = { user_id: t.user_id, earned: 0, spent: 0, tx_count: 0, by_type: {} };
+            if (t.amount > 0) map[t.user_id].earned += t.amount;
+            else map[t.user_id].spent += Math.abs(t.amount);
+            map[t.user_id].tx_count++;
+            if (!map[t.user_id].by_type[t.type]) map[t.user_id].by_type[t.type] = 0;
+            map[t.user_id].by_type[t.type] += t.amount;
+        });
+        const ranked = Object.values(map).sort((a, b) => b.earned - a.earned).slice(0, 100);
+        for (let i = 0; i < ranked.length; i++) {
+            const e = ranked[i];
+            const u = await col('users').findOne({ id: e.user_id });
+            e.tag_name = u ? u.tag_name : 'unknown';
+            e.avatar = u ? u.avatar || '' : '';
+            e.country_flag = u ? u.country_flag || '' : '';
+            e.email = u ? u.email || '' : '';
+            e.phone = u ? u.phone || '' : '';
+            e.age = u ? u.age || null : null;
+            e.country = u ? u.country || '' : '';
+            e.is_registered = reg(u);
+            e.current_balance = u ? (u.muse_coins || 0) : 0;
+            e.rank = i + 1;
+        }
+        res.json({ success: true, window: w, leaderboard: ranked });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/muse-accounts/user/:userId/transactions', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const u = await col('users').findOne({ id: req.params.userId });
+        if (!u) return res.json({ success: false, error: 'User not found' });
+        const txs = await col('wallet_transactions').find({ user_id: req.params.userId }).sort({ created_at: -1 }).limit(500).toArray();
+        const earned = txs.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+        const spent = txs.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+        res.json({
+            success: true,
+            user: {
+                id: u.id, tag_name: u.tag_name, avatar: u.avatar || '',
+                country_flag: u.country_flag || '', country: u.country || '',
+                email: u.email || '', phone: u.phone || '', age: u.age || null,
+                bio: u.bio || '', join_date: u.join_date,
+                is_registered: reg(u), current_balance: u.muse_coins || 0,
+                total_earned_recorded: earned, total_spent_recorded: spent
+            },
+            transactions: txs
+        });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/muse-accounts/transactions', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { type, userId, from, to, limit } = req.query;
+        const query = {};
+        if (type) query.type = type;
+        if (userId) query.user_id = userId;
+        if (from || to) {
+            query.created_at = {};
+            if (from) query.created_at.$gte = new Date(from).toISOString();
+            if (to) query.created_at.$lte = new Date(to).toISOString();
+        }
+        const lim = Math.min(parseInt(limit) || 500, 2000);
+        const txs = await col('wallet_transactions').find(query).sort({ created_at: -1 }).limit(lim).toArray();
+        for (const t of txs) {
+            const u = await col('users').findOne({ id: t.user_id });
+            t.tag_name = u ? u.tag_name : 'unknown';
+            t.country_flag = u ? u.country_flag || '' : '';
+            t.is_registered = reg(u);
+        }
+        res.json({ success: true, transactions: txs, count: txs.length });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+// ===== MUSE TEAM ENDPOINTS =====
+app.post('/api/muse-team/broadcast', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { text, media, media_type } = req.body;
+        if (!text || !text.trim()) return res.json({ success: false, error: 'Message text required' });
+        await ensureMuseTeamUser();
+        const users = await col('users').find({ id: { $ne: MUSE_TEAM_ID } }).toArray();
+        const sentAt = new Date().toISOString();
+        let count = 0;
+        for (const u of users) {
+            await col('messages').insertOne({
+                id: uuidv4(),
+                sender_id: MUSE_TEAM_ID,
+                receiver_id: u.id,
+                text: text.trim(),
+                media: media || '',
+                media_type: media_type || '',
+                is_read: false,
+                is_broadcast: true,
+                created_at: sentAt
+            });
+            count++;
+        }
+        res.json({ success: true, sent_to: count, sent_at: sentAt });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.post('/api/muse-team/post', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { text, visibility } = req.body;
+        if (!text || !text.trim()) return res.json({ success: false, error: 'Post text required' });
+        await ensureMuseTeamUser();
+        const post = {
+            id: uuidv4(),
+            user_id: MUSE_TEAM_ID,
+            text: text.trim(),
+            media: '',
+            media_type: '',
+            visibility: visibility || 'public',
+            slideshow: false,
+            views_count: 0,
+            created_at: new Date().toISOString(),
+            likes_count: 0,
+            comments_count: 0,
+            shares_count: 0,
+            is_muse_team: true
+        };
+        await col('posts').insertOne(post);
+        hottestCache.timestamp = 0;
+        res.json({ success: true, post });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/muse-team/history', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const posts = await col('posts').find({ user_id: MUSE_TEAM_ID }).sort({ created_at: -1 }).limit(50).toArray();
+        const broadcasts = await col('messages').find({ sender_id: MUSE_TEAM_ID, is_broadcast: true }).sort({ created_at: -1 }).limit(200).toArray();
+        const seen = new Set();
+        const uniqueBroadcasts = [];
+        for (const b of broadcasts) {
+            const key = b.text + '|' + b.created_at;
+            if (!seen.has(key)) { seen.add(key); uniqueBroadcasts.push({ text: b.text, created_at: b.created_at, is_broadcast: true }); }
+        }
+        res.json({ success: true, posts, broadcasts: uniqueBroadcasts.slice(0, 50) });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/muse-team/status', checkAdmin, async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const t = await col('users').findOne({ id: MUSE_TEAM_ID });
+        const posts = await col('posts').countDocuments({ user_id: MUSE_TEAM_ID });
+        const broadcasts = await col('messages').countDocuments({ sender_id: MUSE_TEAM_ID, is_broadcast: true });
+        res.json({ success: true, account: t, post_count: posts, broadcast_message_count: broadcasts });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
 // ===== FORGOT PASSWORD / ACCOUNT =====
 app.post('/api/forgot-password', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { email, phone, memorableWord, memorable_word, tagName }=req.body; const mw=memorableWord||memorable_word; if(!email||!phone||!mw) return res.json({ success:false, error:'Email, number and memorable word are required' }); const q={ email:{ $regex:'^'+escapeRegex(email.trim())+'$', $options:'i' }, phone:phone.trim(), memorable_word:{ $regex:'^'+escapeRegex(mw.trim())+'$', $options:'i' } }; if(tagName&&tagName.trim()) q.tag_name=tagName.trim(); const u=await col('users').findOne(q); if(!u) return res.json({ success:false, error:'Details do not match any account' }); await col('password_reset_requests').insertOne({ id:uuidv4(), user_id:u.id, tag_name:u.tag_name, email:u.email, phone:u.phone, status:'pending', created_at:new Date().toISOString() }); res.json({ success:true, message:'Reset request submitted. An admin will reset your password shortly.' }); } catch(err){ res.json({ success:false, error:err.message }); }
@@ -1199,7 +1475,7 @@ app.get('/g/:groupId', (req, res) => res.redirect('/groups.html?group=' + encode
 app.get('/poll/:pollId', (req, res) => res.redirect('/polls.html?poll=' + encodeURIComponent(req.params.pollId)));
 app.get('/e/:eventId', (req, res) => res.redirect('/events.html?event=' + encodeURIComponent(req.params.eventId)));
 
-const pages = ['admin','index','login','register','centre','profile','friends','messages','notifications','slideshow','hot','wallet','groups','events','polls','stories','search','media-uploads','settings','post','bookmarks','explore','channels','shops'];
+const pages = ['admin','index','login','register','centre','profile','friends','messages','notifications','slideshow','hot','wallet','groups','events','polls','stories','search','media-uploads','settings','post','bookmarks','explore','channels','shops','muse-accounts','muse-team'];
 pages.forEach(p => app.get('/' + p + '.html', (req, res) => res.sendFile(path.join(__dirname, 'public', p + '.html'))));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
@@ -1217,6 +1493,7 @@ async function startServer() {
     connectDB()
         .then(() => {
             if (db) console.log('✅ MongoDB ready');
+                try { await ensureMuseTeamUser(); } catch (e) { console.warn('Muse team init:', e.message); }
             else console.warn('⚠️  Server running WITHOUT DB — check MONGO_URI and Atlas Network Access (allow 0.0.0.0/0)');
         })
         .catch(err => console.error('DB init error:', err));
