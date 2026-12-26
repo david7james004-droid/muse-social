@@ -567,16 +567,16 @@ app.get('/api/conversations/:userId', async (req, res) => {
             const last=await col('messages').findOne({ $or:[{ sender_id:uid, receiver_id:otherId },{ sender_id:otherId, receiver_id:uid }] },{ sort:{ created_at:-1 } });
             const unread=await col('messages').countDocuments({ receiver_id:uid, sender_id:otherId, is_read:false });
             const mediaLabels = { audio:'🎤 Voice message', image:'📷 Photo', video:'🎬 Video' };
-            convs.push({
-                other_user_id:otherId,
-                tag_name:u?u.tag_name:'?',
-                avatar:u?u.avatar||'',
-                is_online:u?u.is_online:0,
-                is_registered:reg(u),
-                last_message:last?(last.media?(mediaLabels[last.media_type]||'📎 Media'):last.text):'Start chatting',
-                last_time:last?last.created_at:'1970-01-01T00:00:00.000Z',
-                unread
-            });
+           convs.push({
+    other_user_id:otherId,
+    tag_name:u?u.tag_name:'?',
+    avatar:u?u.avatar||'':'',
+    is_online:u?u.is_online:0,
+    is_registered:reg(u),
+    last_message:last?(last.media?(mediaLabels[last.media_type]||'📎 Media'):last.text):'Start chatting',
+    last_time:last?last.created_at:'1970-01-01T00:00:00.000Z',
+    unread
+});
         }
         convs.sort(function(a,b){ return new Date(b.last_time) - new Date(a.last_time); });
         res.json({ success:true, conversations:convs });
