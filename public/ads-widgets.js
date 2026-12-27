@@ -1,18 +1,12 @@
-// ads-widget.js — Muse Sponsored Ads
-// Usage: <script src="ads-widget.js"></script>
-// Optional manual slot: <div class="muse-ad-slot" data-placement="centre"></div>
+// ads-widget.js v2 — Muse Sponsored Ads
 (function () {
     'use strict';
     var API_BASE = '/api';
-    var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
-    var placementMap = {
-        '/centre.html': 'centre', '/hot.html': 'hot', '/slideshow.html': 'slideshow',
-        '/explore.html': 'explore', '/channels.html': 'channels', '/shops.html': 'shops',
-        '/groups.html': 'groups', '/events.html': 'events', '/polls.html': 'polls',
-        '/stories.html': 'stories', '/profile.html': 'profile', '/friends.html': 'friends',
-        '/messages.html': 'messages', '/bookmarks.html': 'bookmarks'
-    };
-    var defaultPlacement = placementMap[path] || 'all';
+    var pathname = (location.pathname || '/').toLowerCase();
+    var fileName = pathname.split('/').pop() || '';
+    var page = fileName.replace(/\.html$/, '') || 'index';
+    var validPlacements = ['centre','hot','slideshow','explore','channels','shops','groups','events','polls','stories','profile','friends','messages','bookmarks'];
+    var defaultPlacement = validPlacements.indexOf(page) !== -1 ? page : 'all';
 
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -25,10 +19,10 @@
         if (cssInjected) return;
         cssInjected = true;
         var css = [
-            '.muse-ads-container{margin:12px 16px;}',
-            '.muse-ad-card{position:relative;background:linear-gradient(135deg,rgba(28,28,52,.95),rgba(18,18,34,.95));border:1px solid rgba(255,215,0,.35);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);}',
-            '.muse-ad-top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,215,0,.08);border-bottom:1px solid rgba(255,215,0,.15);}',
-            '.muse-ad-sponsored{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#FFD700;background:rgba(255,215,0,.15);padding:3px 8px;border-radius:10px;}',
+            '.muse-ads-container{margin:12px 16px;display:block;}',
+            '.muse-ad-card{position:relative;background:linear-gradient(135deg,rgba(28,28,52,.96),rgba(18,18,34,.96));border:1px solid rgba(255,215,0,.45);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);}',
+            '.muse-ad-top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,215,0,.1);border-bottom:1px solid rgba(255,215,0,.18);}',
+            '.muse-ad-sponsored{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#FFD700;background:rgba(255,215,0,.18);padding:3px 8px;border-radius:10px;}',
             '.muse-ad-sponsor-name{font-size:.75rem;color:#FFD700;font-weight:600;}',
             '.muse-ad-body{display:flex;gap:12px;padding:12px;align-items:center;}',
             '.muse-ad-img{width:96px;height:96px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#1e1e35;cursor:pointer;}',
@@ -51,6 +45,7 @@
     function mountAds(container, ads) {
         if (!ads || !ads.length) { container.innerHTML = ''; return; }
         injectCSS();
+        container.style.display = 'block';
         var current = 0;
         var tracked = {};
 
@@ -106,26 +101,33 @@
     function loadAndMount() {
         var slots = Array.prototype.slice.call(document.querySelectorAll('.muse-ad-slot, [data-ad-slot]'));
         if (!slots.length) {
-            var host = document.querySelector('.app-container') || document.body;
             var slot = document.createElement('div');
             slot.className = 'muse-ad-slot';
             slot.setAttribute('data-placement', defaultPlacement);
-            var header = host.querySelector && host.querySelector('header');
-            if (header && header.parentNode === host) host.insertBefore(slot, header.nextSibling);
-            else host.insertBefore(slot, host.firstChild);
+            var anchor = document.querySelector('.feed-toggle-bar') || document.querySelector('.filter-bar') || document.querySelector('header');
+            var host = document.querySelector('.app-container') || document.body;
+            if (anchor && anchor.parentNode) {
+                anchor.parentNode.insertBefore(slot, anchor.nextSibling);
+            } else {
+                host.insertBefore(slot, host.firstChild);
+            }
             slots = [slot];
         }
 
         slots.forEach(function (slot) {
             var pl = (slot.getAttribute('data-placement') || defaultPlacement || 'all').toLowerCase();
-            fetch(API_BASE + '/ads?placement=' + encodeURIComponent(pl))
+            var url = API_BASE + '/ads?placement=' + encodeURIComponent(pl) + '&_t=' + Date.now();
+            fetch(url)
                 .then(function (r) { return r.json(); })
                 .then(function (d) {
                     if (d && d.success && d.ads && d.ads.length) mountAds(slot, d.ads);
+                    else console.log('[MuseAds] No ads returned for placement:', pl, d);
                 })
-                .catch(function () {});
+                .catch(function (err) { console.warn('[MuseAds] fetch failed:', err); });
         });
     }
+
+    window.MuseAds = { refresh: loadAndMount };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadAndMount);
     else loadAndMount();
