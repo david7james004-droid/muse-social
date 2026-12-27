@@ -1557,16 +1557,28 @@ function parseAdPlacements(v) {
 // Public: get active ads for a placement
 app.get('/api/ads', async (req, res) => {
     try {
-        if (!db) return res.json({ success: false, error: 'Database not connected' });
-        const placement = (req.query.placement || '').toLowerCase().trim();
-        const ads = await col('ads').find({ active: { $ne: false } }).sort({ priority: -1, created_at: -1 }).limit(30).toArray();
-        const filtered = ads.filter(function(a) {
-            if (!placement) return true;
-            const ps = a.placements || ['all'];
-            return ps.indexOf('all') !== -1 || ps.indexOf(placement) !== -1;
-        }).slice(0, 10);
-        res.json({ success: true, ads: filtered });
-    } catch (err) { res.json({ success: false, error: err.message }); }
+        if (!db) return res.json({ success: false, error: 'Database not connected', ads: [] });
+        const rawPlacement = String(req.query.placement || '').toLowerCase().trim();
+        const ads = await col('ads').find({ active: { $ne: false } }).sort({ priority: -1, created_at: -1 }).limit(50).toArray();
+        const normalized = ads.map(function(a) {
+            let ps = a.placements;
+            if (typeof ps === 'string') {
+                try { ps = JSON.parse(ps); } catch (e) { ps = ps.split(',').map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean); }
+            }
+            if (!Array.isArray(ps) || !ps.length) ps = ['all'];
+            a.placements = ps.map(function(s){ return String(s).toLowerCase().trim(); });
+            return a;
+        });
+        let filtered;
+        if (!rawPlacement || rawPlacement === 'all') {
+            filtered = normalized;
+        } else {
+            filtered = normalized.filter(function(a) {
+                return a.placements.indexOf('all') !== -1 || a.placements.indexOf(rawPlacement) !== -1;
+            });
+        }
+        res.json({ success: true, ads: filtered.slice(0, 10), placement: rawPlacement || 'all', total_active: normalized.length });
+    } catch (err) { res.json({ success: false, error: err.message, ads: [] }); }
 });
 
 // Public tracking
