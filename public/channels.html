@@ -1,198 +1,382 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>Channels | Muse</title><link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="manifest" href="manifest.json">
-<script src="guard.js"></script>
-  <script src="ads-widget.js?v=3"></script>
-<style>
-:root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;}
-*{margin:0;padding:0;box-sizing:border-box;}body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:90px;}
-.app-container{max-width:600px;margin:0 auto;}
-.top-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-dark);position:sticky;top:0;z-index:100;height:50px;border-bottom:1px solid rgba(255,255,255,.1);}
-.page-title{font-size:1.1rem;color:var(--accent);font-weight:600;}
-.tabs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;}
-.tab{padding:7px 14px;border-radius:18px;border:1px solid #666;background:rgba(255,255,255,.06);color:#ccc;cursor:pointer;font-family:inherit;font-size:.78rem;white-space:nowrap;}
-.tab.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
-.search-row{display:flex;gap:6px;padding:0 14px 10px;}
-.search-row input{flex:1;padding:9px 12px;border-radius:18px;border:1px solid #666;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;outline:none;}
-.search-row button{padding:9px 14px;border-radius:18px;border:none;background:var(--accent);color:#000;font-weight:700;cursor:pointer;font-family:inherit;}
-.btn{padding:9px 16px;border-radius:18px;border:none;background:var(--accent);color:#000;font-weight:700;cursor:pointer;font-family:inherit;font-size:.82rem;}
-.btn-sm{padding:5px 10px;font-size:.72rem;border-radius:12px;}
-.btn-grey{background:rgba(255,255,255,.12);color:#fff;}.btn-red{background:var(--danger);color:#fff;}
-.cards{padding:0 14px;display:grid;gap:10px;}
-.ch-card{background:var(--bg-card);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;}
-.ch-av{width:54px;height:54px;border-radius:50%;background:var(--accent);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;flex-shrink:0;}
-.ch-av img{width:100%;height:100%;object-fit:cover;}
-.ch-name{font-weight:700;color:#fff;font-size:.95rem;}
-.ch-owner{font-size:.75rem;color:var(--gold);}
-.ch-bio{font-size:.78rem;color:#c9c9dc;margin:3px 0;}
-.ch-meta{font-size:.7rem;color:#999;}
-.video-card{background:var(--bg-card);border-radius:12px;overflow:hidden;margin-bottom:10px;}
-.video-wrap{position:relative;background:#000;}
-.video-wrap video{width:100%;max-height:300px;object-fit:contain;display:block;background:#000;}
-.video-meta{padding:10px 12px;}
-.video-title{font-weight:700;color:#fff;font-size:.9rem;}
-.video-desc{font-size:.78rem;color:#ccc;margin:3px 0;}
-.video-stats{font-size:.72rem;color:#999;display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
-.video-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:500;align-items:center;justify-content:center;padding:14px;}
-.modal.active{display:flex;}.modal-box{background:#404040;border-radius:16px;padding:18px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;color:#fff;}
-.modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
-input,textarea,select{width:100%;padding:10px 12px;border-radius:16px;border:1px solid #666;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;outline:none;margin-bottom:8px;box-sizing:border-box;}
-select option{background:#404040;}
-.video-preview{position:relative;border-radius:10px;overflow:hidden;margin-bottom:8px;display:none;background:#000;}
-.video-preview video{width:100%;max-height:220px;display:block;}
-.extra-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:rgba(255,215,0,.15);border:1px solid var(--gold);border-radius:16px;font-size:.8rem;color:var(--gold);margin-bottom:8px;}
-.modal-btns{display:flex;gap:8px;margin-top:10px;}.modal-btns .btn{flex:1;}
-.empty{text-align:center;color:#999;padding:30px;font-size:.85rem;}
-#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;border-radius:20px;z-index:9999;font-size:.9rem;opacity:0;transition:.3s;pointer-events:none;}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#808080">
+    <title>Channels | Muse</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="guard.js"></script>
+    <script src="ads-widget.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--radius:16px;--radius-sm:8px;--footer-height:70px;--nav-height:50px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
+        .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu li a:hover{background:var(--accent);color:#000;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
+        .tabs{display:flex;gap:6px;padding:10px 16px;}
+        .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
+        .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+        .search-bar{padding:0 16px 8px;display:flex;gap:6px;flex-wrap:wrap;}
+        .search-bar input{flex:1;min-width:160px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
+        .search-bar select{padding:9px 10px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.8rem;outline:none;}
+        .search-bar select option{background:#404040;color:#fff;}
+        .channels-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .channel-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
+        .ch-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
+        .ch-cover img{width:100%;height:100%;object-fit:cover;}
+        .ch-cover span{font-size:1.8rem;font-weight:700;color:#000;}
+        .ch-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
+        .ch-name{font-weight:700;color:#fff;font-size:0.85rem;cursor:pointer;line-height:1.2;}
+        .ch-cat{font-size:0.62rem;color:var(--accent);background:rgba(173,216,230,0.15);padding:2px 6px;border-radius:8px;display:inline-block;width:fit-content;}
+        .ch-bio{font-size:0.68rem;color:var(--text-muted);line-height:1.25;max-height:2.5em;overflow:hidden;}
+        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;}
+        .owner-av{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.55rem;overflow:hidden;flex-shrink:0;}
+        .owner-av img{width:100%;height:100%;object-fit:cover;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .owner-tag{font-size:0.65rem;color:var(--accent);font-weight:600;}
+        .ch-stats{font-size:0.62rem;color:#888;}
+        .ch-actions{display:flex;gap:4px;margin-top:4px;}
+        .ch-btn{flex:1;padding:5px 6px;border-radius:10px;border:none;cursor:pointer;font-size:0.65rem;font-weight:600;font-family:inherit;white-space:nowrap;}
+        .btn-sub{background:var(--success);color:#fff;}.btn-unsub{background:rgba(255,255,255,0.1);color:#ddd;border:1px solid #555;}.btn-view{background:var(--accent);color:#000;}
+        .btn-edit{background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);}
+        #channelDetail{display:none;padding:0 16px;}
+        .channel-header{background:var(--bg-card);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center;}
+        .channel-header .ch-cover{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;border:3px solid var(--gold);}
+        .channel-header h2{color:var(--accent);font-size:1.2rem;}
+        .channel-header .bio{font-size:0.85rem;color:var(--text-muted);margin:8px 0;}
+        .channel-header .actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+        .back-btn{padding:8px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;border-radius:20px;cursor:pointer;font-family:inherit;margin-bottom:12px;}
+        .cpost{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;}
+        .cpost-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;}
+        .cpost-title{font-weight:600;color:#fff;font-size:0.95rem;}
+        .cpost-cat{font-size:0.62rem;color:var(--accent);background:rgba(173,216,230,0.15);padding:2px 6px;border-radius:8px;}
+        .cpost-desc{font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;}
+        .cpost-media{width:100%;max-height:240px;object-fit:cover;border-radius:8px;cursor:pointer;background:#000;}
+        .cpost-actions{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:0.75rem;color:#aaa;flex-wrap:wrap;}
+        .cpost-like{background:rgba(255,255,255,0.08);border:1px solid #555;color:#fff;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
+        .cpost-like.liked{color:#FF6B6B;border-color:#FF6B6B;}
+        .report-btn{background:rgba(255,167,38,0.15);border:1px solid #FFA726;color:#FFA726;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
+        .delete-btn{background:rgba(255,107,107,0.2);border:1px solid var(--danger);color:var(--danger);padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
+        .modal-overlay.active{display:flex;}
+        .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;}
+        .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
+        .input-group{margin-bottom:10px;}.input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
+        .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
+        .input-group select option{background:#404040;color:#fff;}
+        .modal-buttons{display:flex;gap:8px;margin-top:12px;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        #mediaModal .modal-box{max-width:600px;background:#000;}
+        #mediaModal video,#mediaModal img{width:100%;max-height:70vh;object-fit:contain;border-radius:8px;}
+        .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
+        .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
+        .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);min-width:50px;}
+        .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
+        .footer-muse-btn svg{width:30px;height:30px;}
+        #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
+    </style>
 </head>
 <body>
 <div class="app-container">
-<header class="top-nav"><button onclick="location.href='centre.html'" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;">←</button><h1 class="page-title">📺 Channels</h1><button class="btn" onclick="openCreateChannel()">＋ Channel</button></header>
-<div class="tabs" id="tabs">
-  <button class="tab active" data-tab="all">📺 All Channels</button>
-  <button class="tab" data-tab="subscribed">✅ Subscribed</button>
-  <button class="tab" data-tab="mine">🎛️ My Channels</button>
-  <button class="tab" data-tab="videos">🎬 All Videos</button>
+    <header class="top-nav">
+        <div class="nav-left">
+            <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
+            <ul class="dropdown-menu" id="dropdownMenu">
+                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Muse Search</a></li><li><a href="explore.html">🌐 Explore Web</a></li><li><a href="channels.html">📺 Channels</a></li><li><a href="shops.html">🛍️ Shops</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+            </ul>
+        </div>
+        <div class="nav-center"><h1 class="page-title">📺 Channels</h1></div>
+        <div class="nav-right"><a href="notifications.html" class="nav-icon">🔔</a></div>
+    </header>
+
+    <div id="channelsMain">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="browse">Browse</button>
+            <button class="tab-btn" data-tab="subscribed">Subscribed</button>
+            <button class="tab-btn" data-tab="mine">My Channels</button>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="channelSearch" placeholder="Search channels or owners...">
+            <select id="channelCategoryFilter">
+                <option value="">All Categories</option>
+                <option value="General">General</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Music">Music</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Education">Education</option>
+                <option value="Tech">Tech</option>
+                <option value="Sports">Sports</option>
+                <option value="Lifestyle">Lifestyle</option>
+                <option value="News">News</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div id="mineActionBar" style="display:none;padding:0 16px 8px;">
+            <button class="btn-save" id="newChannelBtn" style="width:100%;">+ Create New Channel</button>
+        </div>
+        <div id="channelsList" class="channels-grid"></div>
+    </div>
+
+    <div id="channelDetail"></div>
 </div>
-<div class="search-row"><input id="searchInput" placeholder="Search channels or videos..."><button onclick="loadCurrent()">Search</button></div>
-<div id="content" class="cards"><div class="empty">Loading...</div></div>
+
+<div class="modal-overlay" id="channelModal">
+    <div class="modal-box">
+        <h3 id="channelModalTitle">Create Channel</h3>
+        <div class="input-group"><label>Channel Name</label><input type="text" id="channelNameInput" maxlength="60"></div>
+        <div class="input-group"><label>Bio</label><textarea id="channelBioInput" rows="2" maxlength="300"></textarea></div>
+        <div class="input-group"><label>Category</label>
+            <select id="channelCategoryInput">
+                <option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="input-group"><label>Channel Picture</label><input type="file" id="channelAvatarInput" accept="image/*"></div>
+        <div class="modal-buttons"><button class="btn-cancel" id="channelCancelBtn">Cancel</button><button class="btn-save" id="channelSaveBtn">Save</button></div>
+    </div>
 </div>
 
-<!-- Create/Edit Channel -->
-<div class="modal" id="channelModal"><div class="modal-box"><h3 id="chModalTitle">Create Channel</h3>
-<input id="chName" placeholder="Channel name *"><textarea id="chBio" rows="2" placeholder="Description"></textarea><input id="chCategory" placeholder="Category (e.g. News, Comedy)"><input type="file" id="chAvatar" accept="image/*">
-<div class="modal-btns"><button class="btn btn-grey" onclick="closeModal('channelModal')">Cancel</button><button class="btn" id="chSaveBtn" onclick="saveChannel()">Create Channel</button></div></div></div>
+<div class="modal-overlay" id="uploadPostModal">
+    <div class="modal-box">
+        <h3>Upload Channel Post</h3>
+        <div class="input-group"><label>Title</label><input type="text" id="postTitle" maxlength="80"></div>
+        <div class="input-group"><label>Description</label><textarea id="postDesc" rows="2" maxlength="300"></textarea></div>
+        <div class="input-group"><label>Video Category</label>
+            <select id="postCategory">
+                <option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="input-group"><label>Video or Image * (video up to 150MB)</label><input type="file" id="postMedia" accept="video/*,image/*"></div>
+        <div class="modal-buttons"><button class="btn-cancel" id="uploadPostCancel">Cancel</button><button class="btn-save" id="uploadPostSubmit">Upload</button></div>
+    </div>
+</div>
 
-<!-- Channel Detail -->
-<div class="modal" id="channelDetailModal"><div class="modal-box"><h3 id="chDetailTitle">Channel</h3><div id="chDetailBody"></div><div class="modal-btns"><button class="btn" onclick="closeModal('channelDetailModal')">Close</button></div></div></div>
+<div class="modal-overlay" id="mediaModal">
+    <div class="modal-box">
+        <div id="mediaModalContent"></div>
+        <div class="modal-buttons"><button class="btn-save" id="mediaModalClose">Close</button></div>
+    </div>
+</div>
 
-<!-- Upload Post -->
-<div class="modal" id="uploadModal"><div class="modal-box"><h3>Upload Channel Post</h3>
-<input id="upTitle" placeholder="Title"><textarea id="upDesc" rows="2" placeholder="Description"></textarea><input id="upCategory" placeholder="Category" value="General">
-<input type="file" id="upMedia" accept="image/*,video/*">
-<div class="video-preview" id="upVideoPreview"><video id="upVideoEl" controls muted playsinline></video></div>
-<div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn btn-sm" onclick="pickUploadSticker()">🎨 GIF / Sticker</button><div id="upExtraChip"></div></div>
-<div class="modal-btns"><button class="btn btn-grey" onclick="closeModal('uploadModal')">Cancel</button><button class="btn" onclick="submitUpload()">Publish</button></div></div></div>
-
-<!-- Video player modal -->
-<div class="modal" id="videoModal"><div class="modal-box" style="max-width:560px;"><h3 id="videoModalTitle">Video</h3><div id="videoModalBody"></div><div class="modal-btns"><button class="btn" onclick="closeModal('videoModal')">Close</button></div></div></div>
-
+<footer class="footer-dashboard collapsed" id="footerDashboard">
+    <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
+    <div class="footer-paths">
+        <a href="profile.html" class="footer-path"><span class="footer-path-icon">👤</span><span class="footer-path-label">Profile</span></a>
+        <a href="explore.html" class="footer-path"><span class="footer-path-icon">🌐</span><span class="footer-path-label">Explore</span></a>
+        <button class="footer-muse-btn" onclick="window.location.href='centre.html'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
+        <a href="channels.html" class="footer-path active"><span class="footer-path-icon">📺</span><span class="footer-path-label">Channels</span></a>
+        <a href="shops.html" class="footer-path"><span class="footer-path-icon">🛍️</span><span class="footer-path-label">Shops</span></a>
+    </div>
+</footer>
 <div id="toast"></div>
-<script src="muse-watermark.js"></script>
-<script src="muse-stickers.js"></script>
+
 <script>
-var API_BASE='/api', currentUser=null, activeTab='all', editingChannelId=null, currentChannelId=null, uploadWM=null, uploadExtra=null, allChannels=[];
+var API_BASE='/api', currentUser=null, currentTab='browse', activeChannelId=null, activeChannel=null, activePosts=[], viewed={}, editingChannelId=null;
 document.addEventListener('DOMContentLoaded', function(){
-  var s=localStorage.getItem('muse_user'); if(!s){location.href='index.html';return;} currentUser=JSON.parse(s);
-  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', function(){ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); this.classList.add('active'); activeTab=this.dataset.tab; loadCurrent(); }));
-  document.getElementById('searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter') loadCurrent(); });
-  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('active'); }));
-  document.getElementById('upMedia').addEventListener('change', function(e){
-    var f=e.target.files[0]; if(!f)return;
-    if((f.type||'').startsWith('video/')){ var wrap=document.getElementById('upVideoPreview'); wrap.style.display='block'; document.getElementById('upVideoEl').src=URL.createObjectURL(f); if(uploadWM){try{uploadWM.destroy();}catch(x){} uploadWM=null;} setTimeout(function(){ uploadWM=MuseWatermark.attachPreview(wrap,{text:'@'+(currentUser.tag_name||'Muse')+' · Channel',x:85,y:90}); },60); }
-    else { document.getElementById('upVideoPreview').style.display='none'; if(uploadWM){try{uploadWM.destroy();}catch(x){} uploadWM=null;} }
-  });
-  loadCurrent();
+    var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
+    setupUI();
+    var ch=new URLSearchParams(location.search).get('channel'); if(ch) openChannel(ch); else loadChannels('browse');
 });
-function closeModal(id){ document.getElementById(id).classList.remove('active'); }
-async function loadCurrent(){
-  var q=document.getElementById('searchInput').value.trim();
-  var c=document.getElementById('content'); c.className='cards';
-  if(activeTab==='videos') return loadAllVideos(q);
-  try{
+function setupUI(){
+    document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
+    document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
+        document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
+        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display = currentTab==='mine'?'block':'none'; loadChannels(currentTab);
+    }));
+    document.getElementById('channelSearch').addEventListener('input', debounce(()=>loadChannels(currentTab),250));
+    document.getElementById('channelCategoryFilter').addEventListener('change', ()=>loadChannels(currentTab));
+    document.getElementById('newChannelBtn').addEventListener('click', ()=>openChannelModal(null));
+    document.getElementById('channelCancelBtn').addEventListener('click', ()=>document.getElementById('channelModal').classList.remove('active'));
+    document.getElementById('channelSaveBtn').addEventListener('click', saveChannel);
+    document.getElementById('uploadPostCancel').addEventListener('click', ()=>document.getElementById('uploadPostModal').classList.remove('active'));
+    document.getElementById('uploadPostSubmit').addEventListener('click', uploadPost);
+    document.getElementById('mediaModalClose').addEventListener('click', ()=>{document.getElementById('mediaModal').classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';});
+    document.getElementById('mediaModal').addEventListener('click', function(e){if(e.target===this){this.classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';}});
+    document.getElementById('footerHandle').addEventListener('click', ()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
+}
+function ownerRow(av, tag, uid, isReg){
+    var inner=av?'<img src="'+av+'">':escHtml((tag||'?')[0].toUpperCase());
+    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(uid||tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+inner+'</div><span class="owner-tag">@'+escHtml(tag)+'</span></div>';
+}
+function getFilters(){
+    return { q: document.getElementById('channelSearch').value.trim(), category: document.getElementById('channelCategoryFilter').value };
+}
+function loadChannels(tab){
+    var f=getFilters();
     var url;
-    if(activeTab==='subscribed') url=API_BASE+'/channels/subscribed/'+encodeURIComponent(currentUser.id)+'?q='+encodeURIComponent(q);
-    else if(activeTab==='mine') url=API_BASE+'/channels/mine/'+encodeURIComponent(currentUser.id)+'?q='+encodeURIComponent(q);
-    else url=API_BASE+'/channels?userId='+encodeURIComponent(currentUser.id)+'&q='+encodeURIComponent(q);
-    var r=await fetch(url); var d=await r.json(); if(!d.success){showToast(d.error||'Failed');return;} allChannels=d.channels||[]; renderChannels(allChannels);
-  }catch(e){showToast('Network error');}
-}
-function renderChannels(chs){
-  var c=document.getElementById('content');
-  if(!chs.length){ c.innerHTML='<div class="empty">No channels found</div>'; return; }
-  c.innerHTML=chs.map(ch=>{
-    var av=ch.avatar?'<img src="'+escAttr(ch.avatar)+'">':escHtml((ch.name||'?')[0].toUpperCase());
-    return '<div class="ch-card"><div class="ch-av">'+av+'</div><div style="flex:1;min-width:0;"><div class="ch-name">'+escHtml(ch.name)+'</div><div class="ch-owner">@'+escHtml(ch.owner_tag||'unknown')+'</div><div class="ch-bio">'+escHtml(ch.bio||'')+'</div><div class="ch-meta">'+escHtml(ch.category||'General')+' · 👥 '+(ch.subscriber_count||0)+' subs · 🎬 '+(ch.post_count||0)+' posts</div></div><div><button class="btn btn-sm" onclick="openChannel(\''+escAttr(ch.id)+'\')">View</button> '+(ch.is_owner?'<button class="btn btn-sm btn-grey" onclick="editChannel(\''+escAttr(ch.id)+'\')">Edit</button>':'<button class="btn btn-sm btn-grey" onclick="toggleSubscribe(\''+escAttr(ch.id)+'\',this)">'+(ch.is_subscribed?'Unsub':'Sub')+'</button>')+'</div></div>';
-  }).join('');
-}
-async function loadAllVideos(q){
-  var c=document.getElementById('content'); c.className='cards';
-  try{ var r=await fetch(API_BASE+'/channel-videos?viewerId='+encodeURIComponent(currentUser.id)+'&q='+encodeURIComponent(q)); var d=await r.json(); if(!d.success){showToast(d.error||'Failed');return;} renderVideos(d.videos||[]); }catch(e){showToast('Network error');}
-}
-function renderVideos(vids){
-  var c=document.getElementById('content');
-  if(!vids.length){ c.innerHTML='<div class="empty">No videos yet</div>'; return; }
-  c.innerHTML=vids.map(v=>{
-    return '<div class="video-card"><div class="video-wrap" onclick="openVideo(\''+escAttr(v.id)+'\')"><video src="'+escAttr(v.media)+'" muted preload="metadata"></video>'+MuseWatermark.overlayHTML(v.watermark)+'</div><div class="video-meta"><div class="video-title">'+escHtml(v.title||'Untitled')+'</div><div class="video-desc">'+escHtml(v.description||'')+'</div><div class="ch-owner">📺 '+escHtml(v.channel_name||'')+' · @'+escHtml(v.channel_owner_tag||'unknown')+'</div><div class="video-stats"><span>👁️ '+(v.views_count||0)+'</span><span>❤️ '+(v.likes_count||0)+'</span><span>'+escHtml(v.category||'General')+'</span></div><div class="video-actions"><button class="btn btn-sm" onclick="playChannelVideo(\''+escAttr(v.id)+'\')">▶️ Play</button><button class="btn btn-sm btn-grey" onclick="likeChannelPost(\''+escAttr(v.id)+'\')">❤️ Like</button><button class="btn btn-sm btn-grey" onclick="reportChannelPost(\''+escAttr(v.id)+'\')">🚩 Report</button>'+(v.channel_owner_id===currentUser.id?'<button class="btn btn-sm btn-red" onclick="deleteChannelPost(\''+escAttr(v.id)+'\')">🗑️</button>':'')+'</div></div></div>';
-  }).join('');
-}
-function openCreateChannel(){ editingChannelId=null; document.getElementById('chModalTitle').textContent='Create Channel'; document.getElementById('chSaveBtn').textContent='Create Channel'; ['chName','chBio','chCategory'].forEach(id=>document.getElementById(id).value=''); document.getElementById('chAvatar').value=''; document.getElementById('channelModal').classList.add('active'); }
-async function editChannel(id){ try{ var r=await fetch(API_BASE+'/channels/'+encodeURIComponent(id)+'?userId='+encodeURIComponent(currentUser.id)); var d=await r.json(); if(!d.success)return; var ch=d.channel; editingChannelId=id; document.getElementById('chModalTitle').textContent='Edit Channel'; document.getElementById('chSaveBtn').textContent='Save Changes'; document.getElementById('chName').value=ch.name||''; document.getElementById('chBio').value=ch.bio||''; document.getElementById('chCategory').value=ch.category||''; document.getElementById('channelModal').classList.add('active'); }catch(e){} }
-async function saveChannel(){
-  var name=document.getElementById('chName').value.trim(); if(!name){showToast('Channel name required');return;}
-  var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('name',name); fd.append('bio',document.getElementById('chBio').value.trim()); fd.append('category',document.getElementById('chCategory').value.trim()); var f=document.getElementById('chAvatar').files[0]; if(f) fd.append('avatar',f);
-  try{ var r=await fetch(API_BASE+(editingChannelId?'/channels/'+encodeURIComponent(editingChannelId):'/channels'),{method:editingChannelId?'PUT':'POST',body:fd}); var d=await r.json(); if(d.success){ showToast(editingChannelId?'Channel updated ✅':'Channel created ✅'); closeModal('channelModal'); loadCurrent(); } else showToast(d.error||'Failed'); }catch(e){showToast('Network error');}
-}
-async function toggleSubscribe(id,btn){ try{ var r=await fetch(API_BASE+'/channels/'+encodeURIComponent(id)+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}); var d=await r.json(); if(d.success){ showToast(d.subscribed?'Subscribed ✅':'Unsubscribed'); loadCurrent(); } else showToast(d.error||'Failed'); }catch(e){} }
-async function openChannel(id){
-  currentChannelId=id;
-  try{ var r=await fetch(API_BASE+'/channels/'+encodeURIComponent(id)+'?userId='+encodeURIComponent(currentUser.id)); var d=await r.json(); if(!d.success)return; var ch=d.channel;
-    var r2=await fetch(API_BASE+'/channels/'+encodeURIComponent(id)+'/posts?viewerId='+encodeURIComponent(currentUser.id)); var d2=await r2.json(); var posts=d2.success?d2.posts:[];
-    document.getElementById('chDetailTitle').textContent='📺 '+ch.name;
-    var html='<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;"><div class="ch-av">'+(ch.avatar?'<img src="'+escAttr(ch.avatar)+'">':escHtml((ch.name||'?')[0].toUpperCase()))+'</div><div><div class="ch-name">'+escHtml(ch.name)+'</div><div class="ch-owner">@'+escHtml(ch.owner_tag||'unknown')+'</div><div class="ch-bio">'+escHtml(ch.bio||'')+'</div><div class="ch-meta">'+escHtml(ch.category||'General')+' · 👥 '+(ch.subscriber_count||0)+' subs</div></div></div>';
-    if(ch.is_owner) html+='<div style="margin-bottom:10px;"><button class="btn btn-sm" onclick="openUploadModal(\''+escAttr(ch.id)+'\')">＋ Upload Post</button></div>';
-    if(!posts.length) html+='<div class="empty">No posts yet</div>';
-    else posts.forEach(p=>{
-      var mediaHtml='';
-      if(p.media_type==='video') mediaHtml='<div class="video-wrap" onclick="playChannelPost(\''+escAttr(p.id)+'\')"><video src="'+escAttr(p.media)+'" muted preload="metadata"></video>'+MuseWatermark.overlayHTML(p.watermark)+'</div>';
-      else if(p.media_type==='gif'||p.media_type==='image') mediaHtml='<div style="padding:0 12px;"><img src="'+escAttr(p.media)+'" style="width:100%;border-radius:8px;margin-top:8px;"></div>';
-      else if(p.media_type==='sticker') mediaHtml='<div style="font-size:3rem;text-align:center;padding:8px;">'+escHtml(p.media)+'</div>';
-      html+='<div class="video-card">'+mediaHtml+'<div class="video-meta"><div class="video-title">'+escHtml(p.title||'Untitled')+'</div><div class="video-desc">'+escHtml(p.description||'')+'</div><div class="video-stats"><span>👁️ '+(p.views_count||0)+'</span><span>❤️ '+(p.likes_count||0)+'</span></div><div class="video-actions"><button class="btn btn-sm btn-grey" onclick="likeChannelPost(\''+escAttr(p.id)+'\')">❤️ Like</button><button class="btn btn-sm btn-grey" onclick="reportChannelPost(\''+escAttr(p.id)+'\')">🚩 Report</button>'+(ch.is_owner?'<button class="btn btn-sm btn-red" onclick="deleteChannelPost(\''+escAttr(p.id)+'\')">🗑️ Delete</button>':'')+'</div></div></div>';
+    if(tab==='subscribed') url=API_BASE+'/channels/subscribed/'+currentUser.id+'?q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
+    else if(tab==='mine') url=API_BASE+'/channels/mine/'+currentUser.id+'?q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
+    else url=API_BASE+'/channels?userId='+currentUser.id+'&q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
+    fetch(url).then(r=>r.json()).then(res=>{
+        var c=document.getElementById('channelsList');
+        if(!res.success||!res.channels||!res.channels.length){c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No channels found.</div>';return;}
+        c.innerHTML=res.channels.map(function(ch){
+            var cover=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+            return '<div class="channel-card">'+
+                '<div class="ch-cover" onclick="openChannel(\''+ch.id+'\')">'+cover+'</div>'+
+                '<div class="ch-body">'+
+                    '<div class="ch-name" onclick="openChannel(\''+ch.id+'\')">'+escHtml(ch.name)+'</div>'+
+                    '<div class="ch-cat">'+escHtml(ch.category||'General')+'</div>'+
+                    '<div class="ch-bio">'+escHtml(ch.bio||'')+'</div>'+
+                    ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
+                    '<div class="ch-stats">👥 '+ch.subscriber_count+' · 🎬 '+ch.post_count+'</div>'+
+                    '<div class="ch-actions">'+
+                        '<button class="ch-btn btn-view" onclick="openChannel(\''+ch.id+'\')">View</button>'+
+                        (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')">Edit</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="toggleSubscribe(\''+ch.id+'\',this)">'+(ch.is_subscribed?'Unsub':'Sub')+'</button>')+
+                    '</div>'+
+                '</div>'+
+            '</div>';
+        }).join('');
     });
-    document.getElementById('chDetailBody').innerHTML=html; document.getElementById('channelDetailModal').classList.add('active');
-  }catch(e){showToast('Network error');}
 }
-function openUploadModal(chId){ currentChannelId=chId; document.getElementById('upTitle').value=''; document.getElementById('upDesc').value=''; document.getElementById('upCategory').value='General'; document.getElementById('upMedia').value=''; uploadExtra=null; document.getElementById('upExtraChip').innerHTML=''; document.getElementById('upVideoPreview').style.display='none'; if(uploadWM){try{uploadWM.destroy();}catch(e){} uploadWM=null;} document.getElementById('uploadModal').classList.add('active'); }
-function pickUploadSticker(){ MuseStickers.open({onPick:function(r){ uploadExtra=r; document.getElementById('upExtraChip').innerHTML='<div class="extra-chip">🎨 '+(r.type==='sticker'?escHtml(r.value):'<img src="'+escAttr(r.value)+'" style="height:22px;vertical-align:middle;">')+' <button onclick="uploadExtra=null;document.getElementById(\'upExtraChip\').innerHTML=\'\'">✕</button></div>'; }}); }
-async function submitUpload(){
-  if(!currentChannelId){showToast('No channel');return;}
-  var title=document.getElementById('upTitle').value.trim(); var desc=document.getElementById('upDesc').value.trim(); var cat=document.getElementById('upCategory').value.trim()||'General'; var file=document.getElementById('upMedia').files[0];
-  if(!file && !uploadExtra){ showToast('Select file or GIF/sticker'); return; }
-  var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',title); fd.append('description',desc); fd.append('category',cat);
-  if(file){ fd.append('media',file); if((file.type||'').startsWith('video/')&&uploadWM) fd.append('watermark', JSON.stringify(uploadWM.get())); }
-  else if(uploadExtra){ if(uploadExtra.type==='gif') fd.append('gif_url',uploadExtra.value); else fd.append('sticker',uploadExtra.value); }
-  try{ var r=await fetch(API_BASE+'/channels/'+encodeURIComponent(currentChannelId)+'/posts',{method:'POST',body:fd}); var d=await r.json(); if(d.success){ showToast('Post published ✅'); closeModal('uploadModal'); closeModal('channelDetailModal'); openChannel(currentChannelId); loadCurrent(); } else showToast(d.error||'Failed'); }catch(e){showToast('Network error');}
+function toggleSubscribe(id,btn){
+    fetch(API_BASE+'/channels/'+id+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');loadChannels(currentTab);}else showToast(res.error||'Failed');
+    });
 }
-async function playChannelPost(postId){
-  try{
-    var r=await fetch(API_BASE+'/channel-videos?viewerId='+encodeURIComponent(currentUser.id)); var d=await r.json(); var v=(d.videos||[]).find(x=>x.id===postId);
-    if(!v) { showToast('Video not found'); return; }
-    await fetch(API_BASE+'/channels/posts/'+encodeURIComponent(postId)+'/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})});
-    openVideoModal(v.media, v.title, v.watermark, v.channel_name);
-  }catch(e){}
+function openChannelModal(ch){
+    editingChannelId = ch ? ch.id : null;
+    document.getElementById('channelModalTitle').textContent = ch ? 'Edit Channel' : 'Create Channel';
+    document.getElementById('channelNameInput').value = ch ? (ch.name||'') : '';
+    document.getElementById('channelBioInput').value = ch ? (ch.bio||'') : '';
+    document.getElementById('channelCategoryInput').value = ch ? (ch.category||'General') : 'General';
+    document.getElementById('channelAvatarInput').value = '';
+    document.getElementById('channelModal').classList.add('active');
 }
-function openVideo(postId){
-  var vids=Array.from(document.querySelectorAll('.video-card')).map(x=>x); // fallback via fetch
-  fetch(API_BASE+'/channel-videos?viewerId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(d=>{ var v=(d.videos||[]).find(x=>x.id===postId); if(v) playChannelVideo(postId); });
+function editChannel(id){
+    if(!activeChannel && currentTab==='mine'){
+        fetch(API_BASE+'/channels/'+id+'?userId='+currentUser.id).then(r=>r.json()).then(res=>{ if(res.success) openChannelModal(res.channel); });
+    } else if(activeChannel && activeChannel.id===id) openChannelModal(activeChannel);
+    else fetch(API_BASE+'/channels/'+id+'?userId='+currentUser.id).then(r=>r.json()).then(res=>{ if(res.success) openChannelModal(res.channel); });
 }
-function openVideoModal(src, title, wm, channelName){
-  document.getElementById('videoModalTitle').textContent=title||'Video';
-  document.getElementById('videoModalBody').innerHTML='<div style="position:relative;border-radius:10px;overflow:hidden;background:#000;"><video src="'+escAttr(src)+'" controls autoplay playsinline style="width:100%;max-height:65vh;display:block;"></video>'+MuseWatermark.overlayHTML(wm)+'</div><div style="font-size:.78rem;color:#ADD8E6;margin-top:6px;">📺 '+escHtml(channelName||'')+'</div>';
-  document.getElementById('videoModal').classList.add('active');
+function saveChannel(){
+    var name=document.getElementById('channelNameInput').value.trim(); if(!name){showToast('Enter channel name');return;}
+    var bio=document.getElementById('channelBioInput').value.trim(); var category=document.getElementById('channelCategoryInput').value;
+    var f=document.getElementById('channelAvatarInput').files[0];
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('name',name); fd.append('bio',bio); fd.append('category',category);
+    if(f) fd.append('avatar',f);
+    var method = editingChannelId ? 'PUT' : 'POST';
+    var url = editingChannelId ? API_BASE+'/channels/'+editingChannelId : API_BASE+'/channels';
+    fetch(url,{method:method,body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('channelModal').classList.remove('active'); showToast(editingChannelId?'Channel updated':'Channel created! 📺'); editingChannelId=null; if(activeChannelId) loadChannelDetail(activeChannelId); loadChannels(currentTab); }
+        else showToast(res.error||'Failed');
+    });
 }
-function playChannelVideo(postId){
-  fetch(API_BASE+'/channel-videos?viewerId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(d=>{ var v=(d.videos||[]).find(x=>x.id===postId); if(!v){showToast('Video not found');return;} fetch(API_BASE+'/channels/posts/'+encodeURIComponent(postId)+'/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(()=>{}).catch(()=>{}); openVideoModal(v.media, v.title, v.watermark, v.channel_name); });
+function openChannel(id){
+    activeChannelId=id; document.getElementById('channelsMain').style.display='none'; document.getElementById('channelDetail').style.display='block';
+    document.getElementById('channelDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Loading channel...</div>';
+    loadChannelDetail(id); loadChannelPosts(id);
 }
-async function likeChannelPost(postId){ try{ var r=await fetch(API_BASE+'/channels/posts/'+encodeURIComponent(postId)+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}); var d=await r.json(); if(d.success){ showToast(d.liked?'Liked ❤️':'Like removed'); loadCurrent(); } else showToast(d.error||'Failed'); }catch(e){} }
-function reportChannelPost(postId){ var reason=prompt('Report reason:'); if(reason===null)return; fetch(API_BASE+'/channels/posts/'+encodeURIComponent(postId)+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,reason:reason||'No reason'})}).then(r=>r.json()).then(d=>showToast(d.success?'Reported 🚩':(d.error||'Failed'))); }
-function deleteChannelPost(postId){ if(!confirm('Delete this post?'))return; fetch(API_BASE+'/channels/posts/'+encodeURIComponent(postId),{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(d=>{ if(d.success){ showToast('Deleted'); closeModal('channelDetailModal'); loadCurrent(); } else showToast(d.error||'Failed'); }); }
-function showToast(m){ var t=document.getElementById('toast'); t.textContent=m; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',2500); }
-function escHtml(t){ if(t==null)return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
-function escAttr(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function loadChannelDetail(id){
+    fetch(API_BASE+'/channels/'+id+'?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        if(!res.success){document.getElementById('channelDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Channel not found</div>';return;}
+        activeChannel=res.channel; var ch=res.channel; var cover=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+        var html='<button class="back-btn" onclick="closeChannel()">← All Channels</button>'+
+            '<div class="channel-header">'+
+                '<div class="ch-cover">'+cover+'</div>'+
+                '<h2>'+escHtml(ch.name)+'</h2>'+
+                '<div class="ch-cat" style="margin:4px auto;">'+escHtml(ch.category||'General')+'</div>'+
+                '<div class="bio">'+escHtml(ch.bio||'')+'</div>'+
+                ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
+                '<div class="ch-stats" style="margin-top:6px;">👥 '+ch.subscriber_count+' subscribers · 🎬 '+ch.post_count+' posts</div>'+
+                '<div class="actions">'+
+                    (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')">✏️ Edit Channel</button><button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="detailToggleSub()">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
+                    '<button class="ch-btn btn-view" onclick="copyChannelLink()">🔗 Share</button>'+
+                '</div>'+
+            '</div>'+
+            '<div class="search-bar" style="padding:0 0 8px;">'+
+                '<input type="text" id="postSearch" placeholder="Search videos..." oninput="filterPosts()">'+
+                '<select id="postCategoryFilter" onchange="filterPosts()"><option value="">All Video Categories</option><option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option></select>'+
+            '</div>'+
+            '<div id="channelPostsList"></div>';
+        document.getElementById('channelDetail').innerHTML=html;
+        renderChannelPosts(activePosts);
+    });
+}
+function loadChannelPosts(id){
+    var q=document.getElementById('postSearch')?document.getElementById('postSearch').value.trim():'';
+    var category=document.getElementById('postCategoryFilter')?document.getElementById('postCategoryFilter').value:'';
+    fetch(API_BASE+'/channels/'+id+'/posts?viewerId='+encodeURIComponent(currentUser.id)+'&q='+encodeURIComponent(q)+'&category='+encodeURIComponent(category)).then(r=>r.json()).then(res=>{
+        if(res.success){activePosts=res.posts||[];renderChannelPosts(activePosts);}
+    });
+}
+function filterPosts(){ if(activeChannelId) loadChannelPosts(activeChannelId); }
+function renderChannelPosts(posts){
+    var c=document.getElementById('channelPostsList'); if(!c)return;
+    if(!posts||!posts.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:30px;">No posts found.</div>';return;}
+    var isOwner=activeChannel && activeChannel.is_owner;
+    c.innerHTML=posts.map(function(p){
+        var media=p.media_type==='video'?'<video class="cpost-media" src="'+p.media+'" controls preload="metadata" onclick="watchChannelPost(\''+p.id+'\')"></video>':'<img class="cpost-media" src="'+p.media+'" onclick="watchChannelPost(\''+p.id+'\')">';
+        return '<div class="cpost">'+
+            '<div class="cpost-head"><div class="cpost-title">'+escHtml(p.title||'Untitled')+'</div><div class="cpost-cat">'+escHtml(p.category||'General')+'</div></div>'+
+            (p.description?'<div class="cpost-desc">'+escHtml(p.description)+'</div>':'')+
+            media+
+            '<div class="cpost-actions">'+
+                '<span>👁️ '+(p.views_count||0)+' views</span>'+
+                '<button class="cpost-like '+(p.liked?'liked':'')+'" onclick="likeChannelPost(\''+p.id+'\',this)">❤️ '+(p.likes_count||0)+'</button>'+
+                '<button class="report-btn" onclick="reportChannelPost(\''+p.id+'\')">🚩 Report</button>'+
+                (isOwner?'<button class="delete-btn" onclick="deleteChannelPost(\''+p.id+'\')">🗑️ Delete</button>':'')+
+            '</div>'+
+        '</div>';
+    }).join('');
+}
+function watchChannelPost(postId){
+    var post=activePosts.find(p=>p.id===postId); if(!post)return;
+    if(!viewed[postId]){viewed[postId]=true;fetch(API_BASE+'/channels/posts/'+postId+'/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{if(res.success)post.views_count=res.views_count;});}
+    var content=document.getElementById('mediaModalContent');
+    content.innerHTML=post.media_type==='video'?'<video src="'+post.media+'" controls autoplay playsinline></video>':'<img src="'+post.media+'">';
+    document.getElementById('mediaModal').classList.add('active');
+}
+function likeChannelPost(postId,btn){
+    fetch(API_BASE+'/channels/posts/'+postId+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){var p=activePosts.find(x=>x.id===postId);if(p){p.liked=res.liked;p.likes_count=res.likes_count;}btn.classList.toggle('liked',res.liked);btn.innerHTML='❤️ '+res.likes_count;}
+    });
+}
+function reportChannelPost(postId){
+    var reason=prompt('Report this channel post. Reason:'); if(reason===null)return;
+    fetch(API_BASE+'/channels/posts/'+postId+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,reason:reason||'Offensive content'})}).then(r=>r.json()).then(res=>showToast(res.success?'Reported to admin 🚩':(res.error||'Failed')));
+}
+function deleteChannelPost(postId){
+    if(!confirm('Delete this channel post?'))return;
+    fetch(API_BASE+'/channels/posts/'+postId,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){showToast('Post deleted 🗑️');loadChannelPosts(activeChannelId);loadChannelDetail(activeChannelId);}else showToast(res.error||'Failed');
+    });
+}
+function detailToggleSub(){
+    if(!activeChannelId)return;
+    fetch(API_BASE+'/channels/'+activeChannelId+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{if(res.success){showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');loadChannelDetail(activeChannelId);}});
+}
+function openUploadPost(){document.getElementById('uploadPostModal').classList.add('active');}
+function uploadPost(){
+    if(!activeChannelId)return; var f=document.getElementById('postMedia').files[0]; if(!f){showToast('Choose a video or image');return;}
+    if(f.type.startsWith('video/') && f.size>150*1024*1024){showToast('Video must be under 150MB');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',document.getElementById('postTitle').value.trim()); fd.append('description',document.getElementById('postDesc').value.trim()); fd.append('category',document.getElementById('postCategory').value); fd.append('media',f);
+    fetch(API_BASE+'/channels/'+activeChannelId+'/posts',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){document.getElementById('uploadPostModal').classList.remove('active');document.getElementById('postTitle').value='';document.getElementById('postDesc').value='';document.getElementById('postMedia').value='';loadChannelPosts(activeChannelId);loadChannelDetail(activeChannelId);showToast('Post uploaded! 🎬');}else showToast(res.error||'Failed');
+    });
+}
+function closeChannel(){activeChannelId=null;activeChannel=null;activePosts=[];document.getElementById('channelDetail').style.display='none';document.getElementById('channelsMain').style.display='block';loadChannels(currentTab);}
+function copyChannelLink(){var url=location.origin+'/channels.html?channel='+activeChannelId;if(navigator.share)navigator.share({title:'Muse Channel',url:url});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Channel link copied!'));else showToast(url);}
+function escHtml(t){if(!t)return'';var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',3000);}
+function debounce(fn,ms){var t;return function(){clearTimeout(t);t=setTimeout(()=>fn.apply(this,arguments),ms);};}
+window.openChannel=openChannel;window.toggleSubscribe=toggleSubscribe;window.detailToggleSub=detailToggleSub;window.closeChannel=closeChannel;window.watchChannelPost=watchChannelPost;window.likeChannelPost=likeChannelPost;window.reportChannelPost=reportChannelPost;window.deleteChannelPost=deleteChannelPost;window.openUploadPost=openUploadPost;window.copyChannelLink=copyChannelLink;window.editChannel=editChannel;window.filterPosts=filterPosts;
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
