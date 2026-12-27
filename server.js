@@ -138,6 +138,50 @@ function parseOptionsField(v) {
 function scorePost(p) { return (p.likes_count || 0) * 2 + (p.comments_count || 0) * 3 + (p.views_count || 0) * 0.5; }
 function reg(u) { return !!(u && (u.is_registered === true || (u.password_hash && u.password_hash.length > 0))); }
 
+// ===== NEW FEATURE HELPERS =====
+function parseWatermark(v) {
+    if (!v) return null;
+    try {
+        var w = typeof v === 'string' ? JSON.parse(v) : v;
+        if (w && typeof w === 'object') {
+            return {
+                text: String(w.text || ''),
+                x: Math.max(0, Math.min(100, Number(w.x) || 50)),
+                y: Math.max(0, Math.min(100, Number(w.y) || 50)),
+                size: Number(w.size) || 14,
+                color: String(w.color || '#FFD700'),
+                opacity: Number(w.opacity) || 0.85
+            };
+        }
+    } catch (e) {}
+    return null;
+}
+function parseExpiry(v) {
+    if (!v) return null;
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return null;
+    return d.toISOString();
+}
+async function cleanupExpiredEvents() {
+    if (!db) return 0;
+    try {
+        var now = new Date().toISOString();
+        var r = await col('events').deleteMany({ expires_at: { $lte: now } });
+        return r.deletedCount || 0;
+    } catch (e) { return 0; }
+}
+async function cleanupExpiredPolls() {
+    if (!db) return 0;
+    try {
+        var now = new Date().toISOString();
+        var expired = await col('polls').find({ expires_at: { $lte: now } }).project({ id: 1 }).toArray();
+        if (!expired.length) return 0;
+        var ids = expired.map(function (p) { return p.id; });
+        await col('polls').deleteMany({ id: { $in: ids } });
+        await col('poll_votes').deleteMany({ poll_id: { $in: ids } });
+        return ids.length;
+    } catch (e) { return 0; }
+}
 // ===== SESSIONS =====
 const SESSION_COOKIE = 'muse_sid';
 const SESSION_DAYS = 30;
@@ -504,29 +548,46 @@ app.get('/api/posts', async (req, res) => {
     } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
-app.post('/api/posts', withUpload(upload.fields([{ name:'image', maxCount:4 }, { name:'video', maxCount:1 }])), async (req, res) => {
+app.post('/api/posts', withUpload(upload.fields([{ name: 'image', maxCount: 4 }, { name: 'video', maxCount: 1 }])), async (req, res) => {
     try {
-        if (!db) return res.json({ success:false, error:'Database not connected' });
-        const { userId, text, visibility, slideshow } = req.body;
-        if (!userId) return res.json({ success:false, error:'User ID required' });
-        let media='', mediaType='';
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, text, visibility, slideshow, watermark, gif_url, sticker } = req.body;
+        if (!userId) return res.json({ success: false, error: 'User ID required' });
+        let media = '', mediaType = '';
         if (req.files) {
-            if (req.files.image && req.files.image.length) { const urls=[]; for (const f of req.files.image) { const r=await uploadToCloudinary(f.buffer,'muse-social/images'); urls.push(r.secure_url); } media=urls.join(','); mediaType='image'; }
-            if (req.files.video && req.files.video.length) { const r=await uploadToCloudinary(req.files.video[0].buffer,'muse-social/videos'); media=r.secure_url; mediaType='video'; }
+            if (req.files.image && req.files.image.length) {
+                const urls = [];
+                for (const f of req.files.image) {
+                    const r = await uploadToCloudinary(f.buffer, 'muse-social/images');
+                    urls.push(r.secure_url);
+                }
+                media = urls.join(','); mediaType = 'image';
+            }
+            if (req.files.video && req.files.video.length) {
+                const r = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/videos');
+                media = r.secure_url; mediaType = 'video';
+            }
         }
+        if (!media && gif_url && String(gif_url).trim()) { media = String(gif_url).trim(); mediaType = 'gif'; }
+        else if (!media && sticker && String(sticker).trim()) { media = String(sticker).trim(); mediaType = 'sticker'; }
         const vis = visibility || 'friends';
         const hasMedia = Boolean(media && mediaType);
         const slide = (slideshow === 'true' || slideshow === true) && hasMedia && vis !== 'friends';
-        const post = { id:uuidv4(), user_id:userId, text:text||'', media, media_type:mediaType, visibility:vis, slideshow:slide, views_count:0, created_at:new Date().toISOString(), likes_count:0, comments_count:0, shares_count:0 };
-       await col('posts').insertOne(post);
-if (reg(req.authUser)) {
-    await col('users').updateOne({ id:userId }, { $inc:{ muse_coins:5 } });
-    await recordCoinTransaction(userId, 5, 'post_created', 'Earned 5 coins for creating a post', { post_id: post.id });
-}
-const u = await col('users').findOne({ id:userId });
-        hottestCache.timestamp=0;
-        res.json({ success:true, post:{ ...post, tag_name:u?u.tag_name:'unknown', avatar:u?u.avatar||'':'', country_flag:u?u.country_flag||'':'', is_registered:reg(u) } });
-    } catch (err) { res.json({ success:false, error:err.message }); }
+        const post = {
+            id: uuidv4(), user_id: userId, text: text || '', media, media_type: mediaType,
+            visibility: vis, slideshow: slide, views_count: 0, created_at: new Date().toISOString(),
+            likes_count: 0, comments_count: 0, shares_count: 0,
+            watermark: parseWatermark(watermark)
+        };
+        await col('posts').insertOne(post);
+        if (reg(req.authUser)) {
+            await col('users').updateOne({ id: userId }, { $inc: { muse_coins: 5 } });
+            await recordCoinTransaction(userId, 5, 'post_created', 'Earned 5 coins for creating a post', { post_id: post.id });
+        }
+        const u = await col('users').findOne({ id: userId });
+        hottestCache.timestamp = 0;
+        res.json({ success: true, post: { ...post, tag_name: u ? u.tag_name : 'unknown', avatar: u ? u.avatar || '' : '', country_flag: u ? u.country_flag || '' : '', is_registered: reg(u) } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/posts/view', async (req, res) => {
@@ -562,8 +623,28 @@ app.post('/api/comments', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, postId, text }=req.body; if(!text||text.length>300) return res.json({ success:false, error:'Invalid comment' }); const comment={ id:uuidv4(), user_id:userId, post_id:postId, text, created_at:new Date().toISOString() }; await col('comments').insertOne(comment); await col('posts').updateOne({ id:postId },{ $inc:{ comments_count:1 } }); hottestCache.timestamp=0; const post=await col('posts').findOne({ id:postId }); if(post && post.user_id!==userId){ const commenter=await col('users').findOne({ id:userId }); await col('notifications').insertOne({ id:uuidv4(), user_id:post.user_id, from_user_id:userId, type:'comment', post_id:postId, text:(commenter?commenter.tag_name:'Someone')+' commented on your post', is_read:false, created_at:new Date().toISOString() }); } const u=await col('users').findOne({ id:userId }); res.json({ success:true, comment:{ ...comment, tag_name:u?u.tag_name:'?', avatar:u?u.avatar||'':'', is_registered:reg(u) } }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
-app.get('/api/comments/:postId', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const comments=await col('comments').find({ post_id:req.params.postId }).sort({ created_at:1 }).toArray(); for(const c of comments){ const u=await col('users').findOne({ id:c.user_id }); c.tag_name=u?u.tag_name:'?'; c.avatar=u?u.avatar||'':''; c.is_registered=reg(u); } res.json({ success:true, comments }); } catch(err){ res.json({ success:false, error:err.message }); }
+app.post('/api/comments', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, postId, text, gif_url, sticker } = req.body;
+        if ((!text || !String(text).trim()) && !gif_url && !sticker) return res.json({ success: false, error: 'Comment required' });
+        if (text && String(text).length > 300) return res.json({ success: false, error: 'Comment too long' });
+        const comment = {
+            id: uuidv4(), user_id: userId, post_id: postId,
+            text: text || '', gif_url: gif_url || '', sticker: sticker || '',
+            created_at: new Date().toISOString()
+        };
+        await col('comments').insertOne(comment);
+        await col('posts').updateOne({ id: postId }, { $inc: { comments_count: 1 } });
+        hottestCache.timestamp = 0;
+        const post = await col('posts').findOne({ id: postId });
+        if (post && post.user_id !== userId) {
+            const commenter = await col('users').findOne({ id: userId });
+            await col('notifications').insertOne({ id: uuidv4(), user_id: post.user_id, from_user_id: userId, type: 'comment', post_id: postId, text: (commenter ? commenter.tag_name : 'Someone') + ' commented on your post', is_read: false, created_at: new Date().toISOString() });
+        }
+        const u = await col('users').findOne({ id: userId });
+        res.json({ success: true, comment: { ...comment, tag_name: u ? u.tag_name : '?', avatar: u ? u.avatar || '' : '', is_registered: reg(u) } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ===== FRIENDS =====
@@ -609,24 +690,30 @@ app.get('/api/messages/:userId/:friendId', async (req, res) => {
     } catch(err){ res.json({ success:false, error:err.message }); }
 });
 
-app.post('/api/messages', withUpload(upload.fields([{ name:'image', maxCount:1 },{ name:'video', maxCount:1 },{ name:'audio', maxCount:1 }])), async (req, res) => {
+app.post('/api/messages', withUpload(upload.fields([{ name: 'image', maxCount: 1 }, { name: 'video', maxCount: 1 }, { name: 'audio', maxCount: 1 }])), async (req, res) => {
     try {
-        if(!db) return res.json({ success:false, error:'Database not connected' });
-        const { senderId, receiverId, text }=req.body;
-        let media='', mediaType='';
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { senderId, receiverId, text, watermark, gif_url, sticker } = req.body;
+        let media = '', mediaType = '';
         if (req.files) {
-            if (req.files.image && req.files.image.length) { const r=await uploadToCloudinary(req.files.image[0].buffer,'muse-social/messages'); media=r.secure_url; mediaType='image'; }
-            if (req.files.video && req.files.video.length) { const r=await uploadToCloudinary(req.files.video[0].buffer,'muse-social/messages'); media=r.secure_url; mediaType='video'; }
-            if (req.files.audio && req.files.audio.length) { const af=req.files.audio[0]; const r=await uploadAudioToCloudinary(af.buffer, af.mimetype); media=r.secure_url; mediaType='audio'; }
+            if (req.files.image && req.files.image.length) { const r = await uploadToCloudinary(req.files.image[0].buffer, 'muse-social/messages'); media = r.secure_url; mediaType = 'image'; }
+            if (req.files.video && req.files.video.length) { const r = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/messages'); media = r.secure_url; mediaType = 'video'; }
+            if (req.files.audio && req.files.audio.length) { const af = req.files.audio[0]; const r = await uploadAudioToCloudinary(af.buffer, af.mimetype); media = r.secure_url; mediaType = 'audio'; }
         }
-        const msg={ id:uuidv4(), sender_id:senderId, receiver_id:receiverId, text:text||'', media, media_type:mediaType, is_read:false, created_at:new Date().toISOString() };
+        if (!media && gif_url && String(gif_url).trim()) { media = String(gif_url).trim(); mediaType = 'gif'; }
+        else if (!media && sticker && String(sticker).trim()) { media = String(sticker).trim(); mediaType = 'sticker'; }
+        const msg = {
+            id: uuidv4(), sender_id: senderId, receiver_id: receiverId, text: text || '',
+            media, media_type: mediaType, is_read: false, created_at: new Date().toISOString(),
+            watermark: parseWatermark(watermark)
+        };
         await col('messages').insertOne(msg);
-        const u=await col('users').findOne({ id:senderId });
-        msg.sender_name=u?u.tag_name:'?';
-        msg.sender_avatar=u?u.avatar||'':'';
-        msg.sender_is_registered=reg(u);
-        res.json({ success:true, message:msg });
-    } catch(err){ res.json({ success:false, error:err.message }); }
+        const u = await col('users').findOne({ id: senderId });
+        msg.sender_name = u ? u.tag_name : '?';
+        msg.sender_avatar = u ? u.avatar || '' : '';
+        msg.sender_is_registered = reg(u);
+        res.json({ success: true, message: msg });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.get('/api/conversations/:userId', async (req, res) => {
@@ -641,7 +728,7 @@ app.get('/api/conversations/:userId', async (req, res) => {
             const u=await col('users').findOne({ id:otherId });
             const last=await col('messages').findOne({ $or:[{ sender_id:uid, receiver_id:otherId },{ sender_id:otherId, receiver_id:uid }] },{ sort:{ created_at:-1 } });
             const unread=await col('messages').countDocuments({ receiver_id:uid, sender_id:otherId, is_read:false });
-            const mediaLabels = { audio:'🎤 Voice message', image:'📷 Photo', video:'🎬 Video' };
+            const mediaLabels = { audio:'🎤 Voice message', image:'📷 Photo', video:'🎬 Video', gif:'GIF', sticker:'Sticker' };
            convs.push({
     other_user_id:otherId,
     tag_name:u?u.tag_name:'?',
@@ -808,7 +895,36 @@ app.post('/api/wallet/send', async (req, res) => {
 
 // ===== STORIES =====
 app.post('/api/stories', withUpload(upload.single('story')), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, type, text }=req.body; if(!userId) return res.json({ success:false, error:'User ID required' }); let media='', mediaType='text'; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/stories'); media=r.secure_url; mediaType=(req.file.mimetype||'').startsWith('video/')?'video':'image'; } else if(type==='text'||text){ if(!text||!text.trim()) return res.json({ success:false, error:'Story text required' }); mediaType='text'; } else return res.json({ success:false, error:'No story uploaded' }); const story={ id:uuidv4(), user_id:userId, media, media_type:mediaType, text:text||'', created_at:new Date().toISOString(), expires_at:new Date(Date.now()+86400000).toISOString() }; await col('stories').insertOne(story); res.json({ success:true, story }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, type, text, filter, sticker, gif_url, watermark } = req.body;
+        if (!userId) return res.json({ success: false, error: 'User ID required' });
+        let media = '', mediaType = 'text';
+        if (req.file) {
+            const r = await uploadToCloudinary(req.file.buffer, 'muse-social/stories');
+            media = r.secure_url;
+            mediaType = (req.file.mimetype || '').startsWith('video/') ? 'video' : 'image';
+        } else if (gif_url && String(gif_url).trim()) {
+            media = String(gif_url).trim(); mediaType = 'gif';
+        } else if (sticker && String(sticker).trim()) {
+            media = String(sticker).trim(); mediaType = 'sticker';
+        } else if (type === 'text' || text) {
+            if (!text || !text.trim()) return res.json({ success: false, error: 'Story text required' });
+            mediaType = 'text';
+        } else {
+            return res.json({ success: false, error: 'No story uploaded' });
+        }
+        const story = {
+            id: uuidv4(), user_id: userId, media, media_type: mediaType,
+            text: text || '', filter: filter || 'none',
+            sticker: sticker || '', gif_url: gif_url || '',
+            watermark: parseWatermark(watermark),
+            created_at: new Date().toISOString(),
+            expires_at: new Date(Date.now() + 86400000).toISOString()
+        };
+        await col('stories').insertOne(story);
+        res.json({ success: true, story });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.post('/api/stories/delete', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, storyId }=req.body; const r=await col('stories').deleteOne({ id:storyId, user_id:userId }); res.json({ success:true, deleted:r.deletedCount||0 }); } catch(err){ res.json({ success:false, error:err.message }); }
@@ -975,18 +1091,63 @@ app.get('/api/channels/:id/posts', async (req, res) => {
 
 app.post('/api/channels/:id/posts', withUpload(upload.single('media')), async (req, res) => {
     try {
-        if(!db) return res.json({ success:false, error:'Database not connected' });
-        const { userId, title, description, category }=req.body;
-        const c=await col('channels').findOne({ id:req.params.id });
-        if(!c) return res.json({ success:false, error:'Channel not found' });
-        if(c.user_id!==userId) return res.json({ success:false, error:'Only the channel owner can post' });
-        if(!req.file) return res.json({ success:false, error:'Media file required' });
-        const r=await uploadToCloudinary(req.file.buffer,'muse-social/channel-posts');
-        const mediaType=(req.file.mimetype||'').startsWith('video/')?'video':'image';
-        const post={ id:uuidv4(), channel_id:c.id, title:title||'', description:description||'', category:category||'General', media:r.secure_url, media_type:mediaType, views_count:0, likes_count:0, created_at:new Date().toISOString() };
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, title, description, category, gif_url, sticker, watermark } = req.body;
+        const c = await col('channels').findOne({ id: req.params.id });
+        if (!c) return res.json({ success: false, error: 'Channel not found' });
+        if (c.user_id !== userId) return res.json({ success: false, error: 'Only the channel owner can post' });
+        let media = '', mediaType = '';
+        if (req.file) {
+            const r = await uploadToCloudinary(req.file.buffer, 'muse-social/channel-posts');
+            media = r.secure_url;
+            mediaType = (req.file.mimetype || '').startsWith('video/') ? 'video' : 'image';
+        } else if (gif_url && String(gif_url).trim()) {
+            media = String(gif_url).trim(); mediaType = 'gif';
+        } else if (sticker && String(sticker).trim()) {
+            media = String(sticker).trim(); mediaType = 'sticker';
+        } else {
+            return res.json({ success: false, error: 'Media file, GIF or sticker required' });
+        }
+        const post = {
+            id: uuidv4(), channel_id: c.id, title: title || '', description: description || '',
+            category: category || 'General', media, media_type: mediaType,
+            watermark: parseWatermark(watermark),
+            views_count: 0, likes_count: 0, created_at: new Date().toISOString()
+        };
         await col('channel_posts').insertOne(post);
-        res.json({ success:true, post });
-    } catch(err){ res.json({ success:false, error:err.message }); }
+        res.json({ success: true, post });
+    } catch (err) { res.json({ success: false, error: err.message }); }
+});
+
+app.get('/api/channel-videos', async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const viewerId = req.query.viewerId || '';
+        const q = (req.query.q || '').trim().toLowerCase();
+        const category = (req.query.category || '').trim();
+        const channelId = req.query.channelId || '';
+        const query = { media_type: 'video' };
+        if (channelId) query.channel_id = channelId;
+        let posts = await col('channel_posts').find(query).sort({ created_at: -1 }).limit(150).toArray();
+        if (category) posts = posts.filter(p => (p.category || 'General') === category);
+        if (q) posts = posts.filter(p => ((p.title || '') + ' ' + (p.description || '') + ' ' + (p.category || '')).toLowerCase().includes(q));
+        const out = [];
+        for (const p of posts) {
+            const c = await col('channels').findOne({ id: p.channel_id });
+            if (!c) continue;
+            const o = await col('users').findOne({ id: c.user_id });
+            p.channel_name = c.name;
+            p.channel_avatar = c.avatar || '';
+            p.channel_owner_id = c.user_id;
+            p.channel_owner_tag = o ? o.tag_name : 'unknown';
+            p.channel_owner_avatar = o ? o.avatar || '' : '';
+            p.channel_owner_is_registered = reg(o);
+            if (viewerId) p.liked = !!(await col('channel_likes').findOne({ channel_post_id: p.id, user_id: viewerId }));
+            else p.liked = false;
+            out.push(p);
+        }
+        res.json({ success: true, videos: out });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/channels/posts/:postId/view', async (req, res) => {
@@ -1145,13 +1306,49 @@ app.get('/api/products', async (req, res) => {
 
 // ===== GROUPS =====
 app.get('/api/groups', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const groups=await col('groups').find({}).sort({ created_at:-1 }).toArray(); const out=[]; for(const g of groups){ const cr=await col('users').findOne({ id:g.creator_id }); const ms=g.members||[]; const rq=g.join_requests||[]; out.push({ id:g.id, creator_id:g.creator_id, creator_name:cr?cr.tag_name:'unknown', creator_is_registered:reg(cr), name:g.name, description:g.description||'', privacy:g.privacy||'public', image:g.image||'', member_count:ms.length, is_member:ms.indexOf(uid)!==-1, is_creator:g.creator_id===uid, is_pending:!!rq.find(r=>r.user_id===uid), pending_count:rq.length, join_requests:g.creator_id===uid?rq:[] }); } res.json({ success:true, groups:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const uid = req.query.userId || '';
+        const q = (req.query.q || '').trim().toLowerCase();
+        const location = (req.query.location || '').trim().toLowerCase();
+        const groups = await col('groups').find({}).sort({ created_at: -1 }).toArray();
+        const out = [];
+        for (const g of groups) {
+            if (q && !((g.name || '') + ' ' + (g.description || '') + ' ' + (g.location || '')).toLowerCase().includes(q)) continue;
+            if (location && !(g.location || '').toLowerCase().includes(location)) continue;
+            const cr = await col('users').findOne({ id: g.creator_id });
+            const ms = g.members || [];
+            const rq = g.join_requests || [];
+            out.push({
+                id: g.id, creator_id: g.creator_id, creator_name: cr ? cr.tag_name : 'unknown',
+                creator_is_registered: reg(cr), name: g.name, description: g.description || '',
+                location: g.location || '', privacy: g.privacy || 'public', image: g.image || '',
+                member_count: ms.length, is_member: ms.indexOf(uid) !== -1,
+                is_creator: g.creator_id === uid, is_pending: !!rq.find(r => r.user_id === uid),
+                pending_count: rq.length, join_requests: g.creator_id === uid ? rq : []
+            });
+        }
+        res.json({ success: true, groups: out });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.get('/api/groups/:groupId/members', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const g=await col('groups').findOne({ id:req.params.groupId }); if(!g) return res.json({ success:false, error:'Group not found' }); const members=[]; for(const uid of (g.members||[])){ const u=await col('users').findOne({ id:uid }); if(u) members.push({ id:u.id, tag_name:u.tag_name, avatar:u.avatar||'', country_flag:u.country_flag||'', is_registered:reg(u) }); } res.json({ success:true, members }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
 app.post('/api/groups', withUpload(upload.single('image')), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, name, description, privacy }=req.body; if(!userId||!name||!name.trim()) return res.json({ success:false, error:'Group name required' }); let image=''; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/groups'); image=r.secure_url; } const group={ id:uuidv4(), creator_id:userId, name:name.trim(), description:description||'', privacy:privacy==='private'?'private':'public', image, members:[userId], join_requests:[], created_at:new Date().toISOString() }; await col('groups').insertOne(group); res.json({ success:true, group }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, name, description, privacy, location } = req.body;
+        if (!userId || !name || !name.trim()) return res.json({ success: false, error: 'Group name required' });
+        let image = '';
+        if (req.file) { const r = await uploadToCloudinary(req.file.buffer, 'muse-social/groups'); image = r.secure_url; }
+        const group = {
+            id: uuidv4(), creator_id: userId, name: name.trim(), description: description || '',
+            location: location || '', privacy: privacy === 'private' ? 'private' : 'public',
+            image, members: [userId], join_requests: [], created_at: new Date().toISOString()
+        };
+        await col('groups').insertOne(group);
+        res.json({ success: true, group });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.post('/api/groups/:groupId/join', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const g=await col('groups').findOne({ id:req.params.groupId }); if(!g) return res.json({ success:false, error:'Group not found' }); if((g.members||[]).indexOf(userId)!==-1) return res.json({ success:true, status:'joined' }); if((g.privacy||'public')==='public'){ await col('groups').updateOne({ id:g.id },{ $addToSet:{ members:userId } }); return res.json({ success:true, status:'joined' }); } const rq=g.join_requests||[]; if(rq.find(r=>r.user_id===userId)) return res.json({ success:true, status:'pending' }); const u=await col('users').findOne({ id:userId }); await col('groups').updateOne({ id:g.id },{ $push:{ join_requests:{ user_id:userId, tag_name:u?u.tag_name:'unknown', created_at:new Date().toISOString() } } }); res.json({ success:true, status:'pending' }); } catch(err){ res.json({ success:false, error:err.message }); }
@@ -1159,8 +1356,29 @@ app.post('/api/groups/:groupId/join', async (req, res) => {
 app.post('/api/groups/:groupId/requests/:requesterId/respond', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { creatorId, action }=req.body; const g=await col('groups').findOne({ id:req.params.groupId }); if(!g) return res.json({ success:false, error:'Group not found' }); if(g.creator_id!==creatorId) return res.json({ success:false, error:'Only the creator can respond' }); const rid=req.params.requesterId; if(action==='accept') await col('groups').updateOne({ id:g.id },{ $addToSet:{ members:rid }, $pull:{ join_requests:{ user_id:rid } } }); else await col('groups').updateOne({ id:g.id },{ $pull:{ join_requests:{ user_id:rid } } }); res.json({ success:true }); } catch(err){ res.json({ success:false, error:err.message }); }
 });
-app.get('/api/groups/:groupId/messages', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; const g=await col('groups').findOne({ id:req.params.groupId }); if(!g) return res.json({ success:false, error:'Group not found' }); if((g.privacy||'public')==='private' && (g.members||[]).indexOf(uid)===-1 && g.creator_id!==uid) return res.json({ success:false, error:'Join the group to view messages' }); const msgs=await col('group_messages').find({ group_id:g.id }).sort({ created_at:1 }).limit(100).toArray(); for(const m of msgs){ const u=await col('users').findOne({ id:m.sender_id }); m.sender_name=u?u.tag_name:'unknown'; m.sender_avatar=u?u.avatar||'':''; m.sender_is_registered=reg(u); } res.json({ success:true, messages:msgs }); } catch(err){ res.json({ success:false, error:err.message }); }
+app.post('/api/groups/:groupId/messages', withUpload(upload.fields([{ name: 'image', maxCount: 1 }, { name: 'video', maxCount: 1 }])), async (req, res) => {
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, text, gif_url, sticker, watermark } = req.body;
+        const g = await col('groups').findOne({ id: req.params.groupId });
+        if (!g) return res.json({ success: false, error: 'Group not found' });
+        if ((g.members || []).indexOf(userId) === -1) return res.json({ success: false, error: 'Join the group to post messages' });
+        let media = '', mediaType = '';
+        if (req.files) {
+            if (req.files.image && req.files.image.length) { const r = await uploadToCloudinary(req.files.image[0].buffer, 'muse-social/group-messages'); media = r.secure_url; mediaType = 'image'; }
+            if (req.files.video && req.files.video.length) { const r = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/group-messages'); media = r.secure_url; mediaType = 'video'; }
+        }
+        if (!media && gif_url && String(gif_url).trim()) { media = String(gif_url).trim(); mediaType = 'gif'; }
+        else if (!media && sticker && String(sticker).trim()) { media = String(sticker).trim(); mediaType = 'sticker'; }
+        if (!text && !media) return res.json({ success: false, error: 'Message required' });
+        const msg = {
+            id: uuidv4(), group_id: g.id, sender_id: userId, text: text || '',
+            media, media_type: mediaType, watermark: parseWatermark(watermark),
+            created_at: new Date().toISOString()
+        };
+        await col('group_messages').insertOne(msg);
+        res.json({ success: true, message: msg });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.post('/api/groups/:groupId/messages', withUpload(upload.fields([{ name:'image', maxCount:1 },{ name:'video', maxCount:1 }])), async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, text }=req.body; const g=await col('groups').findOne({ id:req.params.groupId }); if(!g) return res.json({ success:false, error:'Group not found' }); if((g.members||[]).indexOf(userId)===-1) return res.json({ success:false, error:'Join the group to post messages' }); let media='', mediaType=''; if(req.files){ if(req.files.image&&req.files.image.length){ const r=await uploadToCloudinary(req.files.image[0].buffer,'muse-social/group-messages'); media=r.secure_url; mediaType='image'; } if(req.files.video&&req.files.video.length){ const r=await uploadToCloudinary(req.files.video[0].buffer,'muse-social/group-messages'); media=r.secure_url; mediaType='video'; } } if(!text&&!media) return res.json({ success:false, error:'Message required' }); const msg={ id:uuidv4(), group_id:g.id, sender_id:userId, text:text||'', media, media_type:mediaType, created_at:new Date().toISOString() }; await col('group_messages').insertOne(msg); res.json({ success:true, message:msg }); } catch(err){ res.json({ success:false, error:err.message }); }
@@ -1174,13 +1392,75 @@ app.delete('/api/groups/:groupId', async (req, res) => {
 
 // ===== POLLS =====
 app.get('/api/polls', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; let fids=[]; if(uid){ const fs=await col('friends').find({ $or:[{ user_id:uid },{ friend_id:uid }], status:'accepted' }).toArray(); fids=fs.map(f=>f.user_id===uid?f.friend_id:f.user_id); } const polls=await col('polls').find({}).sort({ created_at:-1 }).limit(50).toArray(); const out=[]; for(const p of polls){ const vis=p.visibility||'public'; if(vis==='friends' && uid && p.user_id!==uid && fids.indexOf(p.user_id)===-1) continue; if(vis==='friends' && !uid) continue; const u=await col('users').findOne({ id:p.user_id }); const votes=await col('poll_votes').find({ poll_id:p.id }).toArray(); const counts={}; votes.forEach(v=>{ counts[v.option_index]=(counts[v.option_index]||0)+1; }); const my=uid?await col('poll_votes').findOne({ user_id:uid, poll_id:p.id }):null; out.push({ id:p.id, user_id:p.user_id, question:p.question, options:p.options||[], image:p.image||'', visibility:vis, tag_name:u?u.tag_name:'unknown', created_at:p.created_at, votes:Object.entries(counts).map(e=>({ option_index:parseInt(e[0]), count:e[1] })), voted:!!my, myVote:my?my.option_index:null }); } res.json({ success:true, polls:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        await cleanupExpiredPolls();
+        const uid = req.query.userId || '';
+        const q = (req.query.q || '').trim().toLowerCase();
+        let fids = [];
+        if (uid) {
+            const fs = await col('friends').find({ $or: [{ user_id: uid }, { friend_id: uid }], status: 'accepted' }).toArray();
+            fids = fs.map(f => f.user_id === uid ? f.friend_id : f.user_id);
+        }
+        const polls = await col('polls').find({}).sort({ created_at: -1 }).limit(50).toArray();
+        const now = Date.now();
+        const out = [];
+        for (const p of polls) {
+            if (p.expires_at && new Date(p.expires_at).getTime() <= now) continue;
+            const vis = p.visibility || 'public';
+            if (vis === 'friends' && uid && p.user_id !== uid && fids.indexOf(p.user_id) === -1) continue;
+            if (vis === 'friends' && !uid) continue;
+            if (q && !((p.question || '') + ' ' + (p.options || []).join(' ')).toLowerCase().includes(q)) continue;
+            const u = await col('users').findOne({ id: p.user_id });
+            const votes = await col('poll_votes').find({ poll_id: p.id }).toArray();
+            const counts = {};
+            votes.forEach(v => { counts[v.option_index] = (counts[v.option_index] || 0) + 1; });
+            const my = uid ? await col('poll_votes').findOne({ user_id: uid, poll_id: p.id }) : null;
+            out.push({
+                id: p.id, user_id: p.user_id, question: p.question, options: p.options || [],
+                image: p.image || '', visibility: vis, expires_at: p.expires_at || '',
+                tag_name: u ? u.tag_name : 'unknown', created_at: p.created_at,
+                votes: Object.entries(counts).map(e => ({ option_index: parseInt(e[0]), count: e[1] })),
+                voted: !!my, myVote: my ? my.option_index : null
+            });
+        }
+        res.json({ success: true, polls: out });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.post('/api/polls', withUpload(upload.single('image')), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, question, visibility }=req.body; const options=parseOptionsField(req.body.options).filter(x=>x&&String(x).trim()); if(!userId||!question||!question.trim()) return res.json({ success:false, error:'Question required' }); if(options.length<2) return res.json({ success:false, error:'At least 2 options required' }); if(options.length>8) return res.json({ success:false, error:'Max 8 options' }); let image=''; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/polls'); image=r.secure_url; } const poll={ id:uuidv4(), user_id:userId, question:question.trim(), options:options.map(s=>String(s).trim()), image, visibility:visibility==='friends'?'friends':'public', created_at:new Date().toISOString() }; await col('polls').insertOne(poll); res.json({ success:true, poll }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, question, visibility, expiresAt, expires_at } = req.body;
+        const options = parseOptionsField(req.body.options).filter(x => x && String(x).trim());
+        if (!userId || !question || !question.trim()) return res.json({ success: false, error: 'Question required' });
+        if (options.length < 2) return res.json({ success: false, error: 'At least 2 options required' });
+        if (options.length > 8) return res.json({ success: false, error: 'Max 8 options' });
+        const exp = parseExpiry(expiresAt || expires_at);
+        if (!exp) return res.json({ success: false, error: 'Expiration date is required' });
+        if (new Date(exp).getTime() <= Date.now()) return res.json({ success: false, error: 'Expiration date must be in the future' });
+        let image = '';
+        if (req.file) { const r = await uploadToCloudinary(req.file.buffer, 'muse-social/polls'); image = r.secure_url; }
+        const poll = {
+            id: uuidv4(), user_id: userId, question: question.trim(),
+            options: options.map(s => String(s).trim()), image,
+            visibility: visibility === 'friends' ? 'friends' : 'public',
+            expires_at: exp, created_at: new Date().toISOString()
+        };
+        await col('polls').insertOne(poll);
+        res.json({ success: true, poll });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.post('/api/polls/vote', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, pollId, optionIndex }=req.body; const p=await col('polls').findOne({ id:pollId }); if(!p) return res.json({ success:false, error:'Poll not found' }); if(await col('poll_votes').findOne({ user_id:userId, poll_id:pollId })) return res.json({ success:false, error:'Already voted' }); await col('poll_votes').insertOne({ id:uuidv4(), user_id:userId, poll_id:pollId, option_index:optionIndex, created_at:new Date().toISOString() }); res.json({ success:true }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, pollId, optionIndex } = req.body;
+        const p = await col('polls').findOne({ id: pollId });
+        if (!p) return res.json({ success: false, error: 'Poll not found' });
+        if (p.expires_at && new Date(p.expires_at).getTime() <= Date.now()) return res.json({ success: false, error: 'This poll has expired' });
+        if (await col('poll_votes').findOne({ user_id: userId, poll_id: pollId })) return res.json({ success: false, error: 'Already voted' });
+        await col('poll_votes').insertOne({ id: uuidv4(), user_id: userId, poll_id: pollId, option_index: optionIndex, created_at: new Date().toISOString() });
+        res.json({ success: true });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.delete('/api/polls/:pollId', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const p=await col('polls').findOne({ id:req.params.pollId }); if(!p) return res.json({ success:false, error:'Poll not found' }); if(p.user_id!==userId) return res.json({ success:false, error:'Only the creator can delete this poll' }); await col('polls').deleteOne({ id:p.id }); await col('poll_votes').deleteMany({ poll_id:p.id }); res.json({ success:true }); } catch(err){ res.json({ success:false, error:err.message }); }
@@ -1191,10 +1471,66 @@ app.post('/api/polls/report', async (req, res) => {
 
 // ===== EVENTS =====
 app.get('/api/events', async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const uid=req.query.userId||''; let fids=[]; if(uid){ const fs=await col('friends').find({ $or:[{ user_id:uid },{ friend_id:uid }], status:'accepted' }).toArray(); fids=fs.map(f=>f.user_id===uid?f.friend_id:f.user_id); } const events=await col('events').find({}).sort({ event_date:1 }).toArray(); const out=[]; for(const e of events){ const vis=e.visibility||'public'; if(vis==='friends' && e.user_id!==uid && fids.indexOf(e.user_id)===-1) continue; const u=await col('users').findOne({ id:e.user_id }); const aids=e.attendees||[]; const details=[]; for(const aid of aids){ const au=await col('users').findOne({ id:aid }); if(au) details.push({ id:au.id, tag_name:au.tag_name, avatar:au.avatar||'', country_flag:au.country_flag||'', is_registered:reg(au) }); } out.push({ id:e.id, user_id:e.user_id, tag_name:u?u.tag_name:'unknown', creator_avatar:u?u.avatar||'':'', creator_is_registered:reg(u), title:e.title, description:e.description||'', image:e.image||'', event_date:e.event_date, location:e.location||'', visibility:vis, attendees:aids, attendee_count:aids.length, attendee_details:details, created_at:e.created_at }); } res.json({ success:true, events:out }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        await cleanupExpiredEvents();
+        const uid = req.query.userId || '';
+        const q = (req.query.q || '').trim().toLowerCase();
+        const location = (req.query.location || '').trim().toLowerCase();
+        let fids = [];
+        if (uid) {
+            const fs = await col('friends').find({ $or: [{ user_id: uid }, { friend_id: uid }], status: 'accepted' }).toArray();
+            fids = fs.map(f => f.user_id === uid ? f.friend_id : f.user_id);
+        }
+        const events = await col('events').find({}).sort({ event_date: 1 }).toArray();
+        const now = Date.now();
+        const out = [];
+        for (const e of events) {
+            if (e.expires_at && new Date(e.expires_at).getTime() <= now) continue;
+            if (!e.expires_at && new Date(e.event_date || 0).getTime() + 86400000 <= now) continue;
+            const vis = e.visibility || 'public';
+            if (vis === 'friends' && e.user_id !== uid && fids.indexOf(e.user_id) === -1) continue;
+            if (q && !((e.title || '') + ' ' + (e.description || '') + ' ' + (e.location || '')).toLowerCase().includes(q)) continue;
+            if (location && !(e.location || '').toLowerCase().includes(location)) continue;
+            const u = await col('users').findOne({ id: e.user_id });
+            const aids = e.attendees || [];
+            const details = [];
+            for (const aid of aids) {
+                const au = await col('users').findOne({ id: aid });
+                if (au) details.push({ id: au.id, tag_name: au.tag_name, avatar: au.avatar || '', country_flag: au.country_flag || '', is_registered: reg(au) });
+            }
+            out.push({
+                id: e.id, user_id: e.user_id, tag_name: u ? u.tag_name : 'unknown',
+                creator_avatar: u ? u.avatar || '' : '', creator_is_registered: reg(u),
+                title: e.title, description: e.description || '', image: e.image || '',
+                event_date: e.event_date, expires_at: e.expires_at || '',
+                location: e.location || '', visibility: vis, attendees: aids,
+                attendee_count: aids.length, attendee_details: details, created_at: e.created_at
+            });
+        }
+        res.json({ success: true, events: out });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.post('/api/events', withUpload(upload.single('image')), async (req, res) => {
-    try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId, title, description, eventDate, location, visibility }=req.body; if(!userId||!title||!title.trim()) return res.json({ success:false, error:'Title required' }); let image=''; if(req.file){ const r=await uploadToCloudinary(req.file.buffer,'muse-social/events'); image=r.secure_url; } const event={ id:uuidv4(), user_id:userId, title:title.trim(), description:description||'', image, event_date:eventDate||new Date().toISOString(), location:location||'', visibility:visibility==='friends'?'friends':'public', attendees:[userId], created_at:new Date().toISOString() }; await col('events').insertOne(event); res.json({ success:true, event }); } catch(err){ res.json({ success:false, error:err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, title, description, eventDate, expiresAt, expires_at, location, visibility } = req.body;
+        if (!userId || !title || !title.trim()) return res.json({ success: false, error: 'Title required' });
+        const exp = parseExpiry(expiresAt || expires_at);
+        if (!exp) return res.json({ success: false, error: 'Expiration date is required' });
+        if (new Date(exp).getTime() <= Date.now()) return res.json({ success: false, error: 'Expiration date must be in the future' });
+        if (eventDate && new Date(exp).getTime() <= new Date(eventDate).getTime()) return res.json({ success: false, error: 'Expiration date must be after event date' });
+        let image = '';
+        if (req.file) { const r = await uploadToCloudinary(req.file.buffer, 'muse-social/events'); image = r.secure_url; }
+        const event = {
+            id: uuidv4(), user_id: userId, title: title.trim(), description: description || '',
+            image, event_date: eventDate || new Date().toISOString(), expires_at: exp,
+            location: location || '', visibility: visibility === 'friends' ? 'friends' : 'public',
+            attendees: [userId], created_at: new Date().toISOString()
+        };
+        await col('events').insertOne(event);
+        res.json({ success: true, event });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 app.post('/api/events/:eventId/rsvp', async (req, res) => {
     try { if(!db) return res.json({ success:false, error:'Database not connected' }); const { userId }=req.body; const e=await col('events').findOne({ id:req.params.eventId }); if(!e) return res.json({ success:false, error:'Event not found' }); const a=e.attendees||[]; const i=a.indexOf(userId); if(i>-1){ a.splice(i,1); await col('events').updateOne({ id:e.id },{ $set:{ attendees:a } }); res.json({ success:true, going:false }); } else { a.push(userId); await col('events').updateOne({ id:e.id },{ $set:{ attendees:a } }); res.json({ success:true, going:true }); } } catch(err){ res.json({ success:false, error:err.message }); }
@@ -1754,11 +2090,12 @@ async function startServer() {
     });
 
     connectDB()
-            connectDB()
         .then(async () => {
             if (db) {
                 console.log('✅ MongoDB ready');
                 try { await ensureMuseTeamUser(); } catch (e) { console.warn('Muse team init:', e.message); }
+                try { await cleanupExpiredEvents(); await cleanupExpiredPolls(); } catch (e) {}
+                setInterval(function () { cleanupExpiredEvents(); cleanupExpiredPolls(); }, 300000);
             } else {
                 console.warn('⚠️  Server running WITHOUT DB — check MONGO_URI and Atlas Network Access (allow 0.0.0.0/0)');
             }
