@@ -87,34 +87,34 @@ input:checked + .toggle-slider:before{transform:translateX(22px);}
 <div class="nav-left">
 <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
 <ul class="dropdown-menu" id="dropdownMenu">
-<li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Muse Search</a></li><li><a href="explore.html">🌐 Explore Web</a></li><li><a href="channels.html">📺 Channels</a></li><li><a href="shops.html">🛍️ Shops</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+<li><a href="centre.html"><i class="fi fi-rr-home"></i> Centre</a></li><li><a href="hot.html"><i class="fi fi-rr-flame"></i> Hot</a></li><li><a href="profile.html"><i class="fi fi-rr-user"></i> Profile</a></li><li><a href="friends.html"><i class="fi fi-rr-users"></i> Friends</a></li><li><a href="messages.html"><i class="fi fi-rr-messages"></i> Messages</a></li><li><a href="notifications.html"><i class="fi fi-rr-bell"></i> Notifications</a></li><li><a href="slideshow.html"><i class="fi fi-rr-play"></i> Slideshow</a></li><li><a href="bookmarks.html"><i class="fi fi-rr-bookmark"></i> Bookmarks</a></li><li><a href="wallet.html"><i class="fi fi-rs-sack-dollar"></i> Wallet</a></li><li><a href="groups.html"><i class="fi fi-rr-users-alt"></i> Groups</a></li><li><a href="events.html"><i class="fi fi-tr-calendar-star"></i> Events</a></li><li><a href="polls.html"><i class="fi fi-tr-square-poll-vertical"></i> Polls</a></li><li><a href="stories.html"><i class="fi fi-tr-cards-blank"></i> Stories</a></li><li><a href="search.html"><i class="fi fi-rr-search"></i> Muse Search</a></li><li><a href="explore.html"><i class="fi fi-rr-globe"></i> Explore Web</a></li><li><a href="channels.html"><i class="fi fi-tr-tv-retro"></i> Channels</a></li><li><a href="shops.html"><i class="fi fi-rr-shopping-bag"></i> Shops</a></li><li><a href="media-uploads.html"><i class="fi fi-rr-camera"></i> Uploads</a></li><li><a href="settings.html"><i class="fi fi-rr-settings"></i> Settings</a></li>
 </ul>
 </div>
 <div class="nav-center"><h1 class="page-title">Settings</h1></div>
-<div class="nav-right"><a href="profile.html" style="text-decoration:none;font-size:1.3rem;">👤</a></div>
+<div class="nav-right"><a href="profile.html" style="text-decoration:none;font-size:1.3rem;"><i class="fi fi-rr-user"></i></a></div>
 </header>
 
-<div class="settings-section"><div class="settings-section-header">👤 Account</div>
-<div class="settings-card" onclick="openEditProfileModal()"><div class="settings-card-left"><div class="settings-card-icon">👤</div><div><div class="settings-card-label">Edit Profile</div><div class="settings-card-desc">Change name, bio, avatar, recovery details</div></div></div><span class="settings-card-arrow">›</span></div>
-<div class="settings-card" onclick="openPasswordModal()"><div class="settings-card-left"><div class="settings-card-icon">🔒</div><div><div class="settings-card-label">Change Password</div><div class="settings-card-desc">Update or set your account password</div></div></div><span class="settings-card-arrow">›</span></div>
-<div class="settings-card" onclick="logoutUser()"><div class="settings-card-left"><div class="settings-card-icon">🚪</div><div><div class="settings-card-label">Sign Out</div><div class="settings-card-desc">Log out of your account</div></div></div><span class="settings-card-arrow">›</span></div>
+<div class="settings-section"><div class="settings-section-header"><i class="fi fi-rr-user"></i> Account</div>
+<div class="settings-card" onclick="openEditProfileModal()"><div class="settings-card-left"><div class="settings-card-icon"><i class="fi fi-rr-user"></i></div><div><div class="settings-card-label">Edit Profile</div><div class="settings-card-desc">Change name, bio, avatar, recovery details</div></div></div><span class="settings-card-arrow"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></span></div>
+<div class="settings-card" onclick="openPasswordModal()"><div class="settings-card-left"><div class="settings-card-icon"><i class="fi fi-rr-lock"></i></div><div><div class="settings-card-label">Change Password</div><div class="settings-card-desc">Update or set your account password</div></div></div><span class="settings-card-arrow"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></span></div>
+<div class="settings-card" onclick="logoutUser()"><div class="settings-card-left"><div class="settings-card-icon"><i class="fi fi-rr-exit"></i></div><div><div class="settings-card-label">Sign Out</div><div class="settings-card-desc">Log out of your account</div></div></div><span class="settings-card-arrow"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></span></div>
 </div>
 
-<div class="settings-section"><div class="settings-section-header">🎨 Appearance</div>
-<div class="settings-card"><div class="settings-card-left"><div class="settings-card-icon">🔔</div><div><div class="settings-card-label">Notification Sound</div><div class="settings-card-desc">Play sound for new notifications</div></div></div><label class="toggle-switch"><input type="checkbox" id="soundToggle" checked><span class="toggle-slider"></span></label></div>
+<div class="settings-section"><div class="settings-section-header"><i class="fi fi-rr-settings"></i> Appearance</div>
+<div class="settings-card"><div class="settings-card-left"><div class="settings-card-icon"><i class="fi fi-rr-bell"></i></div><div><div class="settings-card-label">Notification Sound</div><div class="settings-card-desc">Play sound for new notifications</div></div></div><label class="toggle-switch"><input type="checkbox" id="soundToggle" checked><span class="toggle-slider"></span></label></div>
 </div>
 
-<div class="settings-section"><div class="settings-section-header">🔒 Privacy</div>
-<div class="settings-card" onclick="clearLocalData()"><div class="settings-card-left"><div class="settings-card-icon">🧹</div><div><div class="settings-card-label">Clear Local Data</div><div class="settings-card-desc">Reset stored preferences</div></div></div><span class="settings-card-arrow">›</span></div>
+<div class="settings-section"><div class="settings-section-header"><i class="fi fi-rr-lock"></i> Privacy</div>
+<div class="settings-card" onclick="clearLocalData()"><div class="settings-card-left"><div class="settings-card-icon"><i class="fi fi-rr-trash"></i></div><div><div class="settings-card-label">Clear Local Data</div><div class="settings-card-desc">Reset stored preferences</div></div></div><span class="settings-card-arrow"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></span></div>
 </div>
 
-<div class="settings-section"><div class="settings-section-header">📞 Support</div>
-<div class="settings-card" onclick="window.location.href='contact-muse.html'"><div class="settings-card-left"><div class="settings-card-icon">📧</div><div><div class="settings-card-label">Contact Muse Admin</div><div class="settings-card-desc">Questions, bug reports or queries — we'll reply to your email</div></div></div><span class="settings-card-arrow">›</span></div>
+<div class="settings-section"><div class="settings-section-header"><i class="fi fi-rr-phone-call"></i> Support</div>
+<div class="settings-card" onclick="window.location.href='contact-muse.html'"><div class="settings-card-left"><div class="settings-card-icon"><i class="fi fi-rr-envelope"></i></div><div><div class="settings-card-label">Contact Muse Admin</div><div class="settings-card-desc">Questions, bug reports or queries — we'll reply to your email</div></div></div><span class="settings-card-arrow"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></span></div>
 </div>
 
-<div class="settings-section"><div class="settings-section-header">⚠️ Danger Zone</div>
-<div class="settings-card" onclick="exportData()"><div class="settings-card-left"><div class="settings-card-icon">📥</div><div><div class="settings-card-label">Export My Data</div><div class="settings-card-desc">Download your posts and profile</div></div></div><span class="settings-card-arrow">›</span></div>
-<div class="settings-card danger" onclick="openDeleteAccountModal()"><div class="settings-card-left"><div class="settings-card-icon" style="background:rgba(255,107,107,0.15);">🗑️</div><div><div class="settings-card-label">Delete Account</div><div class="settings-card-desc">Permanently remove your account and all data</div></div></div><span class="settings-card-arrow" style="color:var(--danger);">›</span></div>
+<div class="settings-section"><div class="settings-section-header"><i class="fi fi-rr-flag-alt"></i> Danger Zone</div>
+<div class="settings-card" onclick="exportData()"><div class="settings-card-left"><div class="settings-card-icon"><i class="fi fi-rr-download"></i></div><div><div class="settings-card-label">Export My Data</div><div class="settings-card-desc">Download your posts and profile</div></div></div><span class="settings-card-arrow"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></span></div>
+<div class="settings-card danger" onclick="openDeleteAccountModal()"><div class="settings-card-left"><div class="settings-card-icon" style="background:rgba(255,107,107,0.15);"><i class="fi fi-rr-trash"></i></div><div><div class="settings-card-label">Delete Account</div><div class="settings-card-desc">Permanently remove your account and all data</div></div></div><span class="settings-card-arrow" style="color:var(--danger);"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></span></div>
 </div>
 
 <div class="about-section"><div class="about-logo">Muse</div><div class="about-company">Amusement Inc. — 24/7</div><div class="about-version">Version 1.0.0</div><div class="about-sponsor">🐋 Sponsored by The Blue Whale Family 🐋</div><div class="about-version" style="margin-top:8px;color:var(--accent);" id="aboutUserTag"></div></div>
@@ -130,7 +130,7 @@ input:checked + .toggle-slider:before{transform:translateX(22px);}
 <div class="input-group"><label>Email Address (for account recovery)</label><input type="email" id="editEmail" placeholder="you@example.com" autocomplete="email"></div>
 <div class="input-group"><label>Phone Number (for account recovery)</label><input type="tel" id="editPhone" placeholder="+44 7700 900000" autocomplete="tel"></div>
 <div class="input-group"><label>Memorable Word (for account recovery)</label><input type="text" id="editMemorable" placeholder="Your memorable word" autocomplete="off"></div>
-<div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="editPrivate" style="width:auto;height:auto;"> <span>🔒 Make my profile private (only friends see my posts)</span></label></div>
+<div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="editPrivate" style="width:auto;height:auto;"> <span><i class="fi fi-rr-lock"></i> Make my profile private (only friends see my posts)</span></label></div>
 <p id="editProfileError" style="color:var(--danger);display:none;font-size:0.8rem;text-align:center;"></p>
 <div class="modal-buttons"><button class="btn-cancel" id="cancelEditProfileBtn">Cancel</button><button class="btn-save" id="saveEditProfileBtn">Save Changes</button></div>
 </div>
@@ -170,11 +170,11 @@ input:checked + .toggle-slider:before{transform:translateX(22px);}
 <footer class="footer-dashboard collapsed" id="footerDashboard">
 <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
 <div class="footer-paths">
-<a href="profile.html" class="footer-path"><span class="footer-path-icon">👤</span><span class="footer-path-label">Profile</span></a>
-<a href="media-uploads.html" class="footer-path"><span class="footer-path-icon">📷</span><span class="footer-path-label">Uploads</span></a>
+<a href="profile.html" class="footer-path"><span class="footer-path-icon"><i class="fi fi-rr-user"></i></span><span class="footer-path-label">Profile</span></a>
+<a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><i class="fi fi-rr-camera"></i></span><span class="footer-path-label">Uploads</span></a>
 <button class="footer-muse-btn" onclick="window.location.href='centre.html'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
-<a href="friends.html" class="footer-path"><span class="footer-path-icon">👫</span><span class="footer-path-label">Friends</span></a>
-<a href="slideshow.html" class="footer-path"><span class="footer-path-icon">🎞️</span><span class="footer-path-label">Slideshow</span></a>
+<a href="friends.html" class="footer-path"><span class="footer-path-icon"><i class="fi fi-rr-users"></i></span><span class="footer-path-label">Friends</span></a>
+<a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><i class="fi fi-rr-play"></i></span><span class="footer-path-label">Slideshow</span></a>
 </div>
 </footer>
 <div id="toast"></div>
