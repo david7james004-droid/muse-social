@@ -121,25 +121,25 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 <div class="nav-left">
 <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
 <ul class="dropdown-menu" id="dropdownMenu">
-<li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="bookmarks.html">🔖 Bookmarks</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Muse Search</a></li><li><a href="explore.html">🌐 Explore Web</a></li><li><a href="channels.html">📺 Channels</a></li><li><a href="shops.html">🛍️ Shops</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
+<li><a href="centre.html"><i class="fi fi-rr-home"></i> Centre</a></li><li><a href="hot.html"><i class="fi fi-rr-flame"></i> Hot</a></li><li><a href="profile.html"><i class="fi fi-rr-user"></i> Profile</a></li><li><a href="friends.html"><i class="fi fi-rr-users"></i> Friends</a></li><li><a href="messages.html"><i class="fi fi-rr-messages"></i> Messages</a></li><li><a href="notifications.html"><i class="fi fi-rr-bell"></i> Notifications</a></li><li><a href="slideshow.html"><i class="fi fi-rr-play"></i> Slideshow</a></li><li><a href="bookmarks.html"><i class="fi fi-rr-bookmark"></i> Bookmarks</a></li><li><a href="wallet.html"><i class="fi fi-rs-sack-dollar"></i> Wallet</a></li><li><a href="groups.html"><i class="fi fi-rr-users-alt"></i> Groups</a></li><li><a href="events.html"><i class="fi fi-tr-calendar-star"></i> Events</a></li><li><a href="polls.html"><i class="fi fi-tr-square-poll-vertical"></i> Polls</a></li><li><a href="stories.html"><i class="fi fi-tr-cards-blank"></i> Stories</a></li><li><a href="search.html"><i class="fi fi-rr-search"></i> Muse Search</a></li><li><a href="explore.html"><i class="fi fi-rr-globe"></i> Explore Web</a></li><li><a href="channels.html"><i class="fi fi-tr-tv-retro"></i> Channels</a></li><li><a href="shops.html"><i class="fi fi-rr-shopping-bag"></i> Shops</a></li><li><a href="media-uploads.html"><i class="fi fi-rr-camera"></i> Uploads</a></li><li><a href="settings.html"><i class="fi fi-rr-settings"></i> Settings</a></li>
 </ul>
 </div>
 <div class="nav-center"><h1 class="page-title">Profile</h1></div>
-<div class="nav-right"><a href="messages.html" class="nav-icon" id="msgIcon">💬<span class="notification-dot" id="msgDot"></span></a><a href="notifications.html" class="nav-icon" id="notifIcon">🔔<span class="notification-dot" id="notifDot"></span></a></div>
+<div class="nav-right"><a href="messages.html" class="nav-icon" id="msgIcon"><i class="fi fi-rr-messages"></i><span class="notification-dot" id="msgDot"></span></a><a href="notifications.html" class="nav-icon" id="notifIcon"><i class="fi fi-rr-bell"></i><span class="notification-dot" id="notifDot"></span></a></div>
 </header>
 
 <div class="profile-header">
-<div class="avatar-wrapper" id="avatarWrapper"><div class="avatar-circle" id="avatarCircle"><span id="avatarText">?</span><img id="avatarImg" src="" alt="Avatar" style="display:none;"></div><div class="avatar-edit-badge" id="avatarEditBtn">📷</div></div>
+<div class="avatar-wrapper" id="avatarWrapper"><div class="avatar-circle" id="avatarCircle"><span id="avatarText">?</span><img id="avatarImg" src="" alt="Avatar" style="display:none;"></div><div class="avatar-edit-badge" id="avatarEditBtn"><i class="fi fi-rr-camera"></i></div></div>
 <input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
 <div class="profile-name"><span id="profileTagName">@user</span><span class="profile-flag" id="profileFlag"></span></div>
 <div class="profile-hometown" id="profileHometown"></div>
 <div class="profile-bio" id="profileBio">No bio yet</div>
 <div class="profile-socials" id="profileSocials"></div>
 <div class="profile-stats"><div class="stat-item"><div class="stat-value" id="statPosts">0</div><div class="stat-label">Posts</div></div><div class="stat-item"><div class="stat-value" id="statFriends">0</div><div class="stat-label">Friends</div></div><div class="stat-item"><div class="stat-value coins" id="statCoins">0</div><div class="stat-label">Coins</div></div></div>
-<button class="edit-profile-btn" id="editProfileBtn">✏️ Edit Profile</button>
-<button class="edit-profile-btn" id="shareProfileBtn">🔗 Share Profile</button>
-<button class="add-friend-btn" id="addFriendBtn">👫 Add Friend</button>
-<div class="friends-badge" id="friendsBadge">✅ Friends</div>
+<button class="edit-profile-btn" id="editProfileBtn"><i class="fi fi-rr-pencil"></i> Edit Profile</button>
+<button class="edit-profile-btn" id="shareProfileBtn"><i class="fi fi-rr-share"></i> Share Profile</button>
+<button class="add-friend-btn" id="addFriendBtn"><i class="fi fi-rr-users"></i> Add Friend</button>
+<div class="friends-badge" id="friendsBadge"><i class="fi fi-rr-users"></i> Friends</div>
 </div>
 <div class="section-title"><span id="postsSectionTitle">Posts</span><span class="section-count" id="postCount">0 posts</span></div>
 <div class="profile-posts" id="profilePosts"><p style="color:var(--text-muted);text-align:center;padding:40px;">Loading posts...</p></div>
@@ -149,17 +149,17 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
     <div class="modal-box">
         <h3>Edit Profile</h3>
         <div class="input-group"><label>Tag Name</label><input type="text" id="editTagName" maxlength="30"></div>
-        <div class="input-group"><label>🏠 Hometown</label><input type="text" id="editHometown" placeholder="e.g. Lagos, Nigeria" maxlength="80"></div>
+        <div class="input-group"><label><i class="fi fi-rr-marker"></i> Hometown</label><input type="text" id="editHometown" placeholder="e.g. Lagos, Nigeria" maxlength="80"></div>
         <div class="input-group"><label>Bio</label><textarea id="editBio" maxlength="160" rows="3"></textarea></div>
         <div class="input-group"><label>Country</label><select id="editCountry"><option value="">🌍 Select Country</option></select></div>
-        <div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ccc;"><input type="checkbox" id="editPrivate" style="width:auto;height:25px;"> <span>🔒 Make my profile private (only friends see my posts)</span></label></div>
+        <div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ccc;"><input type="checkbox" id="editPrivate" style="width:auto;height:25px;"> <span><i class="fi fi-rr-lock"></i> Make my profile private (only friends see my posts)</span></label></div>
         <div class="socials-section">
-            <div class="socials-title">🔗 My Social Links <span style="color:var(--text-muted);font-weight:400;font-size:0.7rem;">(shown on your profile)</span></div>
-            <div class="input-group"><label>👻 Snapchat username</label><input type="text" id="editSnapchat" placeholder="username" maxlength="40" autocomplete="off"></div>
-            <div class="input-group"><label>🎵 TikTok username</label><input type="text" id="editTiktok" placeholder="username" maxlength="40" autocomplete="off"></div>
-            <div class="input-group"><label>🐦 X (Twitter) username</label><input type="text" id="editTwitter" placeholder="username" maxlength="40" autocomplete="off"></div>
-            <div class="input-group"><label>📷 Instagram username</label><input type="text" id="editInstagram" placeholder="username" maxlength="40" autocomplete="off"></div>
-            <div class="input-group"><label>📘 Facebook username</label><input type="text" id="editFacebook" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="socials-title"><i class="fi fi-rr-share"></i> My Social Links <span style="color:var(--text-muted);font-weight:400;font-size:0.7rem;">(shown on your profile)</span></div>
+            <div class="input-group"><label><i class="fi fi-brands-snapchat"></i> Snapchat username</label><input type="text" id="editSnapchat" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><i class="fi fi-brands-tiktok-square"></i> TikTok username</label><input type="text" id="editTiktok" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><i class="fi fi-brands-twitter-alt"></i> X (Twitter) username</label><input type="text" id="editTwitter" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><i class="fi fi-brands-instagram"></i> Instagram username</label><input type="text" id="editInstagram" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><i class="fi fi-brands-facebook"></i> Facebook username</label><input type="text" id="editFacebook" placeholder="username" maxlength="40" autocomplete="off"></div>
         </div>
         <div class="modal-buttons"><button class="btn-cancel" id="cancelEditBtn">Cancel</button><button class="btn-save" id="saveEditBtn">Save Changes</button></div>
     </div>
@@ -167,24 +167,24 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 <div class="modal-overlay" id="deleteModal"><div class="modal-box" style="text-align:center;"><h3 style="color:var(--danger);">Delete Post?</h3><p style="color:var(--text-muted);margin:12px 0;">This cannot be undone.</p><div class="modal-buttons"><button class="btn-cancel" id="cancelDeleteBtn">Cancel</button><button class="btn-save" style="background:var(--danger);" id="confirmDeleteBtn">Delete</button></div></div></div>
 
 <div class="slideshow" id="slideshow">
-    <button class="slideshow-close" onclick="closeSlideshow()">✕</button>
+    <button class="slideshow-close" onclick="closeSlideshow()"><i class="fi fi-br-x"></i></button>
     <div class="slideshow-hint">Scroll / swipe / arrows to navigate · ESC to close</div>
-    <button class="slideshow-nav prev" onclick="slideshowPrev()">‹</button>
+    <button class="slideshow-nav prev" onclick="slideshowPrev()"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(90deg);"></i></button>
     <div class="slideshow-content" id="slideshowContent"></div>
-    <button class="slideshow-nav next" onclick="slideshowNext()">›</button>
+    <button class="slideshow-nav next" onclick="slideshowNext()"><i class="fi fi-br-angle-down" style="display:inline-block;transform:rotate(-90deg);"></i></button>
     <div class="slideshow-counter" id="slideshowCounter">1 / 1</div>
 </div>
 
-<div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')">✕</button><img id="lightboxImg" src="" alt="Media"></div>
+<div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><i class="fi fi-br-x"></i></button><img id="lightboxImg" src="" alt="Media"></div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
 <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
 <div class="footer-paths">
-<a href="profile.html" class="footer-path active"><span class="footer-path-icon">👤</span><span class="footer-path-label">Profile</span></a>
-<a href="media-uploads.html" class="footer-path"><span class="footer-path-icon">📷</span><span class="footer-path-label">Uploads</span></a>
+<a href="profile.html" class="footer-path active"><span class="footer-path-icon"><i class="fi fi-rr-user"></i></span><span class="footer-path-label">Profile</span></a>
+<a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><i class="fi fi-rr-camera"></i></span><span class="footer-path-label">Uploads</span></a>
 <button class="footer-muse-btn" onclick="window.location.href='centre.html'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
-<a href="friends.html" class="footer-path"><span class="footer-path-icon">👫</span><span class="footer-path-label">Friends</span></a>
-<a href="slideshow.html" class="footer-path"><span class="footer-path-icon">🎞️</span><span class="footer-path-label">Slideshow</span></a>
+<a href="friends.html" class="footer-path"><span class="footer-path-icon"><i class="fi fi-rr-users"></i></span><span class="footer-path-label">Friends</span></a>
+<a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><i class="fi fi-rr-play"></i></span><span class="footer-path-label">Slideshow</span></a>
 </div>
 </footer>
 <div id="toast"></div>
@@ -327,7 +327,7 @@ function loadProfile(){
         }
         document.getElementById('profileTagName').textContent='@'+u.tag_name;
         document.getElementById('profileFlag').textContent=u.country_flag||'';
-        document.getElementById('profileHometown').textContent = u.hometown ? '📍 '+u.hometown : '';
+        document.getElementById('profileHometown').innerHTML = u.hometown ? '<i class="fi fi-rr-marker"></i> '+escHtml(u.hometown) : '';
         document.getElementById('profileBio').textContent=u.bio||'No bio yet';
         if(u.avatar){ document.getElementById('avatarText').style.display='none'; document.getElementById('avatarImg').src=u.avatar; document.getElementById('avatarImg').style.display='block'; }
         else { document.getElementById('avatarText').style.display='block'; document.getElementById('avatarText').textContent=(u.tag_name||'?')[0].toUpperCase(); document.getElementById('avatarImg').style.display='none'; }
@@ -360,7 +360,7 @@ function loadProfile(){
             document.getElementById('postsSectionTitle').textContent='Their Posts';
             checkFriendStatus();
             if(u.private_profile && !result.can_view_posts){
-                document.getElementById('profilePosts').innerHTML='<div style="text-align:center;padding:60px 20px;color:#999;"><div style="font-size:3rem;">🔒</div><h3 style="margin:10px 0;">This profile is private</h3><p>Only friends can see @'+escHtml(u.tag_name)+'\'s posts.</p></div>';
+                document.getElementById('profilePosts').innerHTML='<div style="text-align:center;padding:60px 20px;color:#999;"><div style="font-size:3rem;"><i class="fi fi-rr-lock"></i></div><h3 style="margin:10px 0;">This profile is private</h3><p>Only friends can see @'+escHtml(u.tag_name)+'\'s posts.</p></div>';
                 document.getElementById('postCount').textContent='Private';
                 document.getElementById('statPosts').textContent='0';
                 return;
@@ -372,11 +372,11 @@ function loadProfile(){
 
 function renderSocials(u){
     var socials=[];
-    if(u.snapchat) socials.push({icon:'👻', url:'https://snapchat.com/add/'+encodeURIComponent(u.snapchat), handle:u.snapchat});
-    if(u.tiktok) socials.push({icon:'🎵', url:'https://tiktok.com/@'+encodeURIComponent(u.tiktok), handle:u.tiktok});
-    if(u.twitter) socials.push({icon:'🐦', url:'https://x.com/'+encodeURIComponent(u.twitter), handle:u.twitter});
-    if(u.instagram) socials.push({icon:'📷', url:'https://instagram.com/'+encodeURIComponent(u.instagram), handle:u.instagram});
-    if(u.facebook) socials.push({icon:'📘', url:'https://facebook.com/'+encodeURIComponent(u.facebook), handle:u.facebook});
+    if(u.snapchat) socials.push({icon:'<i class="fi fi-brands-snapchat"></i>', url:'https://snapchat.com/add/'+encodeURIComponent(u.snapchat), handle:u.snapchat});
+    if(u.tiktok) socials.push({icon:'<i class="fi fi-brands-tiktok-square"></i>', url:'https://tiktok.com/@'+encodeURIComponent(u.tiktok), handle:u.tiktok});
+    if(u.twitter) socials.push({icon:'<i class="fi fi-brands-twitter-alt"></i>', url:'https://x.com/'+encodeURIComponent(u.twitter), handle:u.twitter});
+    if(u.instagram) socials.push({icon:'<i class="fi fi-brands-instagram"></i>', url:'https://instagram.com/'+encodeURIComponent(u.instagram), handle:u.instagram});
+    if(u.facebook) socials.push({icon:'<i class="fi fi-brands-facebook"></i>', url:'https://facebook.com/'+encodeURIComponent(u.facebook), handle:u.facebook});
     var el=document.getElementById('profileSocials');
     if(socials.length){
         el.innerHTML=socials.map(function(s){
@@ -443,15 +443,15 @@ function loadUserPosts(){
                 mediaHTML += '</div>';
             }
             var actions='<div class="post-card-actions">'+
-                '<button class="act-btn" onclick="toggleProfileLike(\''+post.id+'\', this)">❤️ <span class="like-count" id="like-count-'+post.id+'">'+(post.likes_count||0)+'</span></button>'+
-                '<button class="act-btn" onclick="toggleProfileComments(\''+post.id+'\')">💬 <span class="cmt-count" id="cmt-count-'+post.id+'">'+(post.comments_count||0)+'</span></button>'+
-                '<button class="act-btn" onclick="toggleProfileBookmark(\''+post.id+'\', this)">🔖 Bookmark</button>'+
-                '<button class="act-btn" onclick="reportPost(\''+post.id+'\')">🚩 Report</button>'+
-                '<button class="act-btn" onclick="sharePostLink(\''+post.id+'\')">🔗 Share</button>'+
-                (isOwnProfile?'<button class="act-btn" onclick="openDeleteModal(\''+post.id+'\')">🗑️ Delete</button>':'')+
+                '<button class="act-btn" onclick="toggleProfileLike(\''+post.id+'\', this)"><i class="fi fi-rr-heart"></i> <span class="like-count" id="like-count-'+post.id+'">'+(post.likes_count||0)+'</span></button>'+
+                '<button class="act-btn" onclick="toggleProfileComments(\''+post.id+'\')"><i class="fi fi-rr-comment"></i> <span class="cmt-count" id="cmt-count-'+post.id+'">'+(post.comments_count||0)+'</span></button>'+
+                '<button class="act-btn" onclick="toggleProfileBookmark(\''+post.id+'\', this)"><i class="fi fi-rr-bookmark"></i> Bookmark</button>'+
+                '<button class="act-btn" onclick="reportPost(\''+post.id+'\')"><i class="fi fi-rr-flag-alt"></i> Report</button>'+
+                '<button class="act-btn" onclick="sharePostLink(\''+post.id+'\')"><i class="fi fi-rr-share"></i> Share</button>'+
+                (isOwnProfile?'<button class="act-btn" onclick="openDeleteModal(\''+post.id+'\')"><i class="fi fi-rr-trash"></i> Delete</button>':'')+
                 '</div>'+
                 '<div class="post-comments" id="comments-box-'+post.id+'" style="display:none;"><div class="cmt-list" id="cmt-list-'+post.id+'"></div><div class="cmt-input-row"><input class="cmt-input" id="cmt-input-'+post.id+'" placeholder="Write a comment..." maxlength="300"><button class="cmt-submit" onclick="submitProfileComment(\''+post.id+'\')">Send</button></div></div>';
-            return '<div class="post-card"><div class="post-card-header"><span class="post-card-time">'+timeAgo(post.created_at)+(post.slideshow?' · 🎞️':'')+'</span></div>'+(post.text?'<div class="post-card-text">'+formatPostText(post.text)+'</div>':'')+mediaHTML+actions+'<div class="post-card-stats"><span>❤️ '+(post.likes_count||0)+'</span><span>💬 '+(post.comments_count||0)+'</span></div></div>';
+            return '<div class="post-card"><div class="post-card-header"><span class="post-card-time">'+timeAgo(post.created_at)+(post.slideshow?' · <i class="fi fi-rr-play"></i>':'')+'</span></div>'+(post.text?'<div class="post-card-text">'+formatPostText(post.text)+'</div>':'')+mediaHTML+actions+'<div class="post-card-stats"><span><i class="fi fi-rr-heart"></i> '+(post.likes_count||0)+'</span><span><i class="fi fi-rr-comment"></i> '+(post.comments_count||0)+'</span></div></div>';
         }).join('');
     });
 }
