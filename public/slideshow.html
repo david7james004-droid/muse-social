@@ -9,42 +9,153 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <title>Slideshow | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="guard.js"></script>
     <style>
         :root { --bg: #000; --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; height: 100vh; overflow: hidden; }
+        body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
+                   /* ---------- SVG icon system ---------- */
+.ico {
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: middle;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
+.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* size tuning per context */
+.nav-icon .ico      { width: 22px; height: 22px; }
+.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+.footer-path-icon .ico { width: 26px; height: 26px; }
+.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
         .filter-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); padding: 10px 12px; display: flex; align-items: center; gap: 8px; max-width: 600px; margin: 0 auto; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
         .filter-bar::-webkit-scrollbar { display: none; }
         .filter-chip { padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: rgba(255,255,255,0.05); color: #ccc; font-size: 0.75rem; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.2s; font-family: inherit; }
         .filter-chip.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
         .filter-more-btn { border-color: var(--gold); color: var(--gold); }
         .filter-expanded { display: none; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: rgba(0,0,0,0.8); position: fixed; top: 44px; left: 0; right: 0; z-index: 99; max-width: 600px; margin: 0 auto; }
-        .slides-container { height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
-        .slide { scroll-snap-align: start; height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; background: #000; }
+        .slides-container { height: 100vh; height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+        .slide { scroll-snap-align: start; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; position: relative; background: #000; }
         .slide-media { width: 100%; height: 100%; object-fit: contain; }
-        .slide-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 80px 16px 100px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); pointer-events: none; z-index: 5; }
-        .slide-user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; pointer-events: auto; }
+        .slide-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 80px 16px 100px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.25s; }
+        .slide.ui-visible .slide-overlay { opacity: 1; pointer-events: auto; }
+        .slide-user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
         .slide-av { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 1rem; overflow: hidden; border: 2px solid var(--gold); }
         .slide-av img { width: 100%; height: 100%; object-fit: cover; }
-        .slide-username { font-weight: 600; font-size: 0.9rem; cursor: pointer; pointer-events: auto; }
+        .slide-username { font-weight: 600; font-size: 0.9rem; cursor: pointer; }
         .slide-flag { font-size: 0.8rem; }
         .slide-text { font-size: 0.85rem; color: #ddd; line-height: 1.4; }
+        .slide-text a { color: #FFD700; text-decoration: underline; word-break: break-all; }
+        .post-tag { color: var(--accent); cursor: pointer; }
+        .post-tag.mention { color: #FFD700; }
         .slide-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
         .slide-tag { background: rgba(173,216,230,0.2); color: var(--accent); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; }
-        .slide-actions-left { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; z-index: 10; opacity: 0; transition: opacity 0.3s; }
-        .slide:hover .slide-actions-left, .slide.touched .slide-actions-left { opacity: 1; }
+        .slide-actions-left { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+        .slide.ui-visible .slide-actions-left { opacity: 1; pointer-events: auto; }
         .slide-action-btn { width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; cursor: pointer; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
         .slide-action-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.15); }
         .slide-action-btn.liked { color: #FF6B6B; border-color: #FF6B6B; background: rgba(255,107,107,0.3); }
         .slide-action-btn.bookmarked { color: var(--gold); border-color: var(--gold); background: rgba(255,215,0,0.3); }
         .action-count { font-size: 0.65rem; color: #fff; text-align: center; margin-top: -10px; }
         .sound-indicator { position: absolute; top: 60px; right: 16px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
+        .slide-views { position: absolute; top: 60px; right: 64px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; white-space: nowrap; }
         .nav-arrow { position: fixed; right: 20px; z-index: 50; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
         .nav-up { top: 80px; } .nav-down { bottom: 160px; }
         .back-btn { position: fixed; top: 12px; left: 60px; z-index: 150; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
         .slide-counter { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 150; color: #fff; font-size: 0.8rem; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 12px; }
-        .slide-empty { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #999; padding: 40px; text-align: center; }
+        .slide-empty { height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #999; padding: 40px; text-align: center; }
         .slide-empty-icon { font-size: 4rem; margin-bottom: 16px; }
+
+        /* Sponsored Ad slide */
+        .slide-ad .slide-overlay { opacity: 1 !important; pointer-events: auto !important; background: linear-gradient(transparent 10%, rgba(0,0,0,0.92)); }
+        .slide-ad .slide-actions-left { display: none !important; }
+        .ad-top-badge { position: absolute; top: 60px; left: 16px; z-index: 20; background: linear-gradient(135deg, #FFD700, #FFA726); color: #000; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .ad-sponsor-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .ad-badge { background: rgba(255,215,0,0.2); border: 1px solid var(--gold); color: var(--gold); padding: 2px 8px; border-radius: 10px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
+        .ad-sponsor { font-size: 0.8rem; color: #FFD700; font-weight: 600; }
+        .ad-title { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+        .ad-cta-btn { margin-top: 12px; display: inline-block; padding: 10px 24px; background: var(--gold); color: #000; border: none; border-radius: 22px; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+        .ad-cta-btn:hover { background: #ffe44d; }
+        .ad-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 30%, #2a2a45, #0f0f1e); color: #ADD8E6; }
+        .ad-placeholder-icon { font-size: 4rem; margin-bottom: 10px; }
+        .ad-placeholder-text { font-size: 1rem; font-weight: 600; }
+
+        /* Inline comments sheet */
+        .comment-sheet { position: fixed; left: 0; right: 0; bottom: 0; background: #404040; z-index: 2000; border-radius: 16px 16px 0 0; max-width: 600px; margin: 0 auto; max-height: 70vh; display: none; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.6); }
+        .comment-sheet.active { display: flex; }
+        .comment-sheet-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--accent); font-weight: 600; }
+        .comment-sheet-header button { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+        .comment-sheet-list { padding: 10px 16px; overflow-y: auto; flex: 1; }
+        .comment-sheet-list .cmt-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+        .comment-sheet-list .cmt-user { font-weight: 600; color: var(--accent); margin-right: 6px; }
+        .comment-sheet-input { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .comment-sheet-input input { flex: 1; padding: 10px 14px; background: rgba(255,255,255,0.08); border: 1px solid #666; border-radius: 20px; color: #fff; font-family: inherit; outline: none; }
+        .comment-sheet-input button { padding: 10px 18px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; font-family: inherit; cursor: pointer; }
         #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
     </style>
 </head>
@@ -58,31 +169,487 @@
     <button class="filter-chip" data-tag="gaming">Gaming</button><button class="filter-chip" data-tag="fashion">Fashion</button><button class="filter-chip" data-tag="nature">Nature</button><button class="filter-chip" data-tag="hollywood">Hollywood</button><button class="filter-chip" data-tag="nfl">NFL</button><button class="filter-chip" data-tag="nba">NBA</button><button class="filter-chip" data-tag="football">Football</button><button class="filter-chip" data-tag="rugby">Rugby</button><button class="filter-chip" data-tag="f1">F1</button><button class="filter-chip" data-tag="tennis">Tennis</button><button class="filter-chip" data-tag="workout">Work-Out</button><button class="filter-chip" data-tag="diy">DIY</button><button class="filter-chip" data-tag="garden">Garden</button><button class="filter-chip" data-tag="beauty">Beauty</button><button class="filter-chip" data-tag="pets">Pets</button><button class="filter-chip" data-tag="tech">Tech</button><button class="filter-chip" data-tag="travel">Travel</button><button class="filter-chip" data-tag="horror">Horror</button><button class="filter-chip" data-tag="action">Action</button><button class="filter-chip" data-tag="thriller">Thriller</button><button class="filter-chip" data-tag="celebs">Celebs</button><button class="filter-chip" data-tag="motorsport">Motor-Sport</button><button class="filter-chip" data-tag="shopping">Shopping</button><button class="filter-chip" data-tag="hockey">Hockey</button>
 </div>
 
-<div class="slide-counter" id="slideCounter">1 / 0</div>
+<div class="slide-counter" id="slideCounter">1 / 0 🔀</div>
 <button class="nav-arrow nav-up" id="navUp">▲</button>
 <button class="nav-arrow nav-down" id="navDown">▼</button>
 
-<div class="slides-container" id="slidesContainer"><div class="slide-empty"><div class="slide-empty-icon">🎞️</div><h2>Loading slides...</h2><p>Content from friends appears here</p></div></div>
+<div class="slides-container" id="slidesContainer">
+    <div class="slide-empty">
+        <div class="slide-empty-icon">🎞️</div>
+        <h2>Loading slides...</h2>
+        <p>Content sent to everyone with media appears here</p>
+    </div>
+</div>
+
+<div class="comment-sheet" id="commentSheet">
+    <div class="comment-sheet-header">
+        <span id="commentSheetTitle">💬 Comments</span>
+        <button id="commentSheetClose">✕</button>
+    </div>
+    <div class="comment-sheet-list" id="commentSheetList"></div>
+    <div class="comment-sheet-input">
+        <input id="commentSheetInput" placeholder="Write a comment..." maxlength="300">
+        <button id="commentSheetSend">Send</button>
+    </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api'; var currentUser = null; var allPosts = []; var currentSlideIndex = 0; var activeFilter = 'all';
-document.addEventListener('DOMContentLoaded', function() { var stored = localStorage.getItem('muse_user'); if (!stored) { window.location.href = 'index.html'; return; } currentUser = JSON.parse(stored); setupUI(); loadSlides(); document.addEventListener('keydown', function(e) { if (e.key === 'ArrowDown' || e.key === 'j') nextSlide(); if (e.key === 'ArrowUp' || e.key === 'k') prevSlide(); if (e.key === 'Escape') window.location.href = 'centre.html'; }); });
-function setupUI() { document.querySelectorAll('#filterBar .filter-chip, #filterExpanded .filter-chip').forEach(function(chip) { if (chip.id === 'filterMoreBtn') return; chip.addEventListener('click', function() { document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); }); this.classList.add('active'); activeFilter = this.dataset.tag; document.getElementById('filterExpanded').style.display = 'none'; document.getElementById('filterMoreBtn').textContent = 'More ▼'; filterSlides(); }); }); document.getElementById('filterMoreBtn').addEventListener('click', function() { var expanded = document.getElementById('filterExpanded'); if (expanded.style.display === 'none' || expanded.style.display === '') { expanded.style.display = 'flex'; this.textContent = 'Less ▲'; } else { expanded.style.display = 'none'; this.textContent = 'More ▼'; } }); document.getElementById('navUp').addEventListener('click', prevSlide); document.getElementById('navDown').addEventListener('click', nextSlide); var container = document.getElementById('slidesContainer'); var scrollTimeout; container.addEventListener('scroll', function() { clearTimeout(scrollTimeout); scrollTimeout = setTimeout(function() { currentSlideIndex = Math.round(container.scrollTop / window.innerHeight); updateCounter(); playCurrentVideo(); }, 150); }); var touchStartY = 0; container.addEventListener('touchstart', function(e) { touchStartY = e.touches[0].clientY; }); container.addEventListener('touchend', function(e) { var diff = touchStartY - e.changedTouches[0].clientY; if (Math.abs(diff) > 50) { if (diff > 0) nextSlide(); else prevSlide(); } }); }
-function loadSlides() { var container = document.getElementById('slidesContainer'); fetch(API_BASE + '/posts?type=slideshow').then(function(r) { return r.json(); }).then(function(result) { if (result.success && result.posts && result.posts.length > 0) { allPosts = result.posts; filterSlides(); } else { fetch(API_BASE + '/posts').then(function(r) { return r.json(); }).then(function(allResult) { if (allResult.success && allResult.posts) { allPosts = allResult.posts.filter(function(p) { return p.media || p.slideshow; }); if (allPosts.length === 0) { container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🎞️</div><h2>No slides yet</h2><p>Posts with media sent to slideshow appear here</p><button onclick="window.location.href=\'centre.html\'" style="margin-top:16px;padding:12px 32px;background:#ADD8E6;color:#000;border:none;border-radius:25px;cursor:pointer;font-weight:600;">Go to Centre</button></div>'; return; } filterSlides(); } }); } }).catch(function() { container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">⚠️</div><h2>Cannot load slides</h2><p>Make sure server is running</p><button onclick="loadSlides()" style="margin-top:12px;padding:10px 24px;background:#ADD8E6;color:#000;border:none;border-radius:20px;cursor:pointer;">Retry</button></div>'; }); }
-function filterSlides() { var container = document.getElementById('slidesContainer'); var filtered = allPosts; if (activeFilter !== 'all') { filtered = allPosts.filter(function(p) { var text = (p.text || '').toLowerCase(); return text.indexOf('#' + activeFilter) !== -1 || text.indexOf(activeFilter) !== -1; }); } if (filtered.length === 0) { container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🔍</div><h2>No ' + activeFilter + ' content</h2><p>Try a different filter</p></div>'; return; } container.innerHTML = filtered.map(function(post, index) { var mediaFiles = post.media ? post.media.split(',') : []; var tags = (post.text || '').match(/#[\w-]+/g) || []; var locationMatch = (post.text || '').match(/📍\s*(.+)/); var location = locationMatch ? locationMatch[1] : ''; var isVideo = post.media_type === 'video'; return '<div class="slide" id="slide-' + index + '" onclick="toggleTouch(this)">' + (isVideo ? '<video class="slide-media" src="' + post.media + '" loop playsinline></video>' : mediaFiles[0] ? '<img class="slide-media" src="' + mediaFiles[0] + '" alt="Slide">' : '<div style="color:#999;text-align:center;padding:40px;">No media</div>') + (isVideo ? '<div class="sound-indicator" id="soundIcon-' + index + '" onclick="event.stopPropagation();toggleSound(\'slide-' + index + '\', this)">🔇</div>' : '') + '<div class="slide-actions-left"><div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();likePost(\'' + post.id + '\', this)">❤️</button><div class="action-count">' + (post.likes_count || 0) + '</div></div><div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();bookmarkPost(\'' + post.id + '\', this)">🔖</button></div><button class="slide-action-btn" onclick="event.stopPropagation();sharePost()">↗️</button><button class="slide-action-btn" onclick="event.stopPropagation();openComments(\'' + post.id + '\')">💬</button>' + (post.user_id === currentUser.id ? '<button class="slide-action-btn" onclick="event.stopPropagation();deleteSlide(\'' + post.id + '\')">🗑️</button>' : '') + '</div><div class="slide-overlay"><div class="slide-user-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + post.user_id + '\'" style="cursor:pointer;pointer-events:auto;"><div class="slide-av">' + (post.avatar ? '<img src="' + post.avatar + '">' : (post.tag_name || '?')[0].toUpperCase()) + '</div><div><div class="slide-username">@' + post.tag_name + ' <span class="slide-flag">' + (post.country_flag || '') + '</span></div></div></div><div class="slide-text">' + (post.text || '') + '</div>' + (tags.length > 0 ? '<div class="slide-tags">' + tags.map(function(t) { return '<span class="slide-tag">' + t + '</span>'; }).join('') + '</div>' : '') + (location ? '<div class="slide-location">📍 ' + location + '</div>' : '') + '</div></div>'; }).join(''); currentSlideIndex = 0; container.scrollTop = 0; updateCounter(); setTimeout(function() { playCurrentVideo(); }, 500); }
-function toggleTouch(slide) { slide.classList.toggle('touched'); var video = slide.querySelector('video'); if (video) { if (video.paused) video.play().catch(function() {}); else video.pause(); } }
-function toggleSound(slideId, icon) { var slide = document.getElementById(slideId); if (!slide) return; var video = slide.querySelector('video'); if (!video) return; video.muted = !video.muted; icon.textContent = video.muted ? '🔇' : '🔊'; }
-function nextSlide() { var container = document.getElementById('slidesContainer'); var maxIndex = container.querySelectorAll('.slide').length - 1; if (currentSlideIndex < maxIndex) { currentSlideIndex++; container.scrollTo({ top: currentSlideIndex * window.innerHeight, behavior: 'smooth' }); updateCounter(); setTimeout(function() { playCurrentVideo(); }, 500); } }
-function prevSlide() { if (currentSlideIndex > 0) { currentSlideIndex--; document.getElementById('slidesContainer').scrollTo({ top: currentSlideIndex * window.innerHeight, behavior: 'smooth' }); updateCounter(); setTimeout(function() { playCurrentVideo(); }, 500); } }
-function playCurrentVideo() { document.querySelectorAll('.slide video').forEach(function(v) { v.pause(); }); var cs = document.getElementById('slide-' + currentSlideIndex); if (cs) { var video = cs.querySelector('video'); if (video) { video.muted = false; video.play().catch(function() {}); var icon = document.getElementById('soundIcon-' + currentSlideIndex); if (icon) icon.textContent = video.muted ? '🔇' : '🔊'; } } }
-function updateCounter() { var total = document.querySelectorAll('.slide').length; document.getElementById('slideCounter').textContent = (currentSlideIndex + 1) + ' / ' + total; }
-function likePost(postId, btn) { fetch(API_BASE + '/like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { btn.classList.toggle('liked', result.liked); var ce = btn.parentElement.querySelector('.action-count'); if (ce) { var num = parseInt(ce.textContent) || 0; ce.textContent = result.liked ? num + 1 : Math.max(0, num - 1); } showToast(result.liked ? '❤️ Liked!' : 'Like removed'); } }); }
-function bookmarkPost(postId, btn) { fetch(API_BASE + '/bookmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { btn.classList.toggle('bookmarked', result.bookmarked); showToast(result.bookmarked ? '🔖 Bookmarked!' : 'Bookmark removed'); } }); }
-function sharePost() { if (navigator.share) { navigator.share({ title: 'Muse Post', url: window.location.href }); } else { showToast('Link copied!'); } }
-function openComments(postId) { showToast('💬 Comments open on Centre page'); }
-function deleteSlide(postId) { if (!confirm('Delete this post?')) return; fetch(API_BASE + '/posts/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) }).then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Deleted 🗑️'); loadSlides(); } }); }
+var API_BASE = '/api';
+var currentUser = null;
+var allPosts = [];
+var adsList = [];
+var baseSlides = [];
+var allSlides = [];
+var currentSlideIndex = -1;
+var activeFilter = 'all';
+var slideTimer = null;
+var viewedPosts = {};
+var viewedAds = {};
+var scrollTimeout = null;
+var currentCommentPostId = null;
+var touchStartY = 0;
+
+document.addEventListener('DOMContentLoaded', function() {
+    var stored = localStorage.getItem('muse_user');
+    if (!stored) { window.location.href = 'index.html'; return; }
+    currentUser = JSON.parse(stored);
+    setupUI();
+    loadSlides();
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowDown' || e.key === 'j') nextSlide();
+        if (e.key === 'ArrowUp' || e.key === 'k') prevSlide();
+        if (e.key === 'Escape') window.location.href = 'centre.html';
+    });
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            clearTimeout(slideTimer);
+            document.querySelectorAll('.slide video').forEach(function(v) { try { v.pause(); } catch(e){} });
+        } else if (currentSlideIndex >= 0) {
+            onSlideActive(currentSlideIndex);
+        }
+    });
+});
+
+function setupUI() {
+    document.querySelectorAll('#filterBar .filter-chip, #filterExpanded .filter-chip').forEach(function(chip) {
+        if (chip.id === 'filterMoreBtn') return;
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+            this.classList.add('active');
+            activeFilter = this.dataset.tag;
+            document.getElementById('filterExpanded').style.display = 'none';
+            document.getElementById('filterMoreBtn').textContent = 'More ▼';
+            buildSlides();
+        });
+    });
+    document.getElementById('filterMoreBtn').addEventListener('click', function() {
+        var expanded = document.getElementById('filterExpanded');
+        if (expanded.style.display === 'none' || expanded.style.display === '') {
+            expanded.style.display = 'flex';
+            this.textContent = 'Less ▲';
+        } else {
+            expanded.style.display = 'none';
+            this.textContent = 'More ▼';
+        }
+    });
+    document.getElementById('navUp').addEventListener('click', prevSlide);
+    document.getElementById('navDown').addEventListener('click', nextSlide);
+
+    var container = document.getElementById('slidesContainer');
+    container.addEventListener('scroll', function() {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(function() {
+            if (!allSlides.length) return;
+            var h = container.clientHeight || window.innerHeight;
+            var idx = Math.round(container.scrollTop / h);
+            if (idx < 0) idx = 0;
+            if (idx >= allSlides.length) idx = allSlides.length - 1;
+            if (idx !== currentSlideIndex) onSlideActive(idx);
+            if (baseSlides.length > 1 && idx >= allSlides.length - 3) appendDeck();
+        }, 100);
+    });
+
+    // Infinite upward when wheel at very top
+    container.addEventListener('wheel', function(e) {
+        if (!allSlides.length) return;
+        if (e.deltaY < 0 && container.scrollTop <= 2 && currentSlideIndex === 0) {
+            e.preventDefault();
+            prevSlide();
+        }
+    }, { passive: false });
+
+    // Infinite upward when touch swipe down at top
+    container.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    container.addEventListener('touchend', function(e) {
+        if (e.changedTouches.length !== 1 || !allSlides.length) return;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        if (dy > 60 && container.scrollTop <= 5 && currentSlideIndex === 0) {
+            prevSlide();
+        }
+    }, { passive: true });
+
+    document.getElementById('commentSheetClose').addEventListener('click', closeCommentsSheet);
+    document.getElementById('commentSheetSend').addEventListener('click', sendSheetComment);
+    document.getElementById('commentSheetInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') sendSheetComment(); });
+}
+
+function loadSlides() {
+    var container = document.getElementById('slidesContainer');
+    Promise.all([
+        fetch(API_BASE + '/posts?type=slideshow').then(function(r) { return r.json(); }).catch(function() { return { success: false }; }),
+        fetch(API_BASE + '/ads?placement=slideshow').then(function(r) { return r.json(); }).catch(function() { return { success: false, ads: [] }; })
+    ]).then(function(results) {
+        var postRes = results[0];
+        var adRes = results[1];
+        allPosts = (postRes && postRes.success && postRes.posts) ? postRes.posts : [];
+        adsList = (adRes && adRes.success && adRes.ads) ? adRes.ads : [];
+        buildSlides();
+    }).catch(function() {
+        clearTimeout(slideTimer);
+        container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">⚠️</div><h2>Cannot load slides</h2><p>Make sure server is running</p><button onclick="loadSlides()" style="margin-top:12px;padding:10px 24px;background:#ADD8E6;color:#000;border:none;border-radius:20px;cursor:pointer;">Retry</button></div>';
+    });
+}
+
+function shuffleArray(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+}
+
+function buildSlides() {
+    clearTimeout(slideTimer);
+    var container = document.getElementById('slidesContainer');
+    var filteredPosts = allPosts;
+    if (activeFilter !== 'all') {
+        filteredPosts = allPosts.filter(function(p) {
+            var text = (p.text || '').toLowerCase();
+            return text.indexOf('#' + activeFilter) !== -1 || text.indexOf(activeFilter) !== -1;
+        });
+    }
+
+    var postSlides = [];
+    filteredPosts.forEach(function(post) {
+        if (!post.media) return;
+        var files = String(post.media).split(',').filter(function(u) { return !!u; });
+        files.forEach(function(url) {
+            var isVid = post.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+            postSlides.push({ post: post, mediaUrl: url, mediaType: isVid ? 'video' : 'image' });
+        });
+    });
+
+    var adSlides = adsList.map(function(ad) { return { isAd: true, ad: ad }; });
+    baseSlides = postSlides.concat(adSlides);
+
+    if (!baseSlides.length) {
+        allSlides = [];
+        currentSlideIndex = -1;
+        if (activeFilter !== 'all') {
+            container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🔍</div><h2>No ' + escHtml(activeFilter) + ' content</h2><p>Try a different filter</p></div>';
+        } else {
+            container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🎞️</div><h2>No slides yet</h2><p>Posts with media sent to everyone appear here</p><button onclick="window.location.href=\'centre.html\'" style="margin-top:16px;padding:12px 32px;background:#ADD8E6;color:#000;border:none;border-radius:25px;cursor:pointer;font-weight:600;">Go to Centre</button></div>';
+        }
+        document.getElementById('slideCounter').textContent = '0 / 0 🔀';
+        return;
+    }
+
+    allSlides = [];
+    currentSlideIndex = -1;
+    container.innerHTML = '';
+    appendDeck();
+    container.scrollTop = 0;
+    onSlideActive(0);
+}
+
+function renderSlideHTML(item) {
+    if (item.isAd) {
+        var ad = item.ad;
+        var adId = escAttr(ad.id || '');
+        var imageHtml = ad.image
+            ? '<img class="slide-media" src="' + escAttr(ad.image) + '" alt="Sponsored" onclick="event.stopPropagation();openAd(\'' + adId + '\')">'
+            : '<div class="ad-placeholder" onclick="event.stopPropagation();openAd(\'' + adId + '\')"><div class="ad-placeholder-icon">📢</div><div class="ad-placeholder-text">' + escHtml(ad.sponsor || 'Muse Sponsored') + '</div></div>';
+        return '<div class="slide slide-ad">' +
+            imageHtml +
+            '<div class="ad-top-badge">Sponsored</div>' +
+            '<div class="slide-overlay">' +
+                '<div class="ad-sponsor-row"><span class="ad-badge">Sponsored</span><span class="ad-sponsor">' + escHtml(ad.sponsor || 'Muse Sponsor') + '</span></div>' +
+                '<div class="ad-title">' + escHtml(ad.title || '') + '</div>' +
+                (ad.description ? '<div class="slide-text">' + escHtml(ad.description) + '</div>' : '') +
+                '<button class="ad-cta-btn" onclick="event.stopPropagation();openAd(\'' + adId + '\')">' + escHtml(ad.cta_text || 'Learn More') + '</button>' +
+            '</div>' +
+        '</div>';
+    }
+
+    var post = item.post;
+    var isVideo = item.mediaType === 'video';
+    var textHtml = formatPostText(post.text || '');
+    var tags = (post.text || '').match(/#[\w-]+/g) || [];
+    return '<div class="slide" onclick="toggleUI(this)">' +
+        (isVideo
+            ? '<video class="slide-media" src="' + escAttr(item.mediaUrl) + '" playsinline preload="metadata"></video>'
+            : '<img class="slide-media" src="' + escAttr(item.mediaUrl) + '" alt="Slide">') +
+        (isVideo ? '<div class="sound-indicator" onclick="event.stopPropagation();toggleSound(this)">🔇</div>' : '') +
+        '<div class="slide-views" data-view-post="' + escAttr(post.id) + '">👁️ ' + (post.views_count || 0) + '</div>' +
+        '<div class="slide-actions-left">' +
+            '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();likePost(\'' + post.id + '\', this)">❤️</button><div class="action-count">' + (post.likes_count || 0) + '</div></div>' +
+            '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();bookmarkPost(\'' + post.id + '\', this)">🔖</button></div>' +
+            '<button class="slide-action-btn" onclick="event.stopPropagation();sharePostLink(\'' + post.id + '\')">↗️</button>' +
+            '<button class="slide-action-btn" onclick="event.stopPropagation();openCommentsSheet(\'' + post.id + '\')">💬</button>' +
+            '<button class="slide-action-btn" onclick="event.stopPropagation();reportSlide(\'' + post.id + '\')">🚩</button>' +
+            (post.user_id === currentUser.id ? '<button class="slide-action-btn" onclick="event.stopPropagation();deleteSlide(\'' + post.id + '\')">🗑️</button>' : '') +
+        '</div>' +
+        '<div class="slide-overlay">' +
+            '<div class="slide-user-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + encodeURIComponent(post.user_id) + '\'">' +
+                '<div class="slide-av">' + (post.avatar ? '<img src="' + escAttr(post.avatar) + '">' : escHtml((post.tag_name || '?')[0].toUpperCase())) + '</div>' +
+                '<div><div class="slide-username">@' + escHtml(post.tag_name || 'unknown') + ' <span class="slide-flag">' + escHtml(post.country_flag || '') + '</span></div></div>' +
+            '</div>' +
+            '<div class="slide-text">' + textHtml + '</div>' +
+            (tags.length > 0 ? '<div class="slide-tags">' + tags.map(function(t) { return '<span class="slide-tag">' + escHtml(t) + '</span>'; }).join('') + '</div>' : '') +
+        '</div>' +
+    '</div>';
+}
+
+function appendDeck() {
+    if (!baseSlides.length) return 0;
+    var container = document.getElementById('slidesContainer');
+    var deck = shuffleArray(baseSlides);
+    if (allSlides.length && deck.length > 1 && allSlides[allSlides.length - 1] === deck[0]) {
+        var tmp = deck[0]; deck[0] = deck[1]; deck[1] = tmp;
+    }
+    var html = deck.map(function(item) { return renderSlideHTML(item); }).join('');
+    container.insertAdjacentHTML('beforeend', html);
+    allSlides = allSlides.concat(deck);
+    updateCounter();
+    return deck.length;
+}
+
+function prependDeck() {
+    if (!baseSlides.length) return 0;
+    var container = document.getElementById('slidesContainer');
+    var deck = shuffleArray(baseSlides);
+    if (allSlides.length && deck.length > 1 && deck[deck.length - 1] === allSlides[0]) {
+        var tmp = deck[deck.length - 1]; deck[deck.length - 1] = deck[0]; deck[0] = tmp;
+    }
+    var added = deck.length;
+    var html = deck.map(function(item) { return renderSlideHTML(item); }).join('');
+    container.insertAdjacentHTML('afterbegin', html);
+    allSlides = deck.concat(allSlides);
+
+    var h = container.clientHeight || window.innerHeight;
+    var prevBehavior = container.style.scrollBehavior;
+    container.style.scrollBehavior = 'auto';
+    container.scrollTop = added * h;
+    container.style.scrollBehavior = prevBehavior || 'smooth';
+
+    currentSlideIndex += added;
+    updateCounter();
+    return added;
+}
+
+function formatPostText(raw) {
+    if (!raw) return '';
+    var text = escHtml(raw), links = [];
+    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) { var i = links.push(u) - 1; return '__LINK_' + i + '__'; });
+    text = text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="event.stopPropagation();window.location.href=\'profile.html?user=$1\'">@$1</span>');
+    text = text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>');
+    text = text.replace(/__LINK_(\d+)__/g, function(m, i) { return '<a href="' + links[i] + '" target="_blank" rel="noopener noreferrer">' + links[i] + '</a>'; });
+    return text;
+}
+
+function escHtml(t) { if (!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function escAttr(t) { return escHtml(String(t == null ? '' : t)).replace(/"/g, '&quot;'); }
+
+function onSlideActive(index) {
+    clearTimeout(slideTimer);
+    var container = document.getElementById('slidesContainer');
+    if (!allSlides.length) return;
+    if (index < 0) index = 0;
+    if (index >= allSlides.length) index = allSlides.length - 1;
+    currentSlideIndex = index;
+    updateCounter();
+
+    if (baseSlides.length > 1 && index >= allSlides.length - 3) appendDeck();
+
+    document.querySelectorAll('.slide').forEach(function(s) { s.classList.remove('ui-visible'); });
+    document.querySelectorAll('.slide video').forEach(function(v) { try { v.onended = null; v.pause(); } catch (e) {} });
+
+    var slideEl = container.children[index];
+    if (!slideEl) return;
+    var item = allSlides[index];
+    if (!item) return;
+
+    if (item.isAd) {
+        var ad = item.ad;
+        if (ad && ad.id && !viewedAds[ad.id]) {
+            viewedAds[ad.id] = true;
+            fetch(API_BASE + '/ads/' + encodeURIComponent(ad.id) + '/impression', { method: 'POST' }).catch(function() {});
+        }
+        slideTimer = setTimeout(nextSlide, 12000);
+        return;
+    }
+
+    var post = item.post;
+    if (post && post.id && !viewedPosts[post.id]) {
+        viewedPosts[post.id] = true;
+        fetch(API_BASE + '/posts/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId: post.id }) })
+            .then(function(r) { return r.json(); }).then(function(res) {
+                if (res.success) {
+                    post.views_count = res.views_count || (post.views_count || 0) + 1;
+                    document.querySelectorAll('[data-view-post="' + post.id + '"]').forEach(function(el) { el.textContent = '👁️ ' + (post.views_count || 0); });
+                }
+            }).catch(function() {});
+    }
+
+    var video = slideEl.querySelector('video');
+    if (item.mediaType === 'video' && video) {
+        video.muted = true;
+        var icon = slideEl.querySelector('.sound-indicator');
+        if (icon) icon.textContent = '🔇';
+        try { video.currentTime = 0; } catch (e) {}
+        video.onended = function() { nextSlide(); };
+        video.onerror = function() { slideTimer = setTimeout(nextSlide, 30000); };
+        var playPromise = video.play();
+        if (playPromise && playPromise.catch) playPromise.catch(function() { slideTimer = setTimeout(nextSlide, 30000); });
+    } else {
+        slideTimer = setTimeout(nextSlide, 30000);
+    }
+}
+
+function toggleUI(slideEl) {
+    if (!slideEl || slideEl.classList.contains('slide-ad')) return;
+    slideEl.classList.toggle('ui-visible');
+}
+
+function goToSlide(index) {
+    if (!allSlides.length) return;
+    var container = document.getElementById('slidesContainer');
+    var guard = 0;
+    while (index >= allSlides.length && guard < 5) { appendDeck(); guard++; }
+    if (index >= allSlides.length) index = allSlides.length - 1;
+    if (index < 0) index = 0;
+    var target = container.children[index];
+    if (!target) return;
+    currentSlideIndex = index;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    onSlideActive(index);
+}
+
+function nextSlide() {
+    if (!allSlides.length) return;
+    if (currentSlideIndex >= allSlides.length - 1) appendDeck();
+    goToSlide(currentSlideIndex + 1);
+}
+
+function prevSlide() {
+    if (!allSlides.length) return;
+    if (currentSlideIndex <= 0) {
+        var added = prependDeck();
+        goToSlide(added - 1);
+    } else {
+        goToSlide(currentSlideIndex - 1);
+    }
+}
+
+function toggleSound(icon) {
+    var slide = icon && icon.closest ? icon.closest('.slide') : null;
+    if (!slide) return;
+    var video = slide.querySelector('video');
+    if (!video) return;
+    video.muted = !video.muted;
+    icon.textContent = video.muted ? '🔇' : '🔊';
+    if (video.paused) video.play().catch(function() {});
+}
+
+function updateCounter() {
+    document.getElementById('slideCounter').textContent = (allSlides.length ? (currentSlideIndex + 1) : 0) + ' / ' + allSlides.length + ' 🔀';
+}
+
+function openAd(adId) {
+    if (!adId) return;
+    try { fetch(API_BASE + '/ads/' + encodeURIComponent(adId) + '/click', { method: 'POST' }).catch(function() {}); } catch (e) {}
+    var ad = adsList.find(function(a) { return a.id === adId; });
+    if (ad && ad.link_url) window.open(ad.link_url, '_blank', 'noopener');
+}
+
+function likePost(postId, btn) {
+    fetch(API_BASE + '/like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
+    .then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) {
+            btn.classList.toggle('liked', result.liked);
+            var ce = btn.parentElement.querySelector('.action-count');
+            if (ce) { var num = parseInt(ce.textContent) || 0; ce.textContent = result.liked ? num + 1 : Math.max(0, num - 1); }
+            showToast(result.liked ? '❤️ Liked!' : 'Like removed');
+        }
+    });
+}
+function bookmarkPost(postId, btn) {
+    fetch(API_BASE + '/bookmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
+    .then(function(r) { return r.json(); }).then(function(result) {
+        if (result.success) { btn.classList.toggle('bookmarked', result.bookmarked); showToast(result.bookmarked ? '🔖 Bookmarked!' : 'Bookmark removed'); }
+    });
+}
+function sharePostLink(postId) {
+    var url = window.location.origin + '/p/' + postId;
+    if (navigator.share) navigator.share({ title: 'Muse Post', url: url });
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function() { showToast('Link copied!'); });
+    else showToast(url);
+}
+function reportSlide(postId) {
+    var reason = prompt('Report this post. Reason:');
+    if (reason === null) return;
+    fetch(API_BASE + '/posts/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId, reason: reason || 'No reason' }) })
+    .then(function(r) { return r.json(); }).then(function(res) { showToast(res.success ? 'Reported to admin 🚩' : (res.error || 'Failed')); });
+}
+function deleteSlide(postId) {
+    if (!confirm('Delete this post?')) return;
+    fetch(API_BASE + '/posts/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
+    .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Deleted 🗑️'); loadSlides(); } });
+}
+
+/* Inline comments in slideshow */
+function openCommentsSheet(postId) {
+    currentCommentPostId = postId;
+    document.getElementById('commentSheet').classList.add('active');
+    loadSheetComments(postId);
+}
+function closeCommentsSheet() {
+    document.getElementById('commentSheet').classList.remove('active');
+    currentCommentPostId = null;
+}
+function loadSheetComments(postId) {
+    var list = document.getElementById('commentSheetList');
+    list.innerHTML = '<div style="color:var(--text-muted);padding:16px;text-align:center;">Loading...</div>';
+    fetch(API_BASE + '/comments/' + encodeURIComponent(postId)).then(function(r) { return r.json(); }).then(function(res) {
+        if (!res.success || !res.comments || !res.comments.length) {
+            list.innerHTML = '<div style="color:var(--text-muted);padding:16px;text-align:center;">No comments yet. Be the first!</div>';
+            return;
+        }
+        list.innerHTML = res.comments.map(function(c) {
+            return '<div class="cmt-item"><span class="cmt-user">@' + escHtml(c.tag_name || '?') + '</span>' + formatPostText(c.text) + '</div>';
+        }).join('');
+    }).catch(function() { list.innerHTML = '<div style="color:var(--text-muted);padding:16px;text-align:center;">Cannot load comments</div>'; });
+}
+function sendSheetComment() {
+    var input = document.getElementById('commentSheetInput');
+    var text = input.value.trim();
+    if (!text || !currentCommentPostId) return;
+    fetch(API_BASE + '/comments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: currentCommentPostId, text: text }) })
+    .then(function(r) { return r.json(); }).then(function(res) {
+        if (res.success) {
+            input.value = '';
+            loadSheetComments(currentCommentPostId);
+        } else showToast(res.error || 'Failed');
+    });
+}
+
 function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 2000); }
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>

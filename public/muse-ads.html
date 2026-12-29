@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Muse Sponsored Ads — Team</title>
+<style>
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;background:#0f0f1e;color:#e8e8f0;}
+    .topbar{background:#16162a;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a45;gap:12px;flex-wrap:wrap;}
+    .topbar h1{margin:0;font-size:18px;font-weight:700;}
+    .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .topbar .badge{background:#2a2a45;padding:4px 10px;border-radius:12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8a8aa8;}
+    .nav-link{color:#ADD8E6;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border:1px solid #2a2a45;border-radius:8px;background:#121222;}
+    .nav-link:hover{border-color:#6c5ce7;color:#fff;}
+    .wrap{max-width:1000px;margin:0 auto;padding:20px;}
+    .login-box{background:#16162a;border:1px solid #2a2a45;border-radius:12px;padding:24px;max-width:420px;margin:60px auto;}
+    .login-box h2{margin:0 0 12px;font-size:18px;}
+    .login-box p{color:#8a8aa8;font-size:13px;margin:0 0 16px;}
+    .login-box input{width:100%;padding:10px 12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#e8e8f0;font-size:14px;margin-bottom:10px;box-sizing:border-box;}
+    .login-box button{width:100%;padding:10px;background:#6c5ce7;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px;}
+    .login-box .err{color:#ff6b6b;font-size:13px;margin-top:8px;}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+    @media(max-width:800px){.grid{grid-template-columns:1fr;}}
+    .section{background:#16162a;border:1px solid #2a2a45;border-radius:10px;padding:20px;margin-bottom:20px;}
+    .section h2{margin:0 0 14px;font-size:16px;}
+    label{display:block;color:#8a8aa8;font-size:12px;margin:10px 0 4px;text-transform:uppercase;letter-spacing:0.5px;}
+    input[type=text],input[type=url],input[type=number],textarea,select{width:100%;padding:10px 12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:8px;color:#e8e8f0;font-family:inherit;font-size:13px;box-sizing:border-box;}
+    textarea{min-height:80px;resize:vertical;}
+    input[type=file]{width:100%;color:#e8e8f0;font-size:13px;padding:6px 0;}
+    .checks{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px;}
+    .checks label{display:flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0;font-size:12px;color:#e8e8f0;background:#0f0f1e;border:1px solid #2a2a45;padding:6px 10px;border-radius:8px;cursor:pointer;}
+    .checks input{width:auto;margin:0;}
+    .row{display:flex;gap:10px;flex-wrap:wrap;}
+    .row > div{flex:1;min-width:140px;}
+    .btn{padding:10px 20px;background:#6c5ce7;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px;margin-top:14px;}
+    .btn:hover{background:#5a4bd1;}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;}
+    .btn-green{background:#16a34a;}
+    .btn-sm{padding:5px 10px;font-size:12px;margin:2px;border-radius:6px;}
+    .btn-red{background:#b91c1c;}
+    .btn-grey{background:#2a2a45;}
+    .status{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;}
+    .status.ok{background:#1a4d2e;color:#4ade80;}
+    .status.err{background:#4d1a1a;color:#ff6b6b;}
+    .ad-card{display:flex;gap:12px;background:#0f0f1e;border:1px solid #2a2a45;border-radius:10px;padding:12px;margin-bottom:12px;align-items:flex-start;}
+    .ad-thumb{width:84px;height:84px;border-radius:8px;object-fit:cover;background:#1c1c34;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:2rem;}
+    .ad-info{flex:1;min-width:0;}
+    .ad-title-row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;}
+    .ad-title{font-size:14px;font-weight:700;color:#fff;}
+    .ad-sponsor{font-size:12px;color:#FFD700;margin-bottom:4px;}
+    .ad-desc{font-size:12px;color:#c9c9dc;line-height:1.4;margin-bottom:6px;}
+    .ad-meta{font-size:11px;color:#8a8aa8;margin-bottom:6px;}
+    .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;background:#2a2a45;color:#8a8aa8;margin-right:4px;}
+    .pill.active{background:#1a4d2e;color:#4ade80;}
+    .pill.inactive{background:#4d1a1a;color:#ff6b6b;}
+    .pill.placement{background:#1e1e3a;color:#ADD8E6;}
+    .hidden{display:none;}
+    .empty{color:#8a8aa8;text-align:center;padding:24px;font-size:13px;}
+    .link-preview{font-size:12px;color:#ADD8E6;word-break:break-all;margin-top:4px;}
+    .editing-banner{background:#2a2a45;color:#FFD700;padding:8px 12px;border-radius:8px;font-size:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+</style>
+</head>
+<body>
+<div class="topbar">
+    <h1>🎭 Muse Sponsored Ads</h1>
+    <div class="topbar-right">
+        <a class="nav-link" href="muse-team.html">📢 Muse Team</a>
+        <a class="nav-link" href="muse-accounts.html">💰 Muse Accounts</a>
+        <span class="badge">Team Only</span>
+    </div>
+</div>
+
+<div id="loginBox" class="login-box">
+    <h2>Team Access</h2>
+    <p>Enter the admin key to manage sponsored ads.</p>
+    <input id="adminKeyInput" type="password" placeholder="Admin key..." autocomplete="off">
+    <button onclick="login()">Unlock</button>
+    <div id="loginErr" class="err"></div>
+</div>
+
+<div id="app" class="wrap hidden">
+    <div class="grid">
+        <div class="section">
+            <h2 id="formTitle">➕ Create Sponsored Ad</h2>
+            <div id="editingBanner" class="editing-banner hidden">
+                <span>✏️ Editing existing ad</span>
+                <button class="btn btn-sm btn-grey" onclick="cancelEdit()">Cancel Edit</button>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Sponsor name</label>
+                    <input type="text" id="adSponsor" placeholder="e.g. The Blue Whale Family" maxlength="80">
+                </div>
+                <div>
+                    <label>Priority (higher first)</label>
+                    <input type="number" id="adPriority" value="0">
+                </div>
+            </div>
+
+            <label>Ad title *</label>
+            <input type="text" id="adTitle" placeholder="e.g. Win 500 Muse Coins!" maxlength="120">
+
+            <label>Description</label>
+            <textarea id="adDescription" placeholder="Short description shown under the title..." maxlength="500"></textarea>
+
+            <label>Image upload (optional)</label>
+            <input type="file" id="adImageFile" accept="image/*">
+
+            <label>Or Image URL (if no upload)</label>
+            <input type="url" id="adImageUrl" placeholder="https://...">
+
+            <label>Link URL (CTA destination)</label>
+            <input type="url" id="adLinkUrl" placeholder="https://...">
+
+            <label>CTA button text</label>
+            <input type="text" id="adCta" value="Learn More" maxlength="40">
+
+            <label>Placements</label>
+            <div class="checks">
+                <label><input type="checkbox" class="ad-placement" value="all" checked> All pages</label>
+                <label><input type="checkbox" class="ad-placement" value="slideshow"> Slideshow</label>
+                <label><input type="checkbox" class="ad-placement" value="centre"> Centre</label>
+                <label><input type="checkbox" class="ad-placement" value="hot"> Hot</label>
+                <label><input type="checkbox" class="ad-placement" value="explore"> Explore</label>
+                <label><input type="checkbox" class="ad-placement" value="channels"> Channels</label>
+                <label><input type="checkbox" class="ad-placement" value="shops"> Shops</label>
+                <label><input type="checkbox" class="ad-placement" value="groups"> Groups</label>
+                <label><input type="checkbox" class="ad-placement" value="events"> Events</label>
+                <label><input type="checkbox" class="ad-placement" value="polls"> Polls</label>
+                <label><input type="checkbox" class="ad-placement" value="stories"> Stories</label>
+                <label><input type="checkbox" class="ad-placement" value="profile"> Profile</label>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+                <input type="checkbox" id="adActive" checked style="width:auto;"> <span style="font-size:13px;">Active (visible to users)</span>
+            </label>
+
+            <button class="btn" id="saveAdBtn" onclick="saveAd()">Publish Sponsored Ad</button>
+            <div id="formStatus"></div>
+        </div>
+
+        <div class="section">
+            <h2>📋 Existing Ads</h2>
+            <div id="adsList"><div class="empty">Loading ads...</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let ADMIN_KEY = localStorage.getItem('muse_admin_key') || '';
+let editingAdId = null;
+let allAds = [];
+
+function authHeaders() { return { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' }; }
+
+async function api(path, method='GET', body, isFormData=false) {
+    const opts = { method, headers: { 'x-admin-key': ADMIN_KEY } };
+    if (body) {
+        if (isFormData) {
+            opts.body = body;
+        } else {
+            opts.headers['Content-Type'] = 'application/json';
+            opts.body = JSON.stringify(body);
+        }
+    }
+    const r = await fetch(path, opts);
+    return await r.json();
+}
+
+async function login() {
+    const key = document.getElementById('adminKeyInput').value.trim();
+    if (!key) { document.getElementById('loginErr').textContent = 'Enter a key'; return; }
+    ADMIN_KEY = key;
+    try {
+        const d = await api('/api/admin/ads');
+        if (d.success) {
+            localStorage.setItem('muse_admin_key', key);
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            loadAds();
+        } else {
+            document.getElementById('loginErr').textContent = d.error || 'Invalid key';
+        }
+    } catch (e) {
+        document.getElementById('loginErr').textContent = e.message || 'Invalid key';
+    }
+}
+
+function showStatus(elId, msg, ok) {
+    const el = document.getElementById(elId);
+    el.className = 'status ' + (ok ? 'ok' : 'err');
+    el.textContent = msg;
+    setTimeout(() => { el.className = ''; el.textContent = ''; }, 6000);
+}
+
+function getSelectedPlacements() {
+    const vals = [];
+    document.querySelectorAll('.ad-placement:checked').forEach(cb => vals.push(cb.value));
+    if (!vals.length) return ['all'];
+    return vals;
+}
+
+function setSelectedPlacements(arr) {
+    const ps = Array.isArray(arr) ? arr : ['all'];
+    document.querySelectorAll('.ad-placement').forEach(cb => {
+        cb.checked = ps.indexOf(cb.value) !== -1 || ps.indexOf('all') !== -1;
+    });
+}
+
+async function saveAd() {
+    const title = document.getElementById('adTitle').value.trim();
+    if (!title) { showStatus('formStatus', 'Ad title is required', false); return; }
+    const sponsor = document.getElementById('adSponsor').value.trim();
+    const description = document.getElementById('adDescription').value.trim();
+    const link_url = document.getElementById('adLinkUrl').value.trim();
+    const cta_text = document.getElementById('adCta').value.trim() || 'Learn More';
+    const priority = document.getElementById('adPriority').value || '0';
+    const active = document.getElementById('adActive').checked ? 'true' : 'false';
+    const placements = getSelectedPlacements();
+    const imageUrl = document.getElementById('adImageUrl').value.trim();
+    const file = document.getElementById('adImageFile').files[0];
+
+    const fd = new FormData();
+    fd.append('sponsor', sponsor);
+    fd.append('title', title);
+    fd.append('description', description);
+    fd.append('link_url', link_url);
+    fd.append('cta_text', cta_text);
+    fd.append('priority', priority);
+    fd.append('active', active);
+    fd.append('placements', JSON.stringify(placements));
+    if (file) fd.append('image', file);
+    else if (imageUrl) fd.append('image', imageUrl);
+
+    const btn = document.getElementById('saveAdBtn');
+    btn.disabled = true;
+    try {
+        const path = editingAdId ? ('/api/admin/ads/' + encodeURIComponent(editingAdId)) : '/api/admin/ads';
+        const d = await api(path, 'POST', fd, true);
+        if (d.success) {
+            showStatus('formStatus', editingAdId ? '✅ Ad updated' : '✅ Ad published', true);
+            resetForm();
+            loadAds();
+        } else {
+            showStatus('formStatus', d.error || 'Failed', false);
+        }
+    } catch (e) { showStatus('formStatus', e.message || 'Network error', false); }
+    btn.disabled = false;
+}
+
+function resetForm() {
+    editingAdId = null;
+    document.getElementById('formTitle').textContent = '➕ Create Sponsored Ad';
+    document.getElementById('editingBanner').classList.add('hidden');
+    document.getElementById('adSponsor').value = '';
+    document.getElementById('adTitle').value = '';
+    document.getElementById('adDescription').value = '';
+    document.getElementById('adLinkUrl').value = '';
+    document.getElementById('adCta').value = 'Learn More';
+    document.getElementById('adPriority').value = '0';
+    document.getElementById('adImageUrl').value = '';
+    document.getElementById('adImageFile').value = '';
+    document.getElementById('adActive').checked = true;
+    setSelectedPlacements(['all']);
+    document.getElementById('saveAdBtn').textContent = 'Publish Sponsored Ad';
+}
+
+function cancelEdit() { resetForm(); }
+
+function editAd(id) {
+    const ad = allAds.find(a => a.id === id);
+    if (!ad) return;
+    editingAdId = id;
+    document.getElementById('formTitle').textContent = '✏️ Edit Sponsored Ad';
+    document.getElementById('editingBanner').classList.remove('hidden');
+    document.getElementById('adSponsor').value = ad.sponsor || '';
+    document.getElementById('adTitle').value = ad.title || '';
+    document.getElementById('adDescription').value = ad.description || '';
+    document.getElementById('adLinkUrl').value = ad.link_url || '';
+    document.getElementById('adCta').value = ad.cta_text || 'Learn More';
+    document.getElementById('adPriority').value = ad.priority || 0;
+    document.getElementById('adImageUrl').value = ad.image || '';
+    document.getElementById('adImageFile').value = '';
+    document.getElementById('adActive').checked = ad.active !== false;
+    setSelectedPlacements(ad.placements || ['all']);
+    document.getElementById('saveAdBtn').textContent = 'Save Changes';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function toggleAd(id) {
+    const d = await api('/api/admin/ads/' + encodeURIComponent(id), 'POST', { action: 'toggle' });
+    if (d.success) { showStatus('formStatus', '✅ Ad status toggled', true); loadAds(); }
+    else showStatus('formStatus', d.error || 'Failed', false);
+}
+
+async function deleteAd(id) {
+    if (!confirm('Delete this sponsored ad permanently?')) return;
+    const d = await api('/api/admin/ads/' + encodeURIComponent(id), 'POST', { action: 'delete' });
+    if (d.success) { showStatus('formStatus', '🗑️ Ad deleted', true); loadAds(); }
+    else showStatus('formStatus', d.error || 'Failed', false);
+}
+
+async function loadAds() {
+    try {
+        const d = await api('/api/admin/ads');
+        if (!d.success) { document.getElementById('adsList').innerHTML = '<div class="empty">' + (d.error || 'Failed') + '</div>'; return; }
+        allAds = d.ads || [];
+        const list = document.getElementById('adsList');
+        if (!allAds.length) { list.innerHTML = '<div class="empty">No ads yet. Create one on the left.</div>'; return; }
+        list.innerHTML = allAds.map(ad => {
+            const thumb = ad.image
+                ? '<img class="ad-thumb" src="' + escAttr(ad.image) + '" alt="">'
+                : '<div class="ad-thumb">📢</div>';
+            const placements = (ad.placements || ['all']).map(p => '<span class="pill placement">' + escHtml(p) + '</span>').join('');
+            const activePill = ad.active !== false ? '<span class="pill active">Active</span>' : '<span class="pill inactive">Inactive</span>';
+            const ctr = ad.impressions ? ((ad.clicks / ad.impressions) * 100).toFixed(1) + '%' : '0%';
+            return '<div class="ad-card">' +
+                thumb +
+                '<div class="ad-info">' +
+                    '<div class="ad-title-row"><span class="ad-title">' + escHtml(ad.title || 'Untitled') + '</span>' + activePill + '</div>' +
+                    '<div class="ad-sponsor">' + escHtml(ad.sponsor || 'Muse Sponsor') + '</div>' +
+                    (ad.description ? '<div class="ad-desc">' + escHtml(ad.description) + '</div>' : '') +
+                    '<div class="ad-meta">👁️ ' + (ad.impressions || 0) + ' impressions · 🖱️ ' + (ad.clicks || 0) + ' clicks · CTR ' + ctr + '</div>' +
+                    '<div>' + placements + '</div>' +
+                    (ad.link_url ? '<div class="link-preview">🔗 ' + escHtml(ad.link_url) + '</div>' : '') +
+                    '<div style="margin-top:8px;">' +
+                        '<button class="btn btn-sm" onclick="editAd(\'' + ad.id + '\')">✏️ Edit</button>' +
+                        '<button class="btn btn-sm btn-grey" onclick="toggleAd(\'' + ad.id + '\')">' + (ad.active !== false ? '⏸ Deactivate' : '▶️ Activate') + '</button>' +
+                        '<button class="btn btn-sm btn-red" onclick="deleteAd(\'' + ad.id + '\')">🗑️ Delete</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    } catch (e) { console.error(e); }
+}
+
+function escHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escAttr(s) { return escHtml(s); }
+
+(async function init() {
+    if (ADMIN_KEY) {
+        try {
+            const d = await api('/api/admin/ads');
+            if (d.success) {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                loadAds();
+            }
+        } catch (e) { console.error(e); }
+    }
+})();
+</script>
+</body>
+</html>

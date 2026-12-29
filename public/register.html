@@ -9,36 +9,54 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #808080; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        .container { text-align: center; padding: 2rem; max-width: 400px; width: 100%; }
-        .logo-circle { width: 120px; height: 120px; margin: 0 auto 1rem; filter: drop-shadow(0 0 20px rgba(255,215,0,0.6)); animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        .app-title { font-family: 'Arial',sans-serif; font-size: 2rem; font-weight: 300; color: #ADD8E6; letter-spacing: 4px; margin-bottom: 0.25rem; }
-        .company-branding { display: flex; flex-direction: column; align-items: center; margin-bottom: 1.5rem; }
-        .amusement { font-size: 1rem; color: #FFFFFF; letter-spacing: 2px; text-transform: uppercase; }
-        .inc { font-size: 0.7rem; color: #D3D3D3; letter-spacing: 3px; text-transform: uppercase; }
-        .form-box { background: rgba(0,0,0,0.2); border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
-        .form-box h3 { color: #ADD8E6; margin-bottom: 1rem; font-size: 1rem; }
-        .input-group { margin-bottom: 0.75rem; }
-        .input-group input, .input-group select { width: 100%; padding: 0.75rem 1rem; border: 2px solid #666; border-radius: 25px; background: rgba(255,255,255,0.08); color: white; font-size: 0.95rem; font-family: inherit; outline: none; transition: border-color 0.3s; box-sizing: border-box; }
-        .input-group input:focus, .input-group select:focus { border-color: #ADD8E6; }
-        .input-group input::placeholder { color: #999; }
-        .input-row { display: flex; gap: 0.5rem; }
-        .input-row .input-group { flex: 1; }
-        .btn-register { width: 100%; padding: 0.9rem; border: none; border-radius: 50px; background: #ADD8E6; color: #000; font-size: 1.1rem; font-weight: 600; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; transition: all 0.3s; font-family: inherit; }
-        .btn-register:hover { background: #9EC5D6; }
-        .btn-register:disabled { opacity: 0.6; cursor: not-allowed; }
-        .error-msg { color: #FF6B6B; font-size: 0.8rem; margin-top: 0.25rem; display: none; }
-        .success-msg { color: #4CAF50; font-size: 0.8rem; margin-top: 0.25rem; display: none; }
-        .login-link { color: #999; font-size: 0.85rem; margin-top: 1rem; }
-        .login-link a { color: #ADD8E6; text-decoration: none; font-weight: 600; }
-        .login-link a:hover { text-decoration: underline; }
-        .footer-text { font-size: 0.7rem; color: #999; margin-top: 1rem; }
-        .loading-spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .password-strength { height: 4px; background: #333; border-radius: 2px; margin-top: 4px; overflow: hidden; }
-        .password-strength-fill { height: 100%; width: 0%; transition: width 0.3s, background 0.3s; }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#808080;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:20px 0;}
+        .container{text-align:center;padding:2rem;max-width:420px;width:100%;}
+        .logo-circle{width:120px;height:120px;margin:0 auto 1rem;filter:drop-shadow(0 0 20px rgba(255,215,0,0.6));animation:float 3s ease-in-out infinite;}
+        @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+        .app-title{font-family:'Arial',sans-serif;font-size:2rem;font-weight:300;color:#ADD8E6;letter-spacing:4px;margin-bottom:0.25rem;}
+        .company-branding{display:flex;flex-direction:column;align-items:center;margin-bottom:1.5rem;}
+        .amusement{font-size:1rem;color:#FFFFFF;letter-spacing:2px;text-transform:uppercase;}
+        .inc{font-size:0.7rem;color:#D3D3D3;letter-spacing:3px;text-transform:uppercase;}
+        .form-box{background:rgba(0,0,0,0.2);border-radius:16px;padding:1.5rem;margin-bottom:1rem;text-align:left;}
+        .form-box h3{color:#ADD8E6;margin-bottom:1rem;font-size:1rem;text-align:center;}
+        .input-group{margin-bottom:0.75rem;}
+        .input-group label{display:block;color:#ccc;font-size:0.75rem;margin-bottom:4px;padding-left:10px;}
+        .input-group input,.input-group select{width:100%;padding:0.75rem 1rem;border:2px solid #666;border-radius:25px;background:rgba(255,255,255,0.08);color:white;font-size:0.95rem;font-family:inherit;outline:none;box-sizing:border-box;}
+        .input-group input:focus,.input-group select:focus{border-color:#ADD8E6;}
+        .input-group input::placeholder{color:#999;}
+        .input-group select option{background:#404040;color:#fff;}
+        .phone-row{display:flex;gap:0.5rem;align-items:stretch;}
+        .phone-row .code-select{flex:0 0 140px;padding:0.75rem 0.5rem;border:2px solid #666;border-radius:25px;background:rgba(255,255,255,0.08);color:white;font-size:0.9rem;font-family:inherit;outline:none;box-sizing:border-box;}
+        .phone-row .code-select:focus{border-color:#ADD8E6;}
+        .phone-row .code-select option{background:#404040;color:#fff;}
+        .phone-row .phone-input{flex:1;padding:0.75rem 1rem;border:2px solid #666;border-radius:25px;background:rgba(255,255,255,0.08);color:white;font-size:0.95rem;font-family:inherit;outline:none;box-sizing:border-box;min-width:0;}
+        .phone-row .phone-input:focus{border-color:#ADD8E6;}
+        .phone-row .phone-input::placeholder{color:#999;}
+        .btn-register{width:100%;padding:0.9rem;border:none;border-radius:50px;background:#ADD8E6;color:#000;font-size:1.1rem;font-weight:600;cursor:pointer;letter-spacing:1px;text-transform:uppercase;font-family:inherit;}
+        .btn-register:hover{background:#9EC5D6;}.btn-register:disabled{opacity:0.6;cursor:not-allowed;}
+        .error-msg{color:#FF6B6B;font-size:0.8rem;margin-top:0.5rem;display:none;text-align:center;}
+        .success-msg{color:#4CAF50;font-size:0.8rem;margin-top:0.5rem;display:none;text-align:center;}
+        .login-link{color:#999;font-size:0.85rem;margin-top:1rem;}
+        .login-link a{color:#ADD8E6;text-decoration:none;font-weight:600;}
+        .footer-text{font-size:0.7rem;color:#999;margin-top:1rem;}
+        .terms-row{display:flex;gap:8px;align-items:flex-start;color:#ccc;font-size:0.78rem;text-align:left;margin:10px 0 4px;}
+        .terms-row input{width:16px;height:16px;margin-top:2px;cursor:pointer;flex-shrink:0;}
+        .terms-row a{color:#ADD8E6;text-decoration:underline;}
+        .loading-spinner{display:none;width:20px;height:20px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto;}
+        @keyframes spin{to{transform:rotate(360deg);}}
+        .password-strength{height:4px;background:#333;border-radius:2px;margin-top:4px;overflow:hidden;}
+        .password-strength-fill{height:100%;width:0%;transition:width 0.3s,background 0.3s;}
+        .age-hint{color:#999;font-size:0.72rem;padding-left:10px;margin-top:4px;}
+
+        /* Google sign-in */
+        .divider{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#999;font-size:0.75rem;}
+        .divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,0.15);}
+        .btn-google{width:100%;padding:0.8rem;border:none;border-radius:50px;background:#fff;color:#1f1f1f;font-size:0.95rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit;transition:background 0.2s;}
+        .btn-google:hover{background:#f1f1f1;}
+        .btn-google:disabled{opacity:0.6;cursor:not-allowed;}
+        .btn-google svg{width:18px;height:18px;flex-shrink:0;}
+        .btn-google .loading-spinner{margin:0;width:16px;height:16px;border:2px solid rgba(0,0,0,0.15);border-top-color:#000;}
     </style>
 </head>
 <body>
@@ -51,39 +69,291 @@
         <div class="form-box">
             <h3>Create Your Account</h3>
             <div class="input-group"><input type="text" id="regTagName" placeholder="Choose a Tag Name" maxlength="30" autocomplete="off"></div>
-            <div class="input-group"><input type="email" id="regEmail" placeholder="Email Address (optional)" autocomplete="email"></div>
+            <div class="input-group"><input type="email" id="regEmail" placeholder="Email Address" autocomplete="email"></div>
+            <div class="input-group">
+                <label>📞 Phone number with country calling code</label>
+                <div class="phone-row">
+                    <select id="regCallingCode" class="code-select" aria-label="Country calling code"></select>
+                    <input type="tel" id="regPhone" class="phone-input" placeholder="801 234 5678" autocomplete="tel">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>🎂 Date of birth (must be 16+)</label>
+                <input type="date" id="regDob" autocomplete="bday">
+                <div class="age-hint">Your age is auto-calculated each year and only visible to Muse admins.</div>
+            </div>
             <div class="input-group"><input type="password" id="regPassword" placeholder="Create Password" maxlength="50"><div class="password-strength"><div class="password-strength-fill" id="passwordStrength"></div></div></div>
             <div class="input-group"><input type="password" id="regConfirmPassword" placeholder="Confirm Password" maxlength="50"></div>
-            <div class="input-row"><div class="input-group"><input type="number" id="regAge" placeholder="Age" min="13" max="120"></div><div class="input-group"><select id="regCountry"><option value="">🌍 Country</option><option value="GB">🇬🇧 United Kingdom</option><option value="US">🇺🇸 United States</option><option value="CA">🇨🇦 Canada</option><option value="AU">🇦🇺 Australia</option><option value="DE">🇩🇪 Germany</option><option value="FR">🇫🇷 France</option><option value="IT">🇮🇹 Italy</option><option value="ES">🇪🇸 Spain</option><option value="JP">🇯🇵 Japan</option><option value="BR">🇧🇷 Brazil</option><option value="IN">🇮🇳 India</option><option value="OTHER">🌍 Other</option></select></div></div>
+            <div class="input-group"><input type="text" id="regMemorable" placeholder="Memorable Word (for account recovery)" maxlength="50" autocomplete="off"></div>
+            <div class="input-group"><select id="regCountry"><option value="">🌍 Select Country</option></select></div>
+            <label class="terms-row">
+                <input type="checkbox" id="agreeTerms">
+                <span>I have read and agree to the <a href="terms.html" target="_blank">Terms of Service</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>. I confirm I am 16 years or older.</span>
+            </label>
             <p class="error-msg" id="regError"></p>
             <p class="success-msg" id="regSuccess">Account created! Redirecting...</p>
-            <button class="btn-register" id="btnRegister"><span id="regText">Create Account</span><div class="loading-spinner" id="regSpinner"></div></button>
+            <button class="btn-register" id="btnRegister" style="margin-top:8px;"><span id="regText">Create Account</span><div class="loading-spinner" id="regSpinner"></div></button>
+
+            <div class="divider"><span>or</span></div>
+            <button class="btn-google" id="btnGoogle" type="button">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                <span id="googleText">Continue with Google</span>
+                <div class="loading-spinner" id="googleSpinner"></div>
+            </button>
         </div>
         <p class="login-link">Already have an account? <a href="login.html">Sign In</a></p>
-        <p class="login-link"><a href="index.html">← Skip for now</a></p>
-        <p class="footer-text">&copy; 2026 Muse Social-Media by Amusement Inc. All rights reserved.</p>
+        <p class="login-link"><a href="index.html">← Back to Home</a></p>
+        <p class="footer-text">&copy; 2026 Muse Social-Media by Amusement Inc. · <a href="terms.html" style="color:#ADD8E6;">Terms</a> · <a href="privacy.html" style="color:#ADD8E6;">Privacy</a></p>
     </div>
+
+    <script src="countries.js"></script>
     <script>
-        var API_BASE = '/api';
-        var countryFlags = { GB: '🇬🇧', US: '🇺🇸', CA: '🇨🇦', AU: '🇦🇺', DE: '🇩🇪', FR: '🇫🇷', IT: '🇮🇹', ES: '🇪🇸', JP: '🇯🇵', BR: '🇧🇷', IN: '🇮🇳', OTHER: '🌍' };
-        document.getElementById('regPassword').addEventListener('input', function() { var s=0,p=this.value; if(p.length>=4)s+=25; if(p.length>=8)s+=25; if(/[A-Z]/.test(p))s+=25; if(/[0-9]/.test(p)||/[^A-Za-z0-9]/.test(p))s+=25; var f=document.getElementById('passwordStrength'); f.style.width=s+'%'; f.style.background=s<=25?'#FF6B6B':s<=50?'#FFD700':s<=75?'#ADD8E6':'#4CAF50'; });
-        document.getElementById('btnRegister').addEventListener('click', async function() {
-            var tagName = document.getElementById('regTagName').value.trim(), email = document.getElementById('regEmail').value.trim(), password = document.getElementById('regPassword').value, confirmPassword = document.getElementById('regConfirmPassword').value, age = parseInt(document.getElementById('regAge').value) || null, country = document.getElementById('regCountry').value;
-            var errorEl = document.getElementById('regError'), successEl = document.getElementById('regSuccess'); errorEl.style.display = 'none'; successEl.style.display = 'none';
-            if (!tagName || tagName.length < 2) { errorEl.textContent = 'Tag name must be at least 2 characters'; errorEl.style.display = 'block'; return; }
-            if (!password || password.length < 4) { errorEl.textContent = 'Password must be at least 4 characters'; errorEl.style.display = 'block'; return; }
-            if (password !== confirmPassword) { errorEl.textContent = 'Passwords do not match'; errorEl.style.display = 'block'; return; }
-            var btn = document.getElementById('btnRegister'), text = document.getElementById('regText'), spinner = document.getElementById('regSpinner');
-            btn.disabled = true; text.style.display = 'none'; spinner.style.display = 'block';
+        var API_BASE='/api';
+
+        // ===== FULL COUNTRY CALLING CODE LIST =====
+        var ALL_CALLING_CODES = [
+            ['+93','AF','Afghanistan'],['+355','AL','Albania'],['+213','DZ','Algeria'],['+1','AS','American Samoa'],['+376','AD','Andorra'],['+244','AO','Angola'],['+1','AI','Anguilla'],['+672','AQ','Antarctica'],['+1','AG','Antigua and Barbuda'],['+54','AR','Argentina'],['+374','AM','Armenia'],['+297','AW','Aruba'],['+61','AU','Australia'],['+43','AT','Austria'],['+994','AZ','Azerbaijan'],
+            ['+1','BS','Bahamas'],['+973','BH','Bahrain'],['+880','BD','Bangladesh'],['+1','BB','Barbados'],['+375','BY','Belarus'],['+32','BE','Belgium'],['+501','BZ','Belize'],['+229','BJ','Benin'],['+1','BM','Bermuda'],['+975','BT','Bhutan'],['+591','BO','Bolivia'],['+387','BA','Bosnia and Herzegovina'],['+267','BW','Botswana'],['+55','BR','Brazil'],['+1','VG','British Virgin Islands'],['+673','BN','Brunei'],['+359','BG','Bulgaria'],['+226','BF','Burkina Faso'],['+257','BI','Burundi'],
+            ['+855','KH','Cambodia'],['+237','CM','Cameroon'],['+1','CA','Canada'],['+238','CV','Cape Verde'],['+1','KY','Cayman Islands'],['+236','CF','Central African Republic'],['+235','TD','Chad'],['+56','CL','Chile'],['+86','CN','China'],['+61','CX','Christmas Island'],['+61','CC','Cocos Islands'],['+57','CO','Colombia'],['+269','KM','Comoros'],['+682','CK','Cook Islands'],['+506','CR','Costa Rica'],['+385','HR','Croatia'],['+53','CU','Cuba'],['+599','CW','Curacao'],['+357','CY','Cyprus'],['+420','CZ','Czech Republic'],
+            ['+243','CD','DR Congo'],['+45','DK','Denmark'],['+253','DJ','Djibouti'],['+1','DM','Dominica'],['+1','DO','Dominican Republic'],
+            ['+593','EC','Ecuador'],['+20','EG','Egypt'],['+503','SV','El Salvador'],['+240','GQ','Equatorial Guinea'],['+291','ER','Eritrea'],['+372','EE','Estonia'],['+268','SZ','Eswatini'],['+251','ET','Ethiopia'],
+            ['+500','FK','Falkland Islands'],['+298','FO','Faroe Islands'],['+679','FJ','Fiji'],['+358','FI','Finland'],['+33','FR','France'],['+594','GF','French Guiana'],['+689','PF','French Polynesia'],
+            ['+241','GA','Gabon'],['+220','GM','Gambia'],['+995','GE','Georgia'],['+49','DE','Germany'],['+233','GH','Ghana'],['+350','GI','Gibraltar'],['+30','GR','Greece'],['+299','GL','Greenland'],['+1','GD','Grenada'],['+590','GP','Guadeloupe'],['+1','GU','Guam'],['+502','GT','Guatemala'],['+44','GG','Guernsey'],['+224','GN','Guinea'],['+245','GW','Guinea-Bissau'],['+592','GY','Guyana'],
+            ['+509','HT','Haiti'],['+504','HN','Honduras'],['+852','HK','Hong Kong'],['+36','HU','Hungary'],
+            ['+354','IS','Iceland'],['+91','IN','India'],['+62','ID','Indonesia'],['+98','IR','Iran'],['+964','IQ','Iraq'],['+353','IE','Ireland'],['+44','IM','Isle of Man'],['+972','IL','Israel'],['+39','IT','Italy'],
+            ['+1','JM','Jamaica'],['+81','JP','Japan'],['+44','JE','Jersey'],['+962','JO','Jordan'],
+            ['+7','KZ','Kazakhstan'],['+254','KE','Kenya'],['+686','KI','Kiribati'],['+383','XK','Kosovo'],['+965','KW','Kuwait'],['+996','KG','Kyrgyzstan'],
+            ['+856','LA','Laos'],['+371','LV','Latvia'],['+961','LB','Lebanon'],['+266','LS','Lesotho'],['+231','LR','Liberia'],['+218','LY','Libya'],['+423','LI','Liechtenstein'],['+370','LT','Lithuania'],['+352','LU','Luxembourg'],
+            ['+853','MO','Macao'],['+261','MG','Madagascar'],['+265','MW','Malawi'],['+60','MY','Malaysia'],['+960','MV','Maldives'],['+223','ML','Mali'],['+356','MT','Malta'],['+692','MH','Marshall Islands'],['+596','MQ','Martinique'],['+222','MR','Mauritania'],['+230','MU','Mauritius'],['+262','YT','Mayotte'],['+52','MX','Mexico'],['+691','FM','Micronesia'],['+373','MD','Moldova'],['+377','MC','Monaco'],['+976','MN','Mongolia'],['+382','ME','Montenegro'],['+1','MS','Montserrat'],['+212','MA','Morocco'],['+258','MZ','Mozambique'],['+95','MM','Myanmar'],
+            ['+264','NA','Namibia'],['+674','NR','Nauru'],['+977','NP','Nepal'],['+31','NL','Netherlands'],['+687','NC','New Caledonia'],['+64','NZ','New Zealand'],['+505','NI','Nicaragua'],['+227','NE','Niger'],['+234','NG','Nigeria'],['+683','NU','Niue'],['+850','KP','North Korea'],['+389','MK','North Macedonia'],['+1','MP','Northern Mariana Islands'],['+47','NO','Norway'],
+            ['+968','OM','Oman'],
+            ['+92','PK','Pakistan'],['+680','PW','Palau'],['+970','PS','Palestine'],['+507','PA','Panama'],['+675','PG','Papua New Guinea'],['+595','PY','Paraguay'],['+51','PE','Peru'],['+63','PH','Philippines'],['+48','PL','Poland'],['+351','PT','Portugal'],['+1','PR','Puerto Rico'],
+            ['+974','QA','Qatar'],['+242','CG','Republic of the Congo'],['+262','RE','Reunion'],['+40','RO','Romania'],['+7','RU','Russia'],['+250','RW','Rwanda'],
+            ['+590','BL','Saint Barthelemy'],['+290','SH','Saint Helena'],['+1','KN','Saint Kitts and Nevis'],['+1','LC','Saint Lucia'],['+590','MF','Saint Martin'],['+508','PM','Saint Pierre and Miquelon'],['+1','VC','Saint Vincent and the Grenadines'],['+685','WS','Samoa'],['+378','SM','San Marino'],['+239','ST','Sao Tome and Principe'],['+966','SA','Saudi Arabia'],['+221','SN','Senegal'],['+381','RS','Serbia'],['+248','SC','Seychelles'],['+232','SL','Sierra Leone'],['+65','SG','Singapore'],['+1','SX','Sint Maarten'],['+421','SK','Slovakia'],['+386','SI','Slovenia'],['+677','SB','Solomon Islands'],['+252','SO','Somalia'],['+27','ZA','South Africa'],['+82','KR','South Korea'],['+211','SS','South Sudan'],['+34','ES','Spain'],['+94','LK','Sri Lanka'],['+249','SD','Sudan'],['+597','SR','Suriname'],['+47','SJ','Svalbard and Jan Mayen'],['+46','SE','Sweden'],['+41','CH','Switzerland'],['+963','SY','Syria'],
+            ['+886','TW','Taiwan'],['+992','TJ','Tajikistan'],['+255','TZ','Tanzania'],['+66','TH','Thailand'],['+670','TL','Timor-Leste'],['+228','TG','Togo'],['+690','TK','Tokelau'],['+676','TO','Tonga'],['+1','TT','Trinidad and Tobago'],['+216','TN','Tunisia'],['+90','TR','Turkey'],['+993','TM','Turkmenistan'],['+1','TC','Turks and Caicos Islands'],['+688','TV','Tuvalu'],
+            ['+256','UG','Uganda'],['+380','UA','Ukraine'],['+971','AE','United Arab Emirates'],['+44','GB','United Kingdom'],['+1','US','United States'],['+598','UY','Uruguay'],['+998','UZ','Uzbekistan'],
+            ['+678','VU','Vanuatu'],['+379','VA','Vatican City'],['+58','VE','Venezuela'],['+84','VN','Vietnam'],['+1','VI','Virgin Islands'],
+            ['+681','WF','Wallis and Futuna'],['+212','EH','Western Sahara'],
+            ['+967','YE','Yemen'],['+260','ZM','Zambia'],['+263','ZW','Zimbabwe']
+        ];
+
+        function flagFromIso(iso){
             try {
-                var response = await fetch(API_BASE + '/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tagName: tagName, email: email, password: password, age: age, country: country || null, countryFlag: countryFlags[country] || '' }) });
-                var data = await response.json();
-                if (data.success) { successEl.style.display = 'block'; localStorage.setItem('muse_user', JSON.stringify(data.user)); setTimeout(function() { window.location.href = 'centre.html'; }, 1000); }
-                else { errorEl.textContent = data.error || 'Registration failed'; errorEl.style.display = 'block'; }
-            } catch (err) { errorEl.textContent = 'Cannot connect to server'; errorEl.style.display = 'block'; }
-            btn.disabled = false; text.style.display = 'inline'; spinner.style.display = 'none';
+                return String.fromCodePoint(0x1F1E6 + iso.charCodeAt(0) - 65, 0x1F1E6 + iso.charCodeAt(1) - 65);
+            } catch(e){ return '🌐'; }
+        }
+
+        function populateCallingCodes(){
+            var sel=document.getElementById('regCallingCode');
+            sel.innerHTML='<option value="">Code</option>'+ALL_CALLING_CODES.map(function(c){
+                return '<option value="'+c[0]+'">'+flagFromIso(c[1])+' '+c[2]+' '+c[0]+'</option>';
+            }).join('');
+        }
+
+        function findCallingCode(countryVal){
+            if(!countryVal) return '';
+            var v=String(countryVal).trim().toLowerCase();
+            for(var i=0;i<ALL_CALLING_CODES.length;i++){
+                if(ALL_CALLING_CODES[i][2].toLowerCase()===v) return ALL_CALLING_CODES[i][0];
+            }
+            return '';
+        }
+
+        function calcAge(dob){
+            if(!dob) return null;
+            var d=new Date(dob);
+            if(isNaN(d.getTime())) return null;
+            var now=new Date();
+            var age=now.getFullYear()-d.getFullYear();
+            var m=now.getMonth()-d.getMonth();
+            if(m<0 || (m===0 && now.getDate()<d.getDate())) age--;
+            return age;
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+            if(window.populateCountrySelect) window.populateCountrySelect(document.getElementById('regCountry'), true, '');
+            populateCallingCodes();
+
+            // Set max date to 16 years ago (block younger)
+            var maxDob=new Date();
+            maxDob.setFullYear(maxDob.getFullYear()-16);
+            var dobInput=document.getElementById('regDob');
+            dobInput.max = maxDob.toISOString().split('T')[0];
+            dobInput.min = '1920-01-01';
+
+            document.getElementById('regCountry').addEventListener('change', function(){
+                var code=findCallingCode(this.value);
+                if(code){
+                    document.getElementById('regCallingCode').value=code;
+                    document.getElementById('regPhone').focus();
+                }
+            });
         });
-        document.addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('btnRegister').click(); });
+
+        document.getElementById('regPassword').addEventListener('input', function(){
+            var s=0,p=this.value;
+            if(p.length>=4)s+=25; if(p.length>=8)s+=25; if(/[A-Z]/.test(p))s+=25; if(/[0-9]/.test(p)||/[^A-Za-z0-9]/.test(p))s+=25;
+            var f=document.getElementById('passwordStrength'); f.style.width=s+'%';
+            f.style.background=s<=25?'#FF6B6B':s<=50?'#FFD700':s<=75?'#ADD8E6':'#4CAF50';
+        });
+
+        document.getElementById('btnRegister').addEventListener('click', async function(){
+            var tagName=document.getElementById('regTagName').value.trim();
+            var email=document.getElementById('regEmail').value.trim();
+            var callingCode=document.getElementById('regCallingCode').value;
+            var phoneRaw=document.getElementById('regPhone').value.trim();
+            var dob=document.getElementById('regDob').value;
+            var password=document.getElementById('regPassword').value;
+            var confirmPassword=document.getElementById('regConfirmPassword').value;
+            var memorableWord=document.getElementById('regMemorable').value.trim();
+            var countrySelect=document.getElementById('regCountry');
+            var country=countrySelect.value;
+            var selectedOption=countrySelect.options[countrySelect.selectedIndex];
+            var countryFlag=(selectedOption&&selectedOption.dataset&&selectedOption.dataset.flag)?selectedOption.dataset.flag:(country&&window.flagFromCode?window.flagFromCode(country):'');
+            var agreed=document.getElementById('agreeTerms').checked;
+            var errorEl=document.getElementById('regError'), successEl=document.getElementById('regSuccess');
+            errorEl.style.display='none'; successEl.style.display='none';
+
+            if(!agreed){ errorEl.textContent='You must accept the Terms of Service and Privacy Policy to register.'; errorEl.style.display='block'; return; }
+            if(!tagName||tagName.length<2){ errorEl.textContent='Tag name must be at least 2 characters'; errorEl.style.display='block'; return; }
+            if(!email||!/^\S+@\S+\.\S+$/.test(email)){ errorEl.textContent='Enter a valid email address'; errorEl.style.display='block'; return; }
+            if(!callingCode){ errorEl.textContent='Please select your country calling code'; errorEl.style.display='block'; return; }
+            if(!phoneRaw||phoneRaw.replace(/[^0-9]/g,'').length<6){ errorEl.textContent='Enter a valid phone number (at least 6 digits)'; errorEl.style.display='block'; return; }
+            if(!dob){ errorEl.textContent='Date of birth is required'; errorEl.style.display='block'; return; }
+            var age=calcAge(dob);
+            if(age===null||age<16){ errorEl.textContent='You must be at least 16 years old to register'; errorEl.style.display='block'; return; }
+            if(!password||password.length<4){ errorEl.textContent='Password must be at least 4 characters'; errorEl.style.display='block'; return; }
+            if(password!==confirmPassword){ errorEl.textContent='Passwords do not match'; errorEl.style.display='block'; return; }
+            if(!memorableWord||memorableWord.length<2){ errorEl.textContent='Enter a memorable word for account recovery'; errorEl.style.display='block'; return; }
+            if(!country){ errorEl.textContent='Please select your country'; errorEl.style.display='block'; return; }
+
+            var phoneLocal=phoneRaw.replace(/^\+/,'').replace(/^0+/,'').replace(/[^0-9]/g,'');
+            var phone=phoneRaw.startsWith('+') ? phoneRaw : (callingCode + phoneLocal);
+
+            var btn=document.getElementById('btnRegister'), text=document.getElementById('regText'), spinner=document.getElementById('regSpinner');
+            btn.disabled=true; text.style.display='none'; spinner.style.display='block';
+            try {
+               var response=await fetch(API_BASE+'/register',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    credentials:'include',
+    body:JSON.stringify({tagName:tagName,email:email,phone:phone,dob:dob,password:password,memorableWord:memorableWord,country:country,countryFlag:countryFlag})
+});
+                var data=await response.json();
+                if(data.success){ successEl.style.display='block'; localStorage.setItem('muse_user', JSON.stringify(data.user)); setTimeout(function(){ window.location.href='centre.html'; },1000); }
+                else { errorEl.textContent=data.error||'Registration failed'; errorEl.style.display='block'; }
+            } catch(err){ errorEl.textContent='Cannot connect to server'; errorEl.style.display='block'; }
+            btn.disabled=false; text.style.display='inline'; spinner.style.display='none';
+        });
+        document.addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('btnRegister').click(); });
     </script>
+
+    <!-- Firebase Google Sign-In -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBo6NSof0aaUwQ0iEpPoNVnh3SRn6AFBg",
+            authDomain: "muse-social.firebaseapp.com",
+            projectId: "muse-social",
+            storageBucket: "muse-social.firebasestorage.app",
+            messagingSenderId: "812099774731",
+            appId: "1:812099774731:web:65df9a6688348b0eaada0e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
+
+        const API_BASE = "/api";
+        const googleBtn = document.getElementById("btnGoogle");
+        const googleText = document.getElementById("googleText");
+        const googleSpinner = document.getElementById("googleSpinner");
+        const regError = document.getElementById("regError");
+
+        function setGoogleLoading(loading) {
+            googleBtn.disabled = loading;
+            googleText.style.display = loading ? "none" : "inline";
+            googleSpinner.style.display = loading ? "block" : "none";
+        }
+
+        function showError(msg) {
+            regError.textContent = msg;
+            regError.style.display = "block";
+        }
+
+        async function exchangeFirebaseToken(firebaseUser) {
+            const idToken = await firebaseUser.getIdToken();
+            const res = await fetch(API_BASE + "/auth/firebase", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ idToken })
+});
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error || "Sign-in failed");
+            localStorage.setItem("muse_user", JSON.stringify(data.user));
+            localStorage.setItem("muse_terms_accepted_v1", "true");
+            sessionStorage.removeItem("muse_google_terms_pending");
+            window.location.href = "centre.html";
+        }
+
+        googleBtn.addEventListener("click", async () => {
+            regError.style.display = "none";
+            if (!document.getElementById("agreeTerms").checked) {
+                showError("You must accept the Terms of Service and Privacy Policy to register.");
+                return;
+            }
+            setGoogleLoading(true);
+            try {
+                const result = await signInWithPopup(auth, googleProvider);
+                await exchangeFirebaseToken(result.user);
+            } catch (err) {
+                const code = err && err.code;
+                if (
+                    code === "auth/popup-blocked" ||
+                    code === "auth/operation-not-supported-in-this-environment" ||
+                    code === "auth/cancelled-popup-request"
+                ) {
+                    sessionStorage.setItem("muse_google_terms_pending", "1");
+                    try { await signInWithRedirect(auth, googleProvider); return; }
+                    catch (e2) { showError(e2.message || "Google sign-in failed"); }
+                } else if (code !== "auth/popup-closed-by-user") {
+                    showError((err && err.message) || "Google sign-in failed");
+                }
+            }
+            setGoogleLoading(false);
+        });
+
+        getRedirectResult(auth).then(async (result) => {
+            if (result && result.user) {
+                setGoogleLoading(true);
+                try {
+                    if (sessionStorage.getItem("muse_google_terms_pending") === "1") {
+                        localStorage.setItem("muse_terms_accepted_v1", "true");
+                    }
+                    await exchangeFirebaseToken(result.user);
+                } catch (e) {
+                    showError(e.message || "Google sign-in failed");
+                    setGoogleLoading(false);
+                }
+            }
+        }).catch(() => {});
+    </script>
+
+    <script src="i18n.js"></script>
 </body>
 </html>

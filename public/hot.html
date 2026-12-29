@@ -9,6 +9,8 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <title>Hot | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="guard.js"></script>
+     <script src="ads-widget.js"></script>
     <style>
         :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --accent-hover: #9EC5D6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; --radius: 16px; --radius-sm: 8px; --radius-lg: 25px; --footer-height: 70px; --nav-height: 50px; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -25,39 +27,185 @@
         .nav-center .page-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
         .nav-right { display: flex; gap: 12px; align-items: center; }
         .nav-icon { text-decoration: none; font-size: 1.3rem; position: relative; }
+                   /* ---------- SVG icon system ---------- */
+.ico {
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: middle;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
+.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* size tuning per context */
+.nav-icon .ico      { width: 22px; height: 22px; }
+.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+.footer-path-icon .ico { width: 26px; height: 26px; }
+.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
         .notification-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
         .notification-dot.has-unread { display: block; animation: blink 1s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .countdown-banner { background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,107,107,0.08)); padding: 0.8rem 1rem; text-align: center; border-bottom: 2px solid rgba(255,215,0,0.2); }
-        .countdown-timer { font-size: 1.6rem; font-weight: 700; color: #FFD700; font-family: 'Courier New', monospace; letter-spacing: 2px; }
-        .countdown-label { font-size: 0.7rem; color: #999; text-transform: uppercase; letter-spacing: 1px; }
-        .hot-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; padding: 0.75rem; background: rgba(0,0,0,0.08); }
-        .hot-stat { text-align: center; padding: 0.5rem 0.3rem; background: rgba(255,255,255,0.03); border-radius: 8px; }
-        .hot-stat-val { font-size: 1.2rem; font-weight: 700; color: #ADD8E6; display: block; }
+
+        /* Safe formatted text styles (no inline #hex colors) */
+        .hot-link { color: #FFD700; text-decoration: underline; word-break: break-all; }
+        .hot-mention { color: #FFD700; font-weight: 600; cursor: pointer; }
+        .hot-hashtag { color: #ADD8E6; font-weight: 600; cursor: pointer; }
+
+        /* Hero pinned card */
+        .hero-card { margin: 12px 16px; background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,107,107,0.08)); border: 2px solid var(--gold); border-radius: var(--radius); padding: 14px; position: relative; box-shadow: 0 0 20px rgba(255,215,0,0.25); }
+        .hero-label { font-size: 0.7rem; color: var(--gold); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; text-align: center; }
+        .hero-user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
+        .hero-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg,#FFD700,#FF6B6B); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; overflow: hidden; border: 2px solid var(--gold); flex-shrink: 0; }
+        .hero-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .hero-name { font-weight: 700; color: var(--gold); font-size: 0.95rem; }
+        .hero-score { font-size: 0.7rem; color: var(--text-muted); }
+        .hero-post-text { font-size: 0.85rem; line-height: 1.4; margin-bottom: 8px; word-wrap: break-word; }
+        .hero-media { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+        .hero-media-wrap { position: relative; cursor: pointer; margin-bottom: 8px; }
+        .hero-video-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.7); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.65rem; }
+        .hero-share-btn { background: rgba(255,215,0,0.2); border: 1px solid var(--gold); color: var(--gold); padding: 5px 12px; border-radius: 14px; cursor: pointer; font-size: 0.7rem; font-weight: 600; font-family: inherit; }
+        .hero-share-btn:hover { background: var(--gold); color: #000; }
+
+        /* Tabs */
+        .tabs-bar { display: flex; gap: 4px; padding: 0 16px; margin-bottom: 10px; }
+        .tab-btn { flex: 1; padding: 10px 8px; background: rgba(255,255,255,0.04); border: 1px solid #555; border-radius: 20px; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; font-family: inherit; transition: all 0.2s; font-weight: 600; }
+        .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+        /* Countdown */
+        .countdown-banner { background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,107,107,0.08)); padding: 0.6rem 1rem; text-align: center; border-bottom: 2px solid rgba(255,215,0,0.2); margin-bottom: 8px; }
+        .countdown-timer { font-size: 1.3rem; font-weight: 700; color: #FFD700; font-family: 'Courier New', monospace; letter-spacing: 2px; }
+        .countdown-label { font-size: 0.65rem; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Stats */
+        .hot-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; padding: 0.5rem 12px; margin-bottom: 8px; }
+        .hot-stat { text-align: center; padding: 0.4rem 0.3rem; background: rgba(255,255,255,0.04); border-radius: 8px; }
+        .hot-stat-val { font-size: 1rem; font-weight: 700; color: var(--accent); display: block; }
         .hot-stat-lbl { font-size: 0.55rem; color: #999; text-transform: uppercase; letter-spacing: 1px; }
-        .podium-section { padding: 1rem; }
-        .section-title { color: #ADD8E6; font-size: 1rem; text-align: center; margin-bottom: 0.75rem; }
-        .podium { display: flex; justify-content: center; align-items: flex-end; gap: 0.5rem; min-height: 180px; }
-        .podium-spot { display: flex; flex-direction: column; align-items: center; flex: 1; max-width: 100px; }
+
+        /* Podium */
+        .podium-section { padding: 0.5rem 12px 0.75rem; }
+        .section-title { color: #ADD8E6; font-size: 0.95rem; text-align: center; margin-bottom: 0.75rem; font-weight: 600; }
+        .podium { display: flex; justify-content: center; align-items: flex-end; gap: 0.5rem; min-height: 175px; }
+        .podium-spot { display: flex; flex-direction: column; align-items: center; flex: 1; max-width: 120px; cursor: pointer; }
         .podium-spot.first { order: 2; } .podium-spot.second { order: 1; } .podium-spot.third { order: 3; }
-        .podium-medal { font-size: 2rem; } .podium-spot.first .podium-medal { font-size: 3rem; }
-        .podium-av { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg,#ADD8E6,#FFD700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; color: #000; border: 3px solid #FFD700; margin: 0.3rem 0; }
-        .podium-spot.first .podium-av { width: 65px; height: 65px; font-size: 1.5rem; box-shadow: 0 0 15px rgba(255,215,0,0.4); }
-        .podium-name { font-weight: 600; font-size: 0.75rem; color: #FFF; }
-        .podium-likes { font-size: 0.7rem; color: #FF6B8A; font-weight: 600; }
-        .leaderboard-section { padding: 0 0.75rem 0.75rem; }
-        .lb-list { display: flex; flex-direction: column; gap: 0.3rem; }
-        .lb-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.7rem; background: rgba(0,0,0,0.12); border-radius: 10px; cursor: pointer; }
-        .lb-rank { font-weight: 700; width: 28px; text-align: center; font-size: 0.85rem; }
+        .podium-medal { font-size: 2rem; } .podium-spot.first .podium-medal { font-size: 2.8rem; }
+        .podium-av { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg,#ADD8E6,#FFD700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; color: #000; border: 3px solid #FFD700; margin: 0.3rem 0; overflow: hidden; }
+        .podium-av img { width: 100%; height: 100%; object-fit: cover; }
+        .podium-spot.first .podium-av { width: 68px; height: 68px; font-size: 1.5rem; box-shadow: 0 0 20px rgba(255,215,0,0.5); }
+        .podium-name { font-weight: 600; font-size: 0.75rem; color: #FFF; text-align: center; word-break: break-all; }
+        .podium-score { font-size: 0.7rem; color: #FFD700; font-weight: 600; }
+        .podium-empty { text-align: center; color: #999; padding: 1rem; font-size: 0.85rem; }
+
+        /* Leaderboard */
+        .leaderboard-section { padding: 0 12px 0.75rem; }
+        .lb-list { display: flex; flex-direction: column; gap: 0.4rem; }
+        .lb-card { background: var(--bg-card); border-radius: 10px; padding: 10px; display: flex; gap: 10px; align-items: flex-start; border-left: 3px solid rgba(255,255,255,0.05); }
+        .lb-card.top-1 { border-left-color: var(--gold); }
+        .lb-card.top-2 { border-left-color: #C0C0C0; }
+        .lb-card.top-3 { border-left-color: #CD7F32; }
+        .lb-rank { font-weight: 700; width: 28px; text-align: center; font-size: 0.9rem; flex-shrink: 0; padding-top: 4px; }
         .rank-1 { color: #FFD700; } .rank-2 { color: #C0C0C0; } .rank-3 { color: #CD7F32; } .rank-other { color: #999; }
-        .lb-av { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#ADD8E6,#FFD700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.7rem; color: #000; flex-shrink: 0; }
+        .lb-main { flex: 1; min-width: 0; }
+        .lb-user-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; cursor: pointer; }
+        .lb-av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#ADD8E6,#FFD700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: #000; flex-shrink: 0; overflow: hidden; }
+        .lb-av img { width: 100%; height: 100%; object-fit: cover; }
         .lb-info { flex: 1; min-width: 0; }
-        .lb-user { font-weight: 600; font-size: 0.8rem; color: #FFF; }
-        .lb-preview { font-size: 0.7rem; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
-        .lb-likes { font-weight: 700; font-size: 0.85rem; color: #FF6B8A; flex-shrink: 0; }
-        .trending-section { padding: 0.75rem; border-top: 1px solid rgba(255,255,255,0.05); }
+        .lb-user { font-weight: 600; font-size: 0.85rem; color: var(--accent); }
+        .lb-stats { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+        .lb-score { font-weight: 700; font-size: 0.8rem; color: #FFD700; flex-shrink: 0; text-align: right; }
+        .lb-score-lbl { font-size: 0.55rem; color: var(--text-muted); text-transform: uppercase; }
+        .lb-content { background: rgba(0,0,0,0.25); border-radius: 8px; padding: 8px; margin-top: 6px; display: flex; gap: 8px; align-items: flex-start; }
+        .lb-media-thumb { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; flex-shrink: 0; cursor: pointer; background: #333; }
+        .lb-video-thumb { width: 64px; height: 64px; border-radius: 6px; flex-shrink: 0; cursor: pointer; background: #000; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: #fff; position: relative; }
+        .lb-content-text { flex: 1; min-width: 0; font-size: 0.75rem; color: #ddd; line-height: 1.35; word-break: break-word; }
+        .lb-content-actions { display: flex; gap: 6px; margin-top: 6px; }
+        .lb-mini-btn { padding: 3px 8px; border-radius: 10px; border: 1px solid #555; background: rgba(255,255,255,0.05); color: #ccc; font-size: 0.65rem; cursor: pointer; font-family: inherit; }
+        .lb-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .lb-mini-btn.share { border-color: var(--accent); color: var(--accent); }
+
+        /* Trending */
+        .trending-section { padding: 0.75rem 12px; border-top: 1px solid rgba(255,255,255,0.05); }
         .trending-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-        .trending-tag { padding: 0.3rem 0.7rem; background: rgba(173,216,230,0.08); border-radius: 14px; font-size: 0.75rem; color: #ADD8E6; cursor: pointer; }
+        .trending-tag { padding: 0.4rem 0.8rem; background: rgba(173,216,230,0.08); border-radius: 14px; font-size: 0.75rem; color: #ADD8E6; cursor: pointer; border: 1px solid rgba(173,216,230,0.2); transition: all 0.2s; }
+        .trending-tag:hover, .trending-tag.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        /* Hashtag feed */
+        .hashtag-feed { display: none; padding: 0.75rem 12px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .hashtag-feed.active { display: block; }
+        .hashtag-feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+        .hashtag-feed-title { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+        .hashtag-feed-close { background: none; border: none; color: #999; font-size: 1.2rem; cursor: pointer; }
+        .hashtag-feed-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 500px; overflow-y: auto; }
+        .hf-item { background: var(--bg-card); border-radius: 8px; padding: 10px; }
+        .hf-user { color: var(--accent); font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+        .hf-text { font-size: 0.8rem; margin: 4px 0; line-height: 1.4; word-wrap: break-word; }
+        .hf-media { width: 100%; max-height: 150px; object-fit: cover; border-radius: 6px; margin-top: 4px; cursor: pointer; }
+        .hf-actions { display: flex; gap: 8px; margin-top: 6px; font-size: 0.7rem; color: var(--text-muted); align-items: center; }
+
         .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
         .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
         .footer-handle { text-align: center; padding: 6px; cursor: pointer; }
@@ -71,37 +219,81 @@
         .footer-muse-btn:hover { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(255,215,0,0.8)); }
         .footer-muse-btn svg { width: 30px; height: 30px; }
         #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-        @media (max-width: 480px) { .footer-muse-btn { width: 46px; height: 46px; } .footer-muse-btn svg { width: 24px; height: 24px; } }
+        @media (max-width: 480px) { .footer-muse-btn { width: 46px; height: 46px; } .footer-muse-btn svg { width: 24px; height: 24px; } .lb-media-thumb, .lb-video-thumb { width: 54px; height: 54px; } }
     </style>
 </head>
 <body>
 <div class="app-container">
     <header class="top-nav">
         <div class="nav-left">
-            <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
-            <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
-            </ul>
+          <ul class="dropdown-menu" id="dropdownMenu">
+                <li><a href="centre.html"><span class="ico ico-centre"></span>Centre</a></li>
+                <li><a href="profile.html"><span class="ico ico-profile"></span>Profile</a></li>
+                <li><a href="friends.html"><span class="ico ico-friends"></span>Friends</a></li>
+                <li><a href="messages.html"><span class="ico ico-messages"></span>Messages</a></li>
+                <li><a href="stories.html"><span class="ico ico-stories"></span>Stories</a></li>
+                <li><a href="slideshow.html"><span class="ico ico-slideshow"></span>Slideshow</a></li>
+                <li><a href="channels.html"><span class="ico ico-channels"></span>Channels</a></li>
+                <li><a href="shops.html"><span class="ico ico-shops"></span>Shops</a></li>
+                <li><a href="explore.html"><span class="ico ico-explore"></span>Explore</a></li>
+                <li><a href="notifications.html"><span class="ico ico-notification"></span>Notification</a></li>
+                <li><a href="bookmarks.html"><span class="ico ico-bookmarks"></span>Bookmarks</a></li>
+                <li><a href="groups.html"><span class="ico ico-groups"></span>Groups</a></li>
+                <li><a href="events.html"><span class="ico ico-events"></span>Events</a></li>
+                <li><a href="polls.html"><span class="ico ico-polls"></span>Polls</a></li>
+                <li><a href="search.html"><span class="ico ico-search"></span>Search</a></li>
+                <li><a href="media-uploads.html"><span class="ico ico-uploads"></span>Uploads</a></li>
+                <li><a href="settings.html"><span class="ico ico-settings"></span>Settings</a></li>
+                <li><a href="wallet.html"><span class="ico ico-wallet"></span>Wallet</a></li>
+                <li><a href="terms.html"><span class="ico ico-terms"></span>Terms of Service</a></li>
+                <li><a href="privacy.html"><span class="ico ico-privacy"></span>Privacy Policy</a></li>
+                <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
         </div>
-        <div class="nav-center"><h1 class="page-title">🔥 Hot</h1></div>
-        <div class="nav-right"><a href="messages.html" class="nav-icon" id="msgIcon">💬<span class="notification-dot" id="msgDot"></span></a><a href="notifications.html" class="nav-icon" id="notifIcon">🔔<span class="notification-dot" id="notifDot"></span></a></div>
+       <div class="nav-center"><h1 class="page-title">Hot</h1></div>
+        <div class="nav-right">
+            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"</span></a>
+             <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
+        </div>
     </header>
 
-    <section class="countdown-banner"><div class="countdown-label">Leaderboard resets in</div><div class="countdown-timer" id="countdown">00:00:00</div></section>
-    <section class="hot-stats"><div class="hot-stat"><span class="hot-stat-val" id="statRanked">0</span><span class="hot-stat-lbl">Ranked</span></div><div class="hot-stat"><span class="hot-stat-val" id="statLikes">0</span><span class="hot-stat-lbl">Likes</span></div><div class="hot-stat"><span class="hot-stat-val" id="statTop">0</span><span class="hot-stat-lbl">Top ❤️</span></div><div class="hot-stat"><span class="hot-stat-val" id="statUsers">0</span><span class="hot-stat-lbl">Posters</span></div></section>
-    <section class="podium-section"><h2 class="section-title">🏆 Top 3 Today</h2><div class="podium" id="podium"><div style="width:100%;text-align:center;color:#999;padding:1rem;">Loading...</div></div></section>
-    <section class="leaderboard-section"><h2 style="color:#ADD8E6;font-size:0.9rem;margin-bottom:0.5rem;">📊 Leaderboard</h2><div class="lb-list" id="lbList"><div style="text-align:center;color:#999;padding:1rem;">Loading...</div></div></section>
-    <section class="trending-section"><h2>📈 Trending Hashtags</h2><div class="trending-tags" id="trendingTags"><span style="color:#999;">Loading...</span></div></section>
+    <div id="heroContainer"></div>
+
+    <div class="tabs-bar">
+        <button class="tab-btn" data-window="today">📅 Today</button>
+        <button class="tab-btn" data-window="week">📆 This Week</button>
+        <button class="tab-btn active" data-window="all">🏆 All Time</button>
+    </div>
+
+    <section class="countdown-banner"><div class="countdown-label" id="countdownLabel">Leaderboard</div><div class="countdown-timer" id="countdown">--:--:--</div></section>
+
+    <section class="hot-stats">
+        <div class="hot-stat"><span class="hot-stat-val" id="statRanked">0</span><span class="hot-stat-lbl">Ranked</span></div>
+        <div class="hot-stat"><span class="hot-stat-val" id="statLikes">0</span><span class="hot-stat-lbl">Likes</span></div>
+        <div class="hot-stat"><span class="hot-stat-val" id="statComments">0</span><span class="hot-stat-lbl">Comments</span></div>
+        <div class="hot-stat"><span class="hot-stat-val" id="statTop">0</span><span class="hot-stat-lbl">Top Score</span></div>
+    </section>
+
+    <section class="podium-section"><h2 class="section-title">🏆 Top 3 <span id="podiumWindowLabel">All Time</span></h2><div class="podium" id="podium"><div class="podium-empty">Loading...</div></div></section>
+
+    <section class="leaderboard-section"><h2 class="section-title">📊 Full Leaderboard</h2><div class="lb-list" id="lbList"><div class="podium-empty">Loading...</div></div></section>
+
+    <section class="trending-section"><h2 class="section-title">📈 Trending Hashtags</h2><div class="trending-tags" id="trendingTags"><span style="color:#999;">Loading...</span></div></section>
+
+    <section class="hashtag-feed" id="hashtagFeed">
+        <div class="hashtag-feed-header"><span class="hashtag-feed-title" id="hashtagFeedTitle"></span><button class="hashtag-feed-close" id="hashtagFeedClose">✕</button></div>
+        <div class="hashtag-feed-list" id="hashtagFeedList"></div>
+    </section>
 </div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
     <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
     <div class="footer-paths">
-        <a href="profile.html" class="footer-path"><span class="footer-path-icon">👤</span><span class="footer-path-label">Profile</span></a>
-        <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon">📷</span><span class="footer-path-label">Uploads</span></a>
-        <button class="footer-muse-btn" id="footerMuseBtn" onclick="window.location.href='centre.html'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
-        <a href="friends.html" class="footer-path"><span class="footer-path-icon">👫</span><span class="footer-path-label">Friends</span></a>
-        <a href="slideshow.html" class="footer-path"><span class="footer-path-icon">🎞️</span><span class="footer-path-label">Slideshow</span></a>
+        <a href="profile.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-profile"></span></span><span class="footer-path-label">Profile</span></a>
+        <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-uploads"></span></span><span class="footer-path-label">Uploads</span></a>
+        <button class="footer-muse-btn" id="footerMuseBtn" title="Create Post"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
+        <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
+        <a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-slideshow"></span></span><span class="footer-path-label">Slideshow</span></a>
+    </div>
     </div>
 </footer>
 <div id="toast"></div>
@@ -109,6 +301,10 @@
 <script>
 var API_BASE = '/api';
 var currentUser = null;
+var activeWindow = 'all';
+var activeHashtag = null;
+var hotPollInterval = null;
+
 document.addEventListener('DOMContentLoaded', function() {
     var stored = localStorage.getItem('muse_user');
     if (!stored) { window.location.href = 'index.html'; return; }
@@ -118,61 +314,286 @@ document.addEventListener('DOMContentLoaded', function() {
     startCountdown();
     checkUnread();
     setInterval(checkUnread, 15000);
+    hotPollInterval = setInterval(function() { loadHotData(true); }, 30000);
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) clearInterval(hotPollInterval);
+        else { hotPollInterval = setInterval(function() { loadHotData(true); }, 30000); }
+    });
 });
+
 function setupUI() {
     document.getElementById('museMenuBtn').addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('dropdownMenu').classList.toggle('show'); });
     document.addEventListener('click', function() { document.getElementById('dropdownMenu').classList.remove('show'); });
-    document.getElementById('footerHandle').addEventListener('click', function() { document.getElementById('footerDashboard').classList.toggle('collapsed'); });
-    var startY = 0, footer = document.getElementById('footerDashboard');
-    footer.addEventListener('touchstart', function(e) { startY = e.touches[0].clientY; });
-    footer.addEventListener('touchmove', function(e) { var diff = startY - e.touches[0].clientY; if (diff > 30) footer.classList.remove('collapsed'); else if (diff < -30) footer.classList.add('collapsed'); });
-}
-function checkUnread() { fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}); fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}}); }
-function loadHotData() {
-    fetch(API_BASE + '/posts?type=hot').then(function(r) { return r.json(); }).then(function(result) {
-        if (result.success && result.posts) {
-            var posts = result.posts;
-            var today = new Date().toISOString().split('T')[0];
-            var todayPosts = posts.filter(function(p) { return (p.created_at || '').startsWith(today); });
-            todayPosts.sort(function(a, b) { return ((b.likes_count||0)*2 + (b.comments_count||0)*3) - ((a.likes_count||0)*2 + (a.comments_count||0)*3); });
-            renderPodium(todayPosts.slice(0, 3));
-            renderLeaderboard(todayPosts.slice(0, 30));
-            renderTrending(todayPosts);
-            document.getElementById('statRanked').textContent = todayPosts.length;
-            document.getElementById('statLikes').textContent = todayPosts.reduce(function(s,p){return s+(p.likes_count||0);},0);
-            document.getElementById('statTop').textContent = todayPosts.length ? (todayPosts[0].likes_count||0) : 0;
-            document.getElementById('statUsers').textContent = new Set(todayPosts.map(function(p){return p.user_id;})).size;
-        }
+    document.querySelectorAll('.tab-btn').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(function(t) { t.classList.remove('active'); });
+            this.classList.add('active');
+            activeWindow = this.dataset.window;
+            document.getElementById('podiumWindowLabel').textContent = activeWindow === 'all' ? 'All Time' : (activeWindow === 'week' ? 'This Week' : 'Today');
+            loadHotData();
+        });
     });
+    document.getElementById('hashtagFeedClose').addEventListener('click', closeHashtagFeed);
+    document.getElementById('footerHandle').addEventListener('click', function() { document.getElementById('footerDashboard').classList.toggle('collapsed'); });
 }
-function renderPodium(top3) {
+
+function checkUnread() {
+    fetch(API_BASE + '/notifications/' + currentUser.id).then(function(r){return r.json();}).then(function(r){ var d=document.getElementById('notifDot'); if(r.unread>0)d.classList.add('has-unread'); else d.classList.remove('has-unread'); });
+    fetch(API_BASE + '/conversations/' + currentUser.id).then(function(r){return r.json();}).then(function(r){ var d=document.getElementById('msgDot'); if(r.success&&r.conversations){ var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0); if(t>0)d.classList.add('has-unread'); else d.classList.remove('has-unread'); } });
+}
+
+function loadHotData(silent) {
+    fetch(API_BASE + '/posts/hot?window=' + activeWindow)
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+            if (!result.success) return;
+            renderHero(result.hottest_all_time);
+            renderPodium(result.leaderboard || []);
+            renderLeaderboard(result.leaderboard || []);
+            renderTrending(result.trending_tags || []);
+            updateStats(result.leaderboard || []);
+        }).catch(function() {});
+}
+
+function renderHero(hottest) {
+    var el = document.getElementById('heroContainer');
+    if (!hottest || !hottest.top_post) { el.innerHTML = ''; return; }
+    var tp = hottest.top_post;
+    var avatar = hottest.avatar ? '<img src="' + hottest.avatar + '">' : escHtml((hottest.tag_name || '?')[0].toUpperCase());
+    var mediaHtml = '';
+    if (tp.media) {
+        var mediaUrl = String(tp.media).split(',')[0];
+        if (tp.media_type === 'video') {
+            mediaHtml = '<div class="hero-media-wrap" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'"><video class="hero-media" src="' + mediaUrl + '" muted preload="metadata"></video><div class="hero-video-badge">▶ Video</div></div>';
+        } else {
+            mediaHtml = '<div class="hero-media-wrap" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'"><img class="hero-media" src="' + mediaUrl + '" alt=""></div>';
+        }
+    }
+    el.innerHTML = '<div class="hero-card">' +
+        '<div class="hero-label">🔥 Hottest on Muse (All-Time Leader)</div>' +
+        '<div class="hero-user-row" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(hottest.user_id) + '\'">' +
+            '<div class="hero-avatar">' + avatar + '</div>' +
+            '<div><div class="hero-name">@' + escHtml(hottest.tag_name) + ' ' + (hottest.country_flag || '') + '</div>' +
+            '<div class="hero-score">Score: ' + hottest.score + ' · ' + hottest.post_count + ' post' + (hottest.post_count !== 1 ? 's' : '') + '</div></div>' +
+        '</div>' +
+        (tp.text ? '<div class="hero-post-text">' + formatPostText(tp.text) + '</div>' : '') +
+        mediaHtml +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+            '<span style="font-size:0.7rem;color:var(--text-muted);">❤️ ' + (tp.likes_count || 0) + ' · 💬 ' + (tp.comments_count || 0) + ' · 👁️ ' + (tp.views_count || 0) + '</span>' +
+            '<button class="hero-share-btn" onclick="event.stopPropagation();sharePost(\'' + tp.id + '\')">🔗 Share</button>' +
+        '</div>' +
+    '</div>';
+}
+
+function renderPodium(leaderboard) {
     var c = document.getElementById('podium');
-    if (!top3.length) { c.innerHTML = '<div style="width:100%;text-align:center;color:#999;">No posts today!</div>'; return; }
+    if (!leaderboard.length) { c.innerHTML = '<div class="podium-empty">No data for this period yet</div>'; return; }
+    var top3 = leaderboard.slice(0, 3);
     var order = [];
     if (top3[1]) order.push({ u: top3[1], pos: 'second', medal: '🥈' });
     if (top3[0]) order.push({ u: top3[0], pos: 'first', medal: '🥇' });
     if (top3[2]) order.push({ u: top3[2], pos: 'third', medal: '🥉' });
-    c.innerHTML = order.map(function(s) { return '<div class="podium-spot '+s.pos+'"><div class="podium-medal">'+s.medal+'</div><div class="podium-av">'+(s.u.tag_name||'?')[0].toUpperCase()+'</div><div class="podium-name">@'+escHtml((s.u.tag_name||'').substring(0,10))+'</div><div class="podium-likes">❤️ '+(s.u.likes_count||0)+'</div></div>'; }).join('');
+    c.innerHTML = order.map(function(s) {
+        var avatar = s.u.avatar ? '<img src="' + s.u.avatar + '">' : escHtml((s.u.tag_name || '?')[0].toUpperCase());
+        return '<div class="podium-spot ' + s.pos + '" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(s.u.user_id) + '\'">' +
+            '<div class="podium-medal">' + s.medal + '</div>' +
+            '<div class="podium-av">' + avatar + '</div>' +
+            '<div class="podium-name">@' + escHtml(s.u.tag_name) + ' ' + (s.u.country_flag || '') + '</div>' +
+            '<div class="podium-score">' + s.u.score + ' pts</div>' +
+        '</div>';
+    }).join('');
 }
-function renderLeaderboard(posts) {
+
+function renderLeaderboard(leaderboard) {
     var c = document.getElementById('lbList');
-    if (!posts.length) { c.innerHTML = '<div style="text-align:center;color:#999;">No posts yet</div>'; return; }
-    c.innerHTML = posts.map(function(p, i) { var rc = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other'; var rd = i<=2?['🥇','🥈','🥉'][i]:'#'+(i+1); return '<div class="lb-item"><div class="lb-rank '+rc+'">'+rd+'</div><div class="lb-av">'+(p.tag_name||'?')[0].toUpperCase()+'</div><div class="lb-info"><div class="lb-user">@'+escHtml(p.tag_name||'unknown')+'</div><div class="lb-preview">'+escHtml((p.text||'').substring(0,50))+'</div></div><div class="lb-likes">❤️ '+(p.likes_count||0)+'</div></div>'; }).join('');
+    if (!leaderboard.length) { c.innerHTML = '<div class="podium-empty">No ranked users yet</div>'; return; }
+    c.innerHTML = leaderboard.map(function(u) {
+        var rankClass = u.rank === 1 ? 'rank-1' : u.rank === 2 ? 'rank-2' : u.rank === 3 ? 'rank-3' : 'rank-other';
+        var rankDisp = u.rank <= 3 ? ['🥇', '🥈', '🥉'][u.rank - 1] : '#' + u.rank;
+        var cardClass = u.rank <= 3 ? 'top-' + u.rank : '';
+        var avatar = u.avatar ? '<img src="' + u.avatar + '">' : escHtml((u.tag_name || '?')[0].toUpperCase());
+        var contentHtml = '';
+        if (u.top_post) {
+            var tp = u.top_post;
+            var thumbHtml = '';
+            if (tp.media) {
+                var mediaUrl = String(tp.media).split(',')[0];
+                if (tp.media_type === 'video') {
+                    thumbHtml = '<div class="lb-video-thumb" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">▶</div>';
+                } else {
+                    thumbHtml = '<img class="lb-media-thumb" src="' + mediaUrl + '" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">';
+                }
+            }
+            var rawText = tp.text || '';
+            var truncatedRaw = rawText.length > 140 ? rawText.substring(0, 140) + '…' : rawText;
+            var renderedPreview = truncatedRaw ? formatPostText(truncatedRaw) : '<em style="color:#888;">(no text)</em>';
+            contentHtml = '<div class="lb-content">' + thumbHtml +
+                '<div class="lb-content-text">' +
+                    renderedPreview +
+                    '<div class="lb-content-actions">' +
+                        '<button class="lb-mini-btn" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">👁️ View Post</button>' +
+                        '<button class="lb-mini-btn share" onclick="event.stopPropagation();sharePost(\'' + tp.id + '\')">🔗 Share</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        }
+        return '<div class="lb-card ' + cardClass + '">' +
+            '<div class="lb-rank ' + rankClass + '">' + rankDisp + '</div>' +
+            '<div class="lb-main">' +
+                '<div class="lb-user-row" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(u.user_id) + '\'">' +
+                    '<div class="lb-av">' + avatar + '</div>' +
+                    '<div class="lb-info">' +
+                        '<div class="lb-user">@' + escHtml(u.tag_name) + ' ' + (u.country_flag || '') + '</div>' +
+                        '<div class="lb-stats">❤️ ' + u.likes + ' · 💬 ' + u.comments + ' · 👁️ ' + u.views + ' · ' + u.post_count + ' post' + (u.post_count !== 1 ? 's' : '') + '</div>' +
+                    '</div>' +
+                    '<div class="lb-score"><div>' + u.score + '</div><div class="lb-score-lbl">pts</div></div>' +
+                '</div>' + contentHtml +
+            '</div>' +
+        '</div>';
+    }).join('');
 }
-function renderTrending(posts) {
+
+function updateStats(leaderboard) {
+    document.getElementById('statRanked').textContent = leaderboard.length;
+    var likes = 0, comments = 0;
+    leaderboard.forEach(function(u) { likes += u.likes || 0; comments += u.comments || 0; });
+    document.getElementById('statLikes').textContent = likes;
+    document.getElementById('statComments').textContent = comments;
+    document.getElementById('statTop').textContent = leaderboard.length ? leaderboard[0].score : 0;
+}
+
+function renderTrending(tags) {
     var c = document.getElementById('trendingTags');
-    var tagCounts = {};
-    posts.forEach(function(p) { var tags = (p.text||'').match(/#[\w-]+/g)||[]; tags.forEach(function(t) { tagCounts[t] = (tagCounts[t]||0)+1; }); });
-    var sorted = Object.entries(tagCounts).sort(function(a,b){return b[1]-a[1];}).slice(0,15);
-    if (!sorted.length) { c.innerHTML = '<span style="color:#999;">No trending yet</span>'; return; }
-    c.innerHTML = sorted.map(function(t) { return '<span class="trending-tag">#'+escHtml(t[0])+' <small>'+t[1]+'</small></span>'; }).join('');
+    if (!tags.length) { c.innerHTML = '<span style="color:#999;">No trending hashtags yet</span>'; return; }
+    c.innerHTML = tags.map(function(t) {
+        return '<span class="trending-tag' + (activeHashtag === t.tag ? ' active' : '') + '" onclick="openHashtagFeed(\'' + escHtml(t.tag) + '\')">' + escHtml(t.tag) + ' <small>' + t.count + '</small></span>';
+    }).join('');
 }
+
+function openHashtagFeed(tag) {
+    activeHashtag = tag;
+    document.getElementById('hashtagFeed').classList.add('active');
+    document.getElementById('hashtagFeedTitle').textContent = 'Feed for ' + tag;
+    document.getElementById('hashtagFeedList').innerHTML = '<div style="color:var(--text-muted);padding:12px;text-align:center;">Loading...</div>';
+    document.querySelectorAll('.trending-tag').forEach(function(el) { el.classList.toggle('active', el.textContent.indexOf(tag) === 0); });
+    fetch(API_BASE + '/posts/tag?tag=' + encodeURIComponent(tag))
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+            if (!result.success || !result.posts || !result.posts.length) {
+                document.getElementById('hashtagFeedList').innerHTML = '<div style="color:var(--text-muted);padding:12px;text-align:center;">No posts found</div>';
+                return;
+            }
+            document.getElementById('hashtagFeedList').innerHTML = result.posts.map(function(p) {
+                var media = '';
+                if (p.media) {
+                    var url = String(p.media).split(',')[0];
+                    if (p.media_type === 'video') media = '<video class="hf-media" src="' + url + '" controls onclick="event.stopPropagation();"></video>';
+                    else media = '<img class="hf-media" src="' + url + '" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(p.id) + '\'">';
+                }
+                return '<div class="hf-item">' +
+                    '<div class="hf-user" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(p.user_id) + '\'">@' + escHtml(p.tag_name || 'unknown') + ' ' + (p.country_flag || '') + '</div>' +
+                    (p.text ? '<div class="hf-text">' + formatPostText(p.text) + '</div>' : '') +
+                    media +
+                    '<div class="hf-actions"><span>❤️ ' + (p.likes_count || 0) + '</span><span>💬 ' + (p.comments_count || 0) + '</span><span>👁️ ' + (p.views_count || 0) + '</span><button class="lb-mini-btn share" style="margin-left:auto;" onclick="sharePost(\'' + p.id + '\')">🔗 Share</button></div>' +
+                '</div>';
+            }).join('');
+        }).catch(function() {
+            document.getElementById('hashtagFeedList').innerHTML = '<div style="color:var(--text-muted);padding:12px;text-align:center;">Cannot load feed</div>';
+        });
+}
+
+function closeHashtagFeed() {
+    activeHashtag = null;
+    document.getElementById('hashtagFeed').classList.remove('active');
+    document.querySelectorAll('.trending-tag').forEach(function(el) { el.classList.remove('active'); });
+}
+
+/* Safe text formatter: placeholders first, CSS classes for mentions/tags, no #hex in injected HTML */
+function formatPostText(raw) {
+    if (!raw) return '';
+    var text = escHtml(raw);
+    var links = [];
+    var mentions = [];
+    var tags = [];
+
+    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) {
+        var i = links.push(u) - 1;
+        return '___LINK_' + i + '___';
+    });
+
+    text = text.replace(/@([A-Za-z0-9_]+)/g, function(m, user) {
+        var i = mentions.push(user) - 1;
+        return '___MENTION_' + i + '___';
+    });
+
+    text = text.replace(/#([A-Za-z0-9_]+)/g, function(m, tag) {
+        var i = tags.push(tag) - 1;
+        return '___TAG_' + i + '___';
+    });
+
+    text = text.replace(/___LINK_(\d+)___/g, function(m, i) {
+        var u = links[i];
+        return '<a href="' + u + '" target="_blank" rel="noopener noreferrer" class="hot-link">' + u + '</a>';
+    });
+
+    text = text.replace(/___MENTION_(\d+)___/g, function(m, i) {
+        var user = mentions[i];
+        return '<span class="hot-mention" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + encodeURIComponent(user) + '\'">@' + user + '</span>';
+    });
+
+    text = text.replace(/___TAG_(\d+)___/g, function(m, i) {
+        var tag = tags[i];
+        return '<span class="hot-hashtag" onclick="event.stopPropagation();openHashtagFeed(\'#' + tag + '\')">#' + tag + '</span>';
+    });
+
+    return text;
+}
+
+function sharePost(postId) {
+    var url = window.location.origin + '/p/' + postId;
+    if (navigator.share) navigator.share({ title: 'Muse Post', url: url });
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function() { showToast('Link copied!'); });
+    else showToast(url);
+}
+
 function startCountdown() {
-    function update() { var now = new Date(); var midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()+1, 0, 0, 0)); var diff = midnight - now; var h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000); document.getElementById('countdown').textContent = String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
-    update(); setInterval(update, 1000);
+    function update() {
+        var now = new Date();
+        var target;
+        if (activeWindow === 'today') {
+            target = new Date(now);
+            target.setUTCHours(24, 0, 0, 0);
+            document.getElementById('countdownLabel').textContent = 'Resets at midnight UTC';
+        } else if (activeWindow === 'week') {
+            var dow = now.getUTCDay();
+            var daysToMonday = dow === 0 ? 7 : (8 - dow);
+            target = new Date(now.getTime() + daysToMonday * 86400000);
+            target.setUTCHours(0, 0, 0, 0);
+            document.getElementById('countdownLabel').textContent = 'Resets Monday UTC';
+        } else {
+            document.getElementById('countdownLabel').textContent = 'All-time permanent leaderboard';
+            document.getElementById('countdown').textContent = '∞';
+            return;
+        }
+        var diff = target - now;
+        if (diff < 0) diff = 0;
+        var d = Math.floor(diff / 86400000);
+        var h = Math.floor((diff % 86400000) / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        var str = '';
+        if (d > 0) str += d + 'd ';
+        str += String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        document.getElementById('countdown').textContent = str;
+    }
+    update();
+    setInterval(update, 1000);
 }
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
+
+function escHtml(t) { if (!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function() { t.style.opacity = '0'; }, 3000); }
+window.sharePost = sharePost; window.openHashtagFeed = openHashtagFeed;
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>

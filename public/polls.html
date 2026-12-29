@@ -4,55 +4,159 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Polls | Muse</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script src="guard.js"></script>
+    <link rel="manifest" href="manifest.json">
     <style>
-        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; --radius: 16px; --radius-sm: 8px; --footer-height: 70px; --nav-height: 50px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding-bottom: calc(var(--footer-height) + 100px); }
-        .app-container { max-width: 600px; margin: 0 auto; min-height: 100vh; }
-        .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-dark); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1); height: var(--nav-height); }
-        .nav-left { position: relative; }
-        .muse-menu-btn { background: none; border: none; cursor: pointer; padding: 4px; }
-        .nav-logo-icon { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); }
-        .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: var(--bg-darker); border-radius: var(--radius-sm); min-width: 200px; max-height: 350px; overflow-y: auto; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.4); list-style: none; }
-        .dropdown-menu.show { display: block; }
-        .dropdown-menu li a { display: block; padding: 10px 16px; color: var(--text); text-decoration: none; font-size: 0.9rem; transition: background 0.2s; }
-        .dropdown-menu li a:hover { background: var(--accent); color: #000; }
-        .nav-center .page-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
-        .nav-right { display: flex; gap: 12px; align-items: center; }
-        .nav-icon { text-decoration: none; font-size: 1.3rem; position: relative; }
-        .notification-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
-        .notification-dot.has-unread { display: block; animation: blink 1s infinite; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .btn-primary { padding: 10px 24px; background: var(--accent); color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-size: 0.9rem; font-family: inherit; display: block; margin: 12px 16px; }
-        .form-box { background: var(--bg-card); border-radius: var(--radius-sm); padding: 14px; margin: 0 16px 12px; display: none; }
-        .form-box input { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.08); border: 2px solid #666; border-radius: 10px; color: #fff; font-size: 0.85rem; font-family: inherit; outline: none; margin-bottom: 6px; }
-        .form-box input:focus { border-color: var(--accent); }
-        .poll-card { background: var(--bg-card); border-radius: var(--radius-sm); padding: 14px; margin: 0 16px 10px; }
-        .poll-q { font-weight: 600; color: #fff; font-size: 0.9rem; margin-bottom: 10px; }
-        .poll-opt { padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; margin-bottom: 4px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #ddd; transition: all 0.2s; }
-        .poll-opt:hover { background: rgba(173,216,230,0.08); }
-        .poll-opt-bar { height: 6px; background: rgba(173,216,230,0.15); border-radius: 3px; margin-top: 3px; overflow: hidden; }
-        .poll-opt-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.5s ease; }
-        .poll-meta { font-size: 0.65rem; color: #888; margin-top: 8px; }
-        .footer-dashboard { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-darker); border-top: 2px solid var(--gold); z-index: 300; max-width: 600px; margin: 0 auto; transition: transform 0.3s ease; }
-        .footer-dashboard.collapsed { transform: translateY(calc(100% - 44px)); }
-        .footer-handle { text-align: center; padding: 6px; cursor: pointer; }
-        .footer-handle-bar { display: inline-block; width: 40px; height: 4px; background: var(--text-muted); border-radius: 2px; }
-        .footer-paths { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px 12px; gap: 4px; }
-        .footer-path { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--text-muted); font-size: 0.65rem; padding: 6px 8px; border-radius: var(--radius-sm); transition: all 0.2s; min-width: 50px; }
-        .footer-path:hover, .footer-path.active { color: var(--accent); background: rgba(173,216,230,0.1); }
-        .footer-path-icon { font-size: 1.3rem; }
-        .footer-path-label { font-size: 0.6rem; text-align: center; }
-        .footer-muse-btn { width: 56px; height: 56px; border-radius: 50%; background: #000; border: 3px solid var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); flex-shrink: 0; margin: 0 6px; padding: 0; }
-        .footer-muse-btn:hover { transform: scale(1.1); }
-        .footer-muse-btn svg { width: 30px; height: 30px; }
-        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
-        @media (max-width: 480px) { .footer-muse-btn { width: 46px; height: 46px; } .footer-muse-btn svg { width: 24px; height: 24px; } }
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--radius:16px;--radius-sm:8px;--footer-height:70px;--nav-height:50px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
+        .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu li a:hover{background:var(--accent);color:#000;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
+                   /* ---------- SVG icon system ---------- */
+.ico {
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: middle;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
+.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* size tuning per context */
+.nav-icon .ico      { width: 22px; height: 22px; }
+.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+.footer-path-icon .ico { width: 26px; height: 26px; }
+.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
+        .tabs{display:flex;gap:6px;padding:10px 16px;}
+        .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
+        .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+        .search-bar{padding:0 16px 8px;display:flex;gap:6px;flex-wrap:wrap;}
+        .search-bar input{flex:1;min-width:140px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
+        .search-bar select{padding:9px 10px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.8rem;outline:none;}
+        .search-bar select option{background:#404040;color:#fff;}
+        #mineActionBar{display:none;padding:0 16px 8px;}
+        .polls-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .poll-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
+        .poll-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
+        .poll-cover img{width:100%;height:100%;object-fit:cover;}
+        .poll-cover span{font-size:1.8rem;}
+        .poll-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
+        .poll-q{font-weight:700;color:#fff;font-size:0.82rem;line-height:1.2;max-height:2.4em;overflow:hidden;cursor:pointer;}
+        .vis-badge{font-size:0.6rem;padding:1px 6px;border-radius:8px;}
+        .vis-public{background:rgba(76,175,80,0.2);color:var(--success);}
+        .vis-friends{background:rgba(255,167,38,0.2);color:#FFA726;}
+        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;}
+        .owner-av{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.55rem;overflow:hidden;flex-shrink:0;}
+        .owner-av img{width:100%;height:100%;object-fit:cover;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .owner-tag{font-size:0.65rem;color:var(--accent);font-weight:600;}
+        .poll-meta{font-size:0.62rem;color:#888;}
+        .poll-actions{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
+        .poll-btn{flex:1;min-width:56px;padding:5px 6px;border-radius:10px;border:none;cursor:pointer;font-size:0.62rem;font-weight:600;font-family:inherit;white-space:nowrap;}
+        .btn-open{background:var(--accent);color:#000;}
+        .btn-share{background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;}
+        .btn-delete{background:rgba(255,107,107,0.2);color:var(--danger);border:1px solid var(--danger);}
+        .btn-report{background:rgba(255,167,38,0.15);color:#FFA726;border:1px solid #FFA726;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
+        .modal-overlay.active{display:flex;}
+        .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
+        .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
+        .input-group{margin-bottom:10px;}.input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
+        .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
+        .input-group select option{background:#404040;color:#fff;}
+        .modal-buttons{display:flex;gap:8px;margin-top:12px;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .poll-detail-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:10px;}
+        .poll-opt{padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;color:#ddd;border:1px solid transparent;}
+        .poll-opt.chosen{border-color:var(--gold);cursor:default;}
+        .poll-opt.voted{cursor:default;}
+        .poll-opt-bar{height:6px;background:rgba(173,216,230,0.15);border-radius:3px;margin-top:4px;overflow:hidden;}
+        .poll-opt-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s;}
+        .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
+        .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
+        .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);min-width:50px;}
+        .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
+        .footer-muse-btn svg{width:30px;height:30px;}
+        #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
     </style>
 </head>
 <body>
@@ -60,93 +164,240 @@
     <header class="top-nav">
         <div class="nav-left">
             <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
-            <ul class="dropdown-menu" id="dropdownMenu">
-                <li><a href="centre.html">🏠 Centre</a></li><li><a href="hot.html">🔥 Hot</a></li><li><a href="profile.html">👤 Profile</a></li><li><a href="friends.html">👫 Friends</a></li><li><a href="messages.html">💬 Messages</a></li><li><a href="notifications.html">🔔 Notifications</a></li><li><a href="slideshow.html">🎞️ Slideshow</a></li><li><a href="wallet.html">💰 Wallet</a></li><li><a href="groups.html">👥 Groups</a></li><li><a href="events.html">🎫 Events</a></li><li><a href="polls.html">📊 Polls</a></li><li><a href="stories.html">📖 Stories</a></li><li><a href="search.html">🔍 Search</a></li><li><a href="media-uploads.html">📷 Uploads</a></li><li><a href="settings.html">⚙️ Settings</a></li>
-            </ul>
+           <ul class="dropdown-menu" id="dropdownMenu">
+                <li><a href="centre.html"><span class="ico ico-centre"></span>Centre</a></li>
+                <li><a href="profile.html"><span class="ico ico-profile"></span>Profile</a></li>
+                <li><a href="friends.html"><span class="ico ico-friends"></span>Friends</a></li>
+                <li><a href="messages.html"><span class="ico ico-messages"></span>Messages</a></li>
+                <li><a href="stories.html"><span class="ico ico-stories"></span>Stories</a></li>
+                <li><a href="slideshow.html"><span class="ico ico-slideshow"></span>Slideshow</a></li>
+                <li><a href="channels.html"><span class="ico ico-channels"></span>Channels</a></li>
+                <li><a href="shops.html"><span class="ico ico-shops"></span>Shops</a></li>
+                <li><a href="explore.html"><span class="ico ico-explore"></span>Explore</a></li>
+                <li><a href="notifications.html"><span class="ico ico-notification"></span>Notification</a></li>
+                <li><a href="bookmarks.html"><span class="ico ico-bookmarks"></span>Bookmarks</a></li>
+                <li><a href="groups.html"><span class="ico ico-groups"></span>Groups</a></li>
+                <li><a href="events.html"><span class="ico ico-events"></span>Events</a></li>
+                <li><a href="polls.html"><span class="ico ico-polls"></span>Polls</a></li>
+                <li><a href="search.html"><span class="ico ico-search"></span>Search</a></li>
+                <li><a href="media-uploads.html"><span class="ico ico-uploads"></span>Uploads</a></li>
+                <li><a href="settings.html"><span class="ico ico-settings"></span>Settings</a></li>
+                <li><a href="wallet.html"><span class="ico ico-wallet"></span>Wallet</a></li>
+                <li><a href="terms.html"><span class="ico ico-terms"></span>Terms of Service</a></li>
+                <li><a href="privacy.html"><span class="ico ico-privacy"></span>Privacy Policy</a></li>
+                <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
         </div>
-        <div class="nav-center"><h1 class="page-title">📊 Polls</h1></div>
-        <div class="nav-right"><a href="messages.html" class="nav-icon" id="msgIcon">💬<span class="notification-dot" id="msgDot"></span></a><a href="notifications.html" class="nav-icon" id="notifIcon">🔔<span class="notification-dot" id="notifDot"></span></a></div>
+       <div class="nav-center"><h1 class="page-title">Polls</h1></div>
+        <div class="nav-right">
+            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"</span></a>
+             <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
+        </div>
     </header>
 
-    <button class="btn-primary" id="toggleFormBtn">+ Create Poll</button>
-    <div class="form-box" id="pollForm">
-        <input type="text" id="pollQuestion" placeholder="Ask a question...">
-        <div id="pollOptions"><input type="text" class="poll-opt-input" placeholder="Option 1"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>
-        <button class="btn-primary" onclick="addOption()" style="margin-bottom:6px;background:transparent;border:1px solid var(--accent);color:var(--accent);">+ Add Option</button>
-        <button class="btn-primary" onclick="createPoll()" style="width:100%;margin:0;">Post Poll</button>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="all">All Polls</button>
+        <button class="tab-btn" data-tab="mine">My Polls</button>
     </div>
-    <div id="pollsList"><div style="text-align:center;color:var(--text-muted);padding:40px;">Loading polls...</div></div>
+    <div class="search-bar">
+        <input type="text" id="pollSearch" placeholder="Search polls or owners...">
+        <select id="pollVisibilityFilter">
+            <option value="">All Visibility</option>
+            <option value="public">🌍 Public</option>
+            <option value="friends">👫 Friends</option>
+        </select>
+    </div>
+    <div id="mineActionBar"><button class="btn-save" id="newPollBtn" style="width:100%;">+ Create Poll</button></div>
+    <div id="pollsList" class="polls-grid"></div>
+</div>
+
+<div class="modal-overlay" id="pollModal">
+    <div class="modal-box">
+        <h3 id="pollModalQuestion">Poll</h3>
+        <div id="pollModalBody"></div>
+        <div class="modal-buttons"><button class="btn-save" id="pollModalClose">Close</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="createPollModal">
+    <div class="modal-box">
+        <h3>Create Poll</h3>
+        <div class="input-group"><label>Question</label><input type="text" id="pollQuestion" maxlength="140"></div>
+        <div id="pollOptions">
+            <div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 1"></div>
+            <div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>
+        </div>
+        <button class="poll-btn btn-share" id="addOptionBtn" style="width:100%;margin-bottom:8px;padding:8px;">+ Add Option</button>
+        <div class="input-group"><label>Visibility</label><select id="pollVisibility"><option value="public">🌍 Public</option><option value="friends">👫 Friends only</option></select></div>
+        <div class="input-group"><label>Image (optional)</label><input type="file" id="pollImage" accept="image/*"></div>
+        <div class="modal-buttons"><button class="btn-cancel" id="pollCancelBtn">Cancel</button><button class="btn-save" id="pollCreateBtn">Post Poll</button></div>
+    </div>
 </div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
     <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
     <div class="footer-paths">
-        <a href="profile.html" class="footer-path"><span class="footer-path-icon">👤</span><span class="footer-path-label">Profile</span></a>
-        <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon">📷</span><span class="footer-path-label">Uploads</span></a>
-        <button class="footer-muse-btn" onclick="window.location.href='centre.html'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
-        <a href="friends.html" class="footer-path"><span class="footer-path-icon">👫</span><span class="footer-path-label">Friends</span></a>
-        <a href="slideshow.html" class="footer-path"><span class="footer-path-icon">🎞️</span><span class="footer-path-label">Slideshow</span></a>
+        <a href="profile.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-profile"></span></span><span class="footer-path-label">Profile</span></a>
+        <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-uploads"></span></span><span class="footer-path-label">Uploads</span></a>
+        <button class="footer-muse-btn" id="footerMuseBtn" title="Create Post"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
+        <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
+        <a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-slideshow"></span></span><span class="footer-path-label">Slideshow</span></a>
+    </div>
     </div>
 </footer>
 <div id="toast"></div>
 
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'index.html'; return; }
-    currentUser = JSON.parse(stored);
-    setupUI();
-    loadPolls();
-    checkUnread();
-    setInterval(checkUnread, 15000);
+var API_BASE='/api', currentUser=null, currentTab='all', allPolls=[], activePollId=null, pendingPollId=null;
+document.addEventListener('DOMContentLoaded', function(){
+    var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
+    pendingPollId=new URLSearchParams(location.search).get('poll');
+    setupUI(); loadPolls();
 });
-function setupUI() {
-    document.getElementById('museMenuBtn').addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('dropdownMenu').classList.toggle('show'); });
-    document.addEventListener('click', function() { document.getElementById('dropdownMenu').classList.remove('show'); });
-    document.getElementById('toggleFormBtn').addEventListener('click', function() { var f = document.getElementById('pollForm'); f.style.display = f.style.display === 'block' ? 'none' : 'block'; });
-    document.getElementById('footerHandle').addEventListener('click', function() { document.getElementById('footerDashboard').classList.toggle('collapsed'); });
-    var startY = 0, footer = document.getElementById('footerDashboard');
-    footer.addEventListener('touchstart', function(e) { startY = e.touches[0].clientY; });
-    footer.addEventListener('touchmove', function(e) { var diff = startY - e.touches[0].clientY; if (diff > 30) footer.classList.remove('collapsed'); else if (diff < -30) footer.classList.add('collapsed'); });
+function setupUI(){
+    document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
+    document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
+        document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
+        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display=currentTab==='mine'?'block':'none'; renderPolls();
+    }));
+    document.getElementById('pollSearch').addEventListener('input', debounce(renderPolls,200));
+    document.getElementById('pollVisibilityFilter').addEventListener('change', renderPolls);
+    document.getElementById('newPollBtn').addEventListener('click', openPollModal);
+    document.getElementById('pollCancelBtn').addEventListener('click', ()=>document.getElementById('createPollModal').classList.remove('active'));
+    document.getElementById('createPollModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
+    document.getElementById('addOptionBtn').addEventListener('click', addOption);
+    document.getElementById('pollCreateBtn').addEventListener('click', createPoll);
+    document.getElementById('pollModalClose').addEventListener('click', ()=>document.getElementById('pollModal').classList.remove('active'));
+    document.getElementById('pollModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
+    document.getElementById('footerHandle').addEventListener('click', ()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
 }
-function checkUnread() { fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('notifDot');if(r.unread>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}); fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){var d=document.getElementById('msgDot');if(r.success&&r.conversations){var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0);if(t>0)d.classList.add('has-unread');else d.classList.remove('has-unread');}}); }
-function loadPolls() {
-    fetch(API_BASE + '/polls').then(function(r) { return r.json(); }).then(function(result) {
-        var container = document.getElementById('pollsList');
-        if (result.success && result.polls && result.polls.length) {
-            container.innerHTML = result.polls.map(function(p) {
-                var total = p.votes ? p.votes.reduce(function(s,v){return s+v.count;},0) : 0;
-                var hasVoted = p.voted || false;
-                return '<div class="poll-card"><div class="poll-q">'+escHtml(p.question)+'</div>' + p.options.map(function(o, i) {
-                    var votes = p.votes ? (p.votes.find(function(v){return v.option_index===i;})||{}).count || 0 : 0;
-                    var pct = total > 0 ? Math.round((votes/total)*100) : 0;
-                    return '<div class="poll-opt" onclick="vote(\''+p.id+'\','+i+')" style="'+(hasVoted&&votes===Math.max.apply(null,p.options.map(function(_,j){return(p.votes.find(function(v){return v.option_index===j;})||{}).count||0;}))?'border:1px solid var(--gold);':'')+'"><span>'+(hasVoted&&p.myVote===i?'✓ ':'')+escHtml(o)+'</span><span style="color:var(--accent);">'+(hasVoted?pct+'%':'?')+'</span></div>'+(hasVoted?'<div class="poll-opt-bar"><div class="poll-opt-fill" style="width:'+pct+'%"></div></div>':'');
-                }).join('') + '<div class="poll-meta">'+total+' vote'+(total!==1?'s':'')+' · @'+escHtml(p.tag_name||'unknown')+' · '+timeAgo(p.created_at)+'</div></div>';
-            }).join('');
-        } else { container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">No polls yet · Create one!</div>'; }
+function ownerRow(tag, uid, isReg){
+    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(uid||tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+escHtml((tag||'?')[0].toUpperCase())+'</div><span class="owner-tag">@'+escHtml(tag)+'</span></div>';
+}
+function loadPolls(){
+    fetch(API_BASE+'/polls?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        allPolls=(res.success&&res.polls)?res.polls:[]; renderPolls();
+        if(pendingPollId){ var p=allPolls.find(x=>x.id===pendingPollId); if(p) openPollDetail(pendingPollId); pendingPollId=null; }
     });
 }
-function createPoll() {
-    var q = document.getElementById('pollQuestion').value.trim();
-    if (!q) { showToast('Enter a question'); return; }
-    var opts = [];
-    document.querySelectorAll('.poll-opt-input').forEach(function(inp) { var t = inp.value.trim(); if (t) opts.push(t); });
-    if (opts.length < 2) { showToast('Need at least 2 options'); return; }
-    fetch(API_BASE + '/polls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, question: q, options: opts }) })
-    .then(function(r) { return r.json(); }).then(function(result) {
-        if (result.success) { document.getElementById('pollForm').style.display = 'none'; document.getElementById('pollQuestion').value=''; document.getElementById('pollOptions').innerHTML='<input type="text" class="poll-opt-input" placeholder="Option 1"><input type="text" class="poll-opt-input" placeholder="Option 2">'; loadPolls(); showToast('Poll posted!'); }
+function renderPolls(){
+    var q=document.getElementById('pollSearch').value.trim().toLowerCase();
+    var vis=document.getElementById('pollVisibilityFilter').value;
+    var list=allPolls.slice();
+    if(currentTab==='mine') list=list.filter(p=>p.user_id===currentUser.id);
+    if(vis) list=list.filter(p=>(p.visibility||'public')===vis);
+    if(q) list=list.filter(p=>((p.question||'')+' '+(p.tag_name||'')).toLowerCase().includes(q));
+    var c=document.getElementById('pollsList');
+    if(!list.length){ c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No polls found.</div>'; return; }
+    c.innerHTML=list.map(function(p){
+        var cover=p.image?'<img src="'+p.image+'">':'<span>📊</span>';
+        var total=0; (p.votes||[]).forEach(v=>total+=v.count||0);
+        var vb=p.visibility==='friends'?'<span class="vis-badge vis-friends">👫</span>':'<span class="vis-badge vis-public">🌍</span>';
+        var acts='<button class="poll-btn btn-open" onclick="openPollDetail(\''+p.id+'\')">'+(p.voted?'View':'Vote')+'</button>';
+        acts+='<button class="poll-btn btn-share" onclick="sharePoll(\''+p.id+'\')">🔗</button>';
+        if(p.user_id===currentUser.id) acts+='<button class="poll-btn btn-delete" onclick="deletePoll(\''+p.id+'\')">🗑️</button>';
+        else acts+='<button class="poll-btn btn-report" onclick="reportPoll(\''+p.id+'\')">🚩</button>';
+        return '<div class="poll-card">'+
+            '<div class="poll-cover" onclick="openPollDetail(\''+p.id+'\')">'+cover+'</div>'+
+            '<div class="poll-body">'+
+                '<div class="poll-q" onclick="openPollDetail(\''+p.id+'\')">'+escHtml(p.question)+' '+vb+'</div>'+
+                ownerRow(p.tag_name, p.user_id, p.is_registered)+
+                '<div class="poll-meta">'+total+' vote'+(total===1?'':'s')+'</div>'+
+                '<div class="poll-actions">'+acts+'</div>'+
+            '</div>'+
+        '</div>';
+    }).join('');
+}
+function openPollDetail(pollId){
+    activePollId=pollId;
+    var p=allPolls.find(x=>x.id===pollId); if(!p) return;
+    var total=0; (p.votes||[]).forEach(v=>total+=v.count||0);
+    document.getElementById('pollModalQuestion').textContent=p.question;
+    var optsHtml=(p.options||[]).map(function(o,i){
+        var votes=0; (p.votes||[]).forEach(v=>{ if(v.option_index===i) votes=v.count||0; });
+        var pct=total>0?Math.round((votes/total)*100):0;
+        var chosen=p.voted&&p.myVote===i;
+        if(p.voted){
+            return '<div class="poll-opt voted '+(chosen?'chosen':'')+'"><span>'+(chosen?'✓ ':'')+escHtml(o)+'</span><span style="color:var(--accent);">'+pct+'%</span></div><div class="poll-opt-bar"><div class="poll-opt-fill" style="width:'+pct+'%"></div></div>';
+        }
+        return '<div class="poll-opt" onclick="vote(\''+p.id+'\','+i+')"><span>'+escHtml(o)+'</span><span style="color:var(--accent);">Vote</span></div>';
+    }).join('');
+    var body=''+
+        (p.image?'<img class="poll-detail-img" src="'+p.image+'">':'')+
+        '<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">'+(p.visibility==='friends'?'👫 Friends only':'🌍 Public')+' · '+total+' vote'+(total===1?'':'s')+'</div>'+
+        optsHtml+
+        ownerRow(p.tag_name, p.user_id, p.is_registered)+
+        '<div class="modal-buttons" style="margin-top:10px;">'+
+            '<button class="btn-cancel" onclick="sharePoll(\''+p.id+'\')">🔗 Share</button>'+
+            (p.user_id===currentUser.id?'<button class="btn-cancel" style="border-color:var(--danger);color:var(--danger);" onclick="deletePoll(\''+p.id+'\')">🗑️ Delete</button>':'<button class="btn-cancel" style="border-color:#FFA726;color:#FFA726;" onclick="reportPoll(\''+p.id+'\')">🚩 Report</button>')+
+        '</div>';
+    document.getElementById('pollModalBody').innerHTML=body;
+    document.getElementById('pollModal').classList.add('active');
+}
+function vote(pollId, idx){
+    fetch(API_BASE+'/polls/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,pollId:pollId,optionIndex:idx})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){
+            showToast('Voted! ✅');
+            fetch(API_BASE+'/polls?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(r2=>{
+                allPolls=(r2.success&&r2.polls)?r2.polls:[]; renderPolls();
+                if(activePollId) openPollDetail(activePollId);
+            });
+        } else showToast(res.error||'Already voted');
     });
 }
-function addOption() { var c = document.getElementById('pollOptions'); var n = c.querySelectorAll('.poll-opt-input').length + 1; if (n > 8) { showToast('Max 8 options'); return; } var inp = document.createElement('input'); inp.type='text'; inp.className='poll-opt-input'; inp.placeholder='Option '+n; inp.style.cssText='width:100%;padding:10px 14px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;margin-bottom:6px;'; c.appendChild(inp); }
-function vote(pollId, optIdx) {
-    fetch(API_BASE + '/polls/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, pollId: pollId, optionIndex: optIdx }) })
-    .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { loadPolls(); showToast('Voted! ✅'); } else { showToast(result.error || 'Already voted'); } });
+function openPollModal(){
+    document.getElementById('pollQuestion').value='';
+    document.getElementById('pollVisibility').value='public';
+    document.getElementById('pollImage').value='';
+    document.getElementById('pollOptions').innerHTML='<div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 1"></div><div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>';
+    document.getElementById('createPollModal').classList.add('active');
+    document.getElementById('pollQuestion').focus();
 }
-function timeAgo(d) { if(!d) return ''; var s = Math.floor((new Date() - new Date(d)) / 1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){t.style.opacity='0';},3000); }
+function addOption(){
+    var c=document.getElementById('pollOptions');
+    var n=c.querySelectorAll('.poll-opt-input').length+1;
+    if(n>8){ showToast('Max 8 options'); return; }
+    var div=document.createElement('div'); div.className='input-group';
+    var inp=document.createElement('input'); inp.type='text'; inp.className='poll-opt-input'; inp.placeholder='Option '+n;
+    div.appendChild(inp); c.appendChild(div);
+}
+function createPoll(){
+    var q=document.getElementById('pollQuestion').value.trim(); if(!q){showToast('Enter a question');return;}
+    var opts=[]; document.querySelectorAll('.poll-opt-input').forEach(inp=>{ var v=inp.value.trim(); if(v) opts.push(v); });
+    if(opts.length<2){showToast('Need at least 2 options');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('question',q); fd.append('options',JSON.stringify(opts)); fd.append('visibility',document.getElementById('pollVisibility').value);
+    var f=document.getElementById('pollImage').files[0]; if(f) fd.append('image',f);
+    fetch(API_BASE+'/polls',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('createPollModal').classList.remove('active'); loadPolls(); showToast('Poll posted!'); }
+        else showToast(res.error||'Failed');
+    });
+}
+function deletePoll(pollId){
+    if(!confirm('Delete this poll?')) return;
+    fetch(API_BASE+'/polls/'+pollId,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('pollModal').classList.remove('active'); loadPolls(); showToast('Poll deleted 🗑️'); }
+        else showToast(res.error||'Failed');
+    });
+}
+function reportPoll(pollId){
+    var reason=prompt('Report this poll. Reason:'); if(reason===null) return;
+    fetch(API_BASE+'/polls/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,pollId:pollId,reason:reason||'No reason'})})
+    .then(r=>r.json()).then(res=>showToast(res.success?'Reported to admin 🚩':(res.error||'Failed')));
+}
+function sharePoll(pollId){
+    var url=location.origin+'/poll/'+pollId;
+    if(navigator.share) navigator.share({title:'Muse Poll',url:url});
+    else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>showToast('Poll link copied!'));
+    else showToast(url);
+}
+function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',3000); }
+function debounce(fn,ms){ var t; return function(){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,arguments),ms); }; }
+window.openPollDetail=openPollDetail; window.vote=vote; window.deletePoll=deletePoll; window.reportPoll=reportPoll; window.sharePoll=sharePoll;
 </script>
+<script src="i18n.js"></script>
+<script src="legal.js"></script>
 </body>
 </html>
