@@ -27,85 +27,96 @@
         .nav-center .page-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
         .nav-right { display: flex; gap: 12px; align-items: center; }
         .nav-icon { text-decoration: none; font-size: 1.3rem; position: relative; }
-                   /* ---------- SVG icon system ---------- */
-.ico {
-    display: inline-block;
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: middle;
-    flex-shrink: 0;
-    background-color: currentColor;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-}
 
-.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
-.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
-.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
-.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
-.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
-.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
-.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
-.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
-.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
-.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
-.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
-.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
-.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
-.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
-.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
-.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
-.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
-.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
-.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
-.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
-.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
-.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
-.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
-.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
-.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
-.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
-.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
-.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
-.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
-.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
-.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
-.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
-.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
-.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
-.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
-.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
-.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
-.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
-.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
-.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
-.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
-.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
-.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
-.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
-.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
-.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
-.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
-.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
-.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
-.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
-.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
-.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
-.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
-.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
-.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
-.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* ---------- SVG icon system ---------- */
+        .ico {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: middle;
+            flex-shrink: 0;
+            background-color: currentColor;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+        }
+
+        .ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+        .ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+        .ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+        .ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+        .ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+        .ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+        .ico-bookmarks     { -webkit-mask-image: url(bookmarks.svg);     mask-image: url(bookmarks.svg); }
+        .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+        .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+        .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+        .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+        .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+        .ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+        .ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+        .ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+        .ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+        .ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+        .ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+        .ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+        .ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+        .ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+        .ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+        .ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+        .ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+        .ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+        .ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+        .ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+        .ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+        .ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+        .ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+        .ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+        .ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+        .ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+        .ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+        .ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+        .ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+        .ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+        .ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+        .ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+        .ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+        .ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+        .ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+        .ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+        .ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+        .ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+        .ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+        .ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+        .ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+        .ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+        .ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+        .ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+        .ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+        .ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+        .ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+        .ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+
         /* size tuning per context */
-.nav-icon .ico      { width: 22px; height: 22px; }
-.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
-.footer-path-icon .ico { width: 26px; height: 26px; }
-.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
-.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
-.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .nav-icon .ico      { width: 22px; height: 22px; }
+        .footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+        .footer-path-icon .ico { width: 26px; height: 26px; }
+        .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+        .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+        .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .tab-btn .ico { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+        .section-title .ico { width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
+        .hero-label .ico { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+        .hero-share-btn .ico, .lb-mini-btn .ico, .hf-actions .ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
+        .lb-stats .ico { width: 11px; height: 11px; margin-right: 2px; vertical-align: -2px; }
+        .hashtag-feed-close .ico { width: 18px; height: 18px; }
+        .lb-video-thumb .ico { width: 22px; height: 22px; }
+        .hero-video-badge .ico { width: 11px; height: 11px; margin-right: 2px; vertical-align: -1px; }
+
         .notification-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
         .notification-dot.has-unread { display: block; animation: blink 1s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
@@ -127,7 +138,7 @@
         .hero-media { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; cursor: pointer; }
         .hero-media-wrap { position: relative; cursor: pointer; margin-bottom: 8px; }
         .hero-video-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.7); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.65rem; }
-        .hero-share-btn { background: rgba(255,215,0,0.2); border: 1px solid var(--gold); color: var(--gold); padding: 5px 12px; border-radius: 14px; cursor: pointer; font-size: 0.7rem; font-weight: 600; font-family: inherit; }
+        .hero-share-btn { background: rgba(255,215,0,0.2); border: 1px solid var(--gold); color: var(--gold); padding: 5px 12px; border-radius: 14px; cursor: pointer; font-size: 0.7rem; font-weight: 600; font-family: inherit; display: inline-flex; align-items: center; }
         .hero-share-btn:hover { background: var(--gold); color: #000; }
 
         /* Tabs */
@@ -183,7 +194,7 @@
         .lb-video-thumb { width: 64px; height: 64px; border-radius: 6px; flex-shrink: 0; cursor: pointer; background: #000; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: #fff; position: relative; }
         .lb-content-text { flex: 1; min-width: 0; font-size: 0.75rem; color: #ddd; line-height: 1.35; word-break: break-word; }
         .lb-content-actions { display: flex; gap: 6px; margin-top: 6px; }
-        .lb-mini-btn { padding: 3px 8px; border-radius: 10px; border: 1px solid #555; background: rgba(255,255,255,0.05); color: #ccc; font-size: 0.65rem; cursor: pointer; font-family: inherit; }
+        .lb-mini-btn { padding: 3px 8px; border-radius: 10px; border: 1px solid #555; background: rgba(255,255,255,0.05); color: #ccc; font-size: 0.65rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; }
         .lb-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
         .lb-mini-btn.share { border-color: var(--accent); color: var(--accent); }
 
@@ -226,6 +237,7 @@
 <div class="app-container">
     <header class="top-nav">
         <div class="nav-left">
+            <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
           <ul class="dropdown-menu" id="dropdownMenu">
                 <li><a href="centre.html"><span class="ico ico-centre"></span>Centre</a></li>
                 <li><a href="profile.html"><span class="ico ico-profile"></span>Profile</a></li>
@@ -248,10 +260,11 @@
                 <li><a href="terms.html"><span class="ico ico-terms"></span>Terms of Service</a></li>
                 <li><a href="privacy.html"><span class="ico ico-privacy"></span>Privacy Policy</a></li>
                 <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
+            </ul>
         </div>
        <div class="nav-center"><h1 class="page-title">Hot</h1></div>
         <div class="nav-right">
-            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"</span></a>
+            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"></span></a>
              <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
         </div>
     </header>
@@ -259,9 +272,9 @@
     <div id="heroContainer"></div>
 
     <div class="tabs-bar">
-        <button class="tab-btn" data-window="today">📅 Today</button>
-        <button class="tab-btn" data-window="week">📆 This Week</button>
-        <button class="tab-btn active" data-window="all">🏆 All Time</button>
+        <button class="tab-btn" data-window="today"><span class="ico ico-calendar"></span>Today</button>
+        <button class="tab-btn" data-window="week"><span class="ico ico-calendar"></span>This Week</button>
+        <button class="tab-btn active" data-window="all"><span class="ico ico-trophy"></span>All Time</button>
     </div>
 
     <section class="countdown-banner"><div class="countdown-label" id="countdownLabel">Leaderboard</div><div class="countdown-timer" id="countdown">--:--:--</div></section>
@@ -273,14 +286,14 @@
         <div class="hot-stat"><span class="hot-stat-val" id="statTop">0</span><span class="hot-stat-lbl">Top Score</span></div>
     </section>
 
-    <section class="podium-section"><h2 class="section-title">🏆 Top 3 <span id="podiumWindowLabel">All Time</span></h2><div class="podium" id="podium"><div class="podium-empty">Loading...</div></div></section>
+    <section class="podium-section"><h2 class="section-title"><span class="ico ico-trophy"></span>Top 3 <span id="podiumWindowLabel">All Time</span></h2><div class="podium" id="podium"><div class="podium-empty">Loading...</div></div></section>
 
-    <section class="leaderboard-section"><h2 class="section-title">📊 Full Leaderboard</h2><div class="lb-list" id="lbList"><div class="podium-empty">Loading...</div></div></section>
+    <section class="leaderboard-section"><h2 class="section-title"><span class="ico ico-all-post"></span>Full Leaderboard</h2><div class="lb-list" id="lbList"><div class="podium-empty">Loading...</div></div></section>
 
-    <section class="trending-section"><h2 class="section-title">📈 Trending Hashtags</h2><div class="trending-tags" id="trendingTags"><span style="color:#999;">Loading...</span></div></section>
+    <section class="trending-section"><h2 class="section-title"><span class="ico ico-hot"></span>Trending Hashtags</h2><div class="trending-tags" id="trendingTags"><span style="color:#999;">Loading...</span></div></section>
 
     <section class="hashtag-feed" id="hashtagFeed">
-        <div class="hashtag-feed-header"><span class="hashtag-feed-title" id="hashtagFeedTitle"></span><button class="hashtag-feed-close" id="hashtagFeedClose">✕</button></div>
+        <div class="hashtag-feed-header"><span class="hashtag-feed-title" id="hashtagFeedTitle"></span><button class="hashtag-feed-close" id="hashtagFeedClose"><span class="ico ico-delete"></span></button></div>
         <div class="hashtag-feed-list" id="hashtagFeedList"></div>
     </section>
 </div>
@@ -293,7 +306,6 @@
         <button class="footer-muse-btn" id="footerMuseBtn" title="Create Post"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
         <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
         <a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-slideshow"></span></span><span class="footer-path-label">Slideshow</span></a>
-    </div>
     </div>
 </footer>
 <div id="toast"></div>
@@ -364,13 +376,13 @@ function renderHero(hottest) {
     if (tp.media) {
         var mediaUrl = String(tp.media).split(',')[0];
         if (tp.media_type === 'video') {
-            mediaHtml = '<div class="hero-media-wrap" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'"><video class="hero-media" src="' + mediaUrl + '" muted preload="metadata"></video><div class="hero-video-badge">▶ Video</div></div>';
+            mediaHtml = '<div class="hero-media-wrap" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'"><video class="hero-media" src="' + mediaUrl + '" muted preload="metadata"></video><div class="hero-video-badge"><span class="ico ico-video"></span>Video</div></div>';
         } else {
             mediaHtml = '<div class="hero-media-wrap" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'"><img class="hero-media" src="' + mediaUrl + '" alt=""></div>';
         }
     }
     el.innerHTML = '<div class="hero-card">' +
-        '<div class="hero-label">🔥 Hottest on Muse (All-Time Leader)</div>' +
+        '<div class="hero-label"><span class="ico ico-hot"></span>Hottest on Muse (All-Time Leader)</div>' +
         '<div class="hero-user-row" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(hottest.user_id) + '\'">' +
             '<div class="hero-avatar">' + avatar + '</div>' +
             '<div><div class="hero-name">@' + escHtml(hottest.tag_name) + ' ' + (hottest.country_flag || '') + '</div>' +
@@ -379,8 +391,8 @@ function renderHero(hottest) {
         (tp.text ? '<div class="hero-post-text">' + formatPostText(tp.text) + '</div>' : '') +
         mediaHtml +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
-            '<span style="font-size:0.7rem;color:var(--text-muted);">❤️ ' + (tp.likes_count || 0) + ' · 💬 ' + (tp.comments_count || 0) + ' · 👁️ ' + (tp.views_count || 0) + '</span>' +
-            '<button class="hero-share-btn" onclick="event.stopPropagation();sharePost(\'' + tp.id + '\')">🔗 Share</button>' +
+            '<span style="font-size:0.7rem;color:var(--text-muted);"><span class="ico ico-like"></span>' + (tp.likes_count || 0) + ' · <span class="ico ico-comment"></span>' + (tp.comments_count || 0) + ' · <span class="ico ico-views"></span>' + (tp.views_count || 0) + '</span>' +
+            '<button class="hero-share-btn" onclick="event.stopPropagation();sharePost(\'' + tp.id + '\')"><span class="ico ico-share"></span>Share</button>' +
         '</div>' +
     '</div>';
 }
@@ -419,7 +431,7 @@ function renderLeaderboard(leaderboard) {
             if (tp.media) {
                 var mediaUrl = String(tp.media).split(',')[0];
                 if (tp.media_type === 'video') {
-                    thumbHtml = '<div class="lb-video-thumb" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">▶</div>';
+                    thumbHtml = '<div class="lb-video-thumb" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'"><span class="ico ico-video"></span></div>';
                 } else {
                     thumbHtml = '<img class="lb-media-thumb" src="' + mediaUrl + '" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">';
                 }
@@ -431,8 +443,8 @@ function renderLeaderboard(leaderboard) {
                 '<div class="lb-content-text">' +
                     renderedPreview +
                     '<div class="lb-content-actions">' +
-                        '<button class="lb-mini-btn" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'">👁️ View Post</button>' +
-                        '<button class="lb-mini-btn share" onclick="event.stopPropagation();sharePost(\'' + tp.id + '\')">🔗 Share</button>' +
+                        '<button class="lb-mini-btn" onclick="event.stopPropagation();window.location.href=\'post.html?id=' + encodeURIComponent(tp.id) + '\'"><span class="ico ico-views"></span>View Post</button>' +
+                        '<button class="lb-mini-btn share" onclick="event.stopPropagation();sharePost(\'' + tp.id + '\')"><span class="ico ico-share"></span>Share</button>' +
                     '</div>' +
                 '</div>' +
             '</div>';
@@ -444,7 +456,7 @@ function renderLeaderboard(leaderboard) {
                     '<div class="lb-av">' + avatar + '</div>' +
                     '<div class="lb-info">' +
                         '<div class="lb-user">@' + escHtml(u.tag_name) + ' ' + (u.country_flag || '') + '</div>' +
-                        '<div class="lb-stats">❤️ ' + u.likes + ' · 💬 ' + u.comments + ' · 👁️ ' + u.views + ' · ' + u.post_count + ' post' + (u.post_count !== 1 ? 's' : '') + '</div>' +
+                        '<div class="lb-stats"><span class="ico ico-like"></span>' + u.likes + ' · <span class="ico ico-comment"></span>' + u.comments + ' · <span class="ico ico-views"></span>' + u.views + ' · ' + u.post_count + ' post' + (u.post_count !== 1 ? 's' : '') + '</div>' +
                     '</div>' +
                     '<div class="lb-score"><div>' + u.score + '</div><div class="lb-score-lbl">pts</div></div>' +
                 '</div>' + contentHtml +
@@ -494,7 +506,7 @@ function openHashtagFeed(tag) {
                     '<div class="hf-user" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(p.user_id) + '\'">@' + escHtml(p.tag_name || 'unknown') + ' ' + (p.country_flag || '') + '</div>' +
                     (p.text ? '<div class="hf-text">' + formatPostText(p.text) + '</div>' : '') +
                     media +
-                    '<div class="hf-actions"><span>❤️ ' + (p.likes_count || 0) + '</span><span>💬 ' + (p.comments_count || 0) + '</span><span>👁️ ' + (p.views_count || 0) + '</span><button class="lb-mini-btn share" style="margin-left:auto;" onclick="sharePost(\'' + p.id + '\')">🔗 Share</button></div>' +
+                    '<div class="hf-actions"><span><span class="ico ico-like"></span>' + (p.likes_count || 0) + '</span><span><span class="ico ico-comment"></span>' + (p.comments_count || 0) + '</span><span><span class="ico ico-views"></span>' + (p.views_count || 0) + '</span><button class="lb-mini-btn share" style="margin-left:auto;" onclick="sharePost(\'' + p.id + '\')"><span class="ico ico-share"></span>Share</button></div>' +
                 '</div>';
             }).join('');
         }).catch(function() {
