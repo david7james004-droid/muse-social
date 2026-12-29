@@ -446,7 +446,7 @@ function loadProfile(){
         }
         document.getElementById('profileTagName').textContent='@'+u.tag_name;
         document.getElementById('profileFlag').textContent=u.country_flag||'';
-        document.getElementById('profileHometown').innerHTML = u.hometown ? '<span class="ico ico-sitemap"></span> '+escHtml(u.hometown) : '';
+        document.getElementById('profileHometown').innerHTML = u.hometown ? '<span class="ico ico-hometown"></span> '+escHtml(u.hometown) : '';
         document.getElementById('profileBio').textContent=u.bio||'No bio yet';
         if(u.avatar){ document.getElementById('avatarText').style.display='none'; document.getElementById('avatarImg').src=u.avatar; document.getElementById('avatarImg').style.display='block'; }
         else { document.getElementById('avatarText').style.display='block'; document.getElementById('avatarText').textContent=(u.tag_name||'?')[0].toUpperCase(); document.getElementById('avatarImg').style.display='none'; }
