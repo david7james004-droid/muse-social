@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Settings | Muse</title>
+<title>Profile | Muse</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <script src="guard.js"></script>
 <link rel="stylesheet" href="muse-ui.css">
@@ -23,141 +23,190 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
 .dropdown-menu li a:hover{background:var(--accent);color:#000;}
 .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
-.nav-right{display:flex;gap:8px;align-items:center;}
-               /* ---------- SVG icon system ---------- */
-.ico {
-    display: inline-block;
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: middle;
-    flex-shrink: 0;
-    background-color: currentColor;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-}
+.nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;position:relative;}
 
-.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
-.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
-.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
-.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
-.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
-.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
-.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
-.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
-.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
-.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
-.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
-.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
-.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
-.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
-.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
-.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
-.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
-.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
-.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
-.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
-.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
-.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
-.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
-.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
-.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
-.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
-.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
-.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
-.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
-.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
-.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
-.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
-.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
-.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
-.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
-.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
-.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
-.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
-.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
-.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
-.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
-.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
-.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
-.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
-.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
-.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
-.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
-.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
-.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
-.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
-.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
-.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
-.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
-.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
-.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
-.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* ---------- SVG icon system ---------- */
+        .ico {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: middle;
+            flex-shrink: 0;
+            background-color: currentColor;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+        }
+
+        .ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+        .ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+        .ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+        .ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+        .ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+        .ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+        .ico-bookmarks     { -webkit-mask-image: url(bookmarks.svg);     mask-image: url(bookmarks.svg); }
+        .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+        .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+        .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+        .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+        .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+        .ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+        .ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+        .ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+        .ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+        .ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+        .ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+        .ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+        .ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+        .ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+        .ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+        .ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+        .ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+        .ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+        .ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+        .ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+        .ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+        .ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+        .ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+        .ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+        .ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+        .ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+        .ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+        .ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+        .ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+        .ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+        .ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+        .ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+        .ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+        .ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+        .ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+        .ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+        .ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+        .ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+        .ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+        .ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+        .ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+        .ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+        .ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+        .ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+        .ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+        .ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+        .ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+        .ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+
         /* size tuning per context */
-.nav-icon .ico      { width: 22px; height: 22px; }
-.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
-.footer-path-icon .ico { width: 26px; height: 26px; }
-.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
-.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
-.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
-.settings-section{margin:16px;}
-.settings-section-header{color:var(--accent);font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-left:4px;}
-.settings-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:background 0.2s;}
-.settings-card:hover{background:rgba(173,216,230,0.08);}
-.settings-card.danger:hover{background:rgba(255,107,107,0.1);}
-.settings-card-left{display:flex;align-items:center;gap:10px;}
-.settings-card-icon{font-size:1.3rem;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);}
-.settings-card-label{font-size:0.9rem;color:var(--text);}
-.settings-card-desc{font-size:0.7rem;color:var(--text-muted);}
-.settings-card-arrow{color:var(--text-muted);font-size:1.2rem;}
-.settings-card.danger .settings-card-label{color:var(--danger);}
-.toggle-switch{position:relative;display:inline-block;width:48px;height:26px;}
-.toggle-switch input{opacity:0;width:0;height:0;}
-.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#555;transition:0.3s;border-radius:26px;}
-.toggle-slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background-color:white;transition:0.3s;border-radius:50%;}
-input:checked + .toggle-slider{background-color:var(--accent);}
-input:checked + .toggle-slider:before{transform:translateX(22px);}
+        .nav-icon .ico      { width: 22px; height: 22px; }
+        .footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+        .footer-path-icon .ico { width: 26px; height: 26px; }
+        .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+        .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+        .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .avatar-edit-badge .ico { width: 16px; height: 16px; }
+        .edit-profile-btn .ico { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
+        .add-friend-btn .ico { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
+        .friends-badge .ico { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+        .profile-hometown .ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
+        .input-group label .ico { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+        .socials-title .ico { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+        .profile-social-link .ico { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
+        .post-card-stats .ico { width: 13px; height: 13px; margin-right: 2px; vertical-align: -2px; }
+        .act-btn .ico { width: 13px; height: 13px; margin-right: 2px; vertical-align: -2px; }
+        .post-card-time .ico { width: 12px; height: 12px; margin-right: 2px; vertical-align: -2px; }
+        .slideshow-close .ico, .lightbox-close .ico { width: 24px; height: 24px; }
+
+.notification-dot{position:absolute;top:-4px;right:-4px;width:8px;height:8px;background:var(--danger);border-radius:50%;display:none;}
+.notification-dot.has-unread{display:block;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.profile-header{text-align:center;padding:24px 16px 16px;}
+.avatar-wrapper{position:relative;width:100px;height:100px;margin:0 auto 12px;cursor:pointer;}
+.avatar-circle{width:100px;height:100px;border-radius:50%;background:var(--accent);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:bold;color:#000;overflow:hidden;margin:0 auto;}
+.avatar-circle img{width:100%;height:100%;object-fit:cover;}
+.avatar-edit-badge{position:absolute;bottom:0;right:0;width:32px;height:32px;border-radius:50%;background:var(--gold);border:2px solid #000;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.9rem;}
+.profile-name{font-size:1.3rem;font-weight:600;color:var(--accent);}
+.profile-flag{font-size:1rem;margin-left:4px;}
+.profile-hometown{color:var(--text-muted);font-size:0.8rem;margin:4px 0;min-height:16px;}
+.profile-bio{color:var(--text-muted);font-size:0.9rem;margin:6px 0;min-height:20px;padding:0 20px;}
+.profile-socials{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 16px;padding:0 4px;}
+.profile-social-link{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:14px;color:var(--text);text-decoration:none;font-size:0.75rem;transition:all 0.2s;white-space:nowrap;}
+.profile-social-link:hover{background:rgba(173,216,230,0.15);border-color:var(--accent);color:var(--accent);}
+.profile-stats{display:flex;justify-content:center;gap:32px;margin:16px 0;}
+.stat-item{text-align:center;}.stat-value{font-size:1.4rem;font-weight:bold;color:var(--accent);}
+.stat-label{font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;}
+.stat-value.coins{color:var(--gold);}
+.edit-profile-btn{display:block;margin:8px auto;padding:8px 32px;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:20px;cursor:pointer;font-weight:600;font-size:0.85rem;font-family:inherit;transition:all 0.2s;}
+.edit-profile-btn:hover{background:var(--accent);color:#000;}
+.add-friend-btn{display:none;margin:8px auto;padding:8px 32px;background:var(--accent);color:#000;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:0.85rem;font-family:inherit;}
+.friends-badge{display:none;margin:8px auto;padding:8px 20px;background:rgba(76,175,80,0.15);color:var(--success);border:1px solid rgba(76,175,80,0.4);border-radius:20px;font-size:0.8rem;text-align:center;width:fit-content;}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
 .modal-overlay.active{display:flex;}
-.modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:24px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;}
+.modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:24px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
 .modal-box h3{color:var(--accent);margin-bottom:16px;text-align:center;font-size:1.1rem;}
-.modal-box p{color:var(--text-muted);text-align:center;margin-bottom:12px;font-size:0.85rem;}
-.input-group{margin-bottom:12px;}
-.input-group label{display:block;color:var(--text-muted);font-size:0.8rem;margin-bottom:4px;}
+.input-group{margin-bottom:12px;}.input-group label{display:block;color:var(--text-muted);font-size:0.8rem;margin-bottom:4px;}
 .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 14px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:var(--radius-sm);color:#fff;font-size:0.9rem;font-family:inherit;outline:none;resize:vertical;transition:border-color 0.2s;}
 .input-group input:focus,.input-group textarea:focus,.input-group select:focus{border-color:var(--accent);}
 .input-group select option{background:#404040;color:#fff;}
+.socials-section{padding:12px;background:rgba(0,0,0,0.15);border-radius:var(--radius-sm);margin-bottom:14px;}
+.socials-section .socials-title{color:var(--accent);font-size:0.8rem;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
 .modal-buttons{display:flex;gap:8px;margin-top:16px;}
 .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
-.btn-danger{flex:1;padding:10px;background:var(--danger);color:#fff;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
 .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
-.delete-success-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:600;align-items:center;justify-content:center;padding:20px;}
-.delete-success-overlay.active{display:flex;}
-.delete-success-box{background:var(--bg-darker);border-radius:var(--radius);padding:40px 30px;text-align:center;max-width:350px;}
-.delete-success-box .icon{font-size:4rem;margin-bottom:16px;}
-.delete-success-box h3{color:var(--accent);margin-bottom:8px;}
-.delete-success-box p{color:var(--text-muted);font-size:0.9rem;}
-.about-section{text-align:center;padding:24px 16px;margin-top:8px;}
-.about-logo{font-size:2rem;color:var(--accent);font-weight:300;letter-spacing:4px;}
-.about-company{color:var(--text-muted);font-size:0.8rem;margin:4px 0;}
-.about-version{color:var(--text-muted);font-size:0.7rem;}
-.about-sponsor{color:var(--accent);font-size:0.75rem;margin-top:6px;}
+.section-title{padding:16px 16px 8px;color:var(--accent);font-size:1rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+.section-count{font-size:0.8rem;color:var(--text-muted);font-weight:normal;}
+.profile-posts{padding:0 16px;}
+.post-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;position:relative;}
+.post-card-delete{position:absolute;top:10px;right:10px;background:rgba(255,107,107,0.2);border:1px solid var(--danger);color:var(--danger);padding:4px 12px;border-radius:12px;cursor:pointer;font-size:0.7rem;font-family:inherit;}
+.post-card-delete:hover{background:var(--danger);color:#fff;}
+.post-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.post-card-time{font-size:0.7rem;color:var(--text-muted);}
+.post-card-text{font-size:0.9rem;margin-bottom:8px;line-height:1.4;word-wrap:break-word;}
+.post-card-text a{color:#FFD700;text-decoration:underline;word-break:break-all;}
+.post-tag{color:var(--accent);cursor:pointer;}.post-tag.mention{color:#FFD700;}
+.post-card-media{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.post-card-media img,.post-card-media video{width:calc(50% - 2px);max-height:180px;object-fit:cover;border-radius:6px;cursor:pointer;}
+.post-card-media.single img,.post-card-media.single video{width:100%;max-height:300px;}
+.post-card-stats{display:flex;gap:16px;font-size:0.8rem;color:var(--text-muted);padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);}
+.post-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.act-btn{background:rgba(255,255,255,0.06);border:1px solid #555;color:#ccc;padding:5px 10px;border-radius:14px;cursor:pointer;font-size:0.72rem;font-family:inherit;display:inline-flex;align-items:center;}
+.act-btn:hover{border-color:var(--accent);color:var(--accent);}
+.act-btn.liked{color:#FF6B6B;border-color:#FF6B6B;}
+.act-btn.bookmarked{color:var(--gold);border-color:var(--gold);}
+.post-comments{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);}
+.cmt-list{max-height:180px;overflow-y:auto;margin-bottom:6px;}
+.cmt-item{padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.8rem;}
+.cmt-user{font-weight:600;color:var(--accent);margin-right:5px;}
+.cmt-input-row{display:flex;gap:6px;}
+.cmt-input{flex:1;padding:7px 10px;background:rgba(255,255,255,0.08);border:1px solid #666;border-radius:16px;color:#fff;font-size:0.8rem;outline:none;font-family:inherit;}
+.cmt-submit{padding:7px 14px;background:var(--accent);color:#000;border:none;border-radius:16px;cursor:pointer;font-weight:600;font-size:0.75rem;font-family:inherit;}
+/* ===== SLIDESHOW ===== */
+.slideshow{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:600;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;}
+.slideshow.active{display:flex;}
+.slideshow-content{max-width:100vw;max-height:82vh;display:flex;align-items:center;justify-content:center;padding:0 10px;box-sizing:border-box;}
+.slideshow-content img,.slideshow-content video{max-width:95vw;max-height:82vh;object-fit:contain;border-radius:8px;background:#000;display:block;}
+.slideshow-close{position:absolute;top:16px;right:20px;color:#fff;font-size:2rem;cursor:pointer;background:rgba(0,0,0,0.4);border:none;width:44px;height:44px;border-radius:50%;z-index:10;display:flex;align-items:center;justify-content:center;}
+.slideshow-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);color:#fff;border:none;font-size:1.8rem;padding:10px 14px;cursor:pointer;border-radius:8px;z-index:10;}
+.slideshow-nav.prev{left:10px;}
+.slideshow-nav.next{right:10px;}
+.slideshow-nav:disabled{opacity:0.25;cursor:not-allowed;}
+.slideshow-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,0.5);padding:6px 16px;border-radius:12px;font-size:0.85rem;z-index:10;}
+.slideshow-hint{position:absolute;top:20px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.55);font-size:0.72rem;z-index:10;text-align:center;pointer-events:none;}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:600;align-items:center;justify-content:center;}
+.lightbox.active{display:flex;}.lightbox img{max-width:95vw;max-height:90vh;object-fit:contain;border-radius:8px;}
+.lightbox-close{position:absolute;top:16px;right:24px;color:#fff;font-size:2rem;cursor:pointer;background:none;border:none;}
 .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;transition:transform 0.3s ease;}
-.footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}
-.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+.footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
 .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
 .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
 .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);transition:all 0.2s;min-width:50px;}
-.footer-path:hover{color:var(--accent);background:rgba(173,216,230,0.1);}
+.footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
 .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;text-align:center;}
 .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 10px rgba(255,215,0,0.5));flex-shrink:0;margin:0 6px;padding:0;}
-.footer-muse-btn:hover{transform:scale(1.1);}
-.footer-muse-btn svg{width:30px;height:30px;}
+.footer-muse-btn:hover{transform:scale(1.1);}.footer-muse-btn svg{width:30px;height:30px;}
 #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
-@media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
+@media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}.slideshow-nav{font-size:1.4rem;padding:8px 10px;}}
 </style>
 </head>
 <body>
@@ -187,83 +236,63 @@ input:checked + .toggle-slider:before{transform:translateX(22px);}
                 <li><a href="terms.html"><span class="ico ico-terms"></span>Terms of Service</a></li>
                 <li><a href="privacy.html"><span class="ico ico-privacy"></span>Privacy Policy</a></li>
                 <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
+            </ul>
 </div>
-<div class="nav-center"><h1 class="page-title">Settings</h1></div>
-<div class="nav-right"><a href="profile.html" style="text-decoration:none;font-size:1.3rem;"><span class="ico ico-profile"></span></a></div>
+<div class="nav-center"><h1 class="page-title">Profile</h1></div>
+        <div class="nav-right">
+            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"></span></a>
+             <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
+        </div>
 </header>
 
-<div class="settings-section"><div class="settings-section-header">👤 Account</div>
-<div class="settings-card" onclick="openEditProfileModal()"><div class="settings-card-left"><div class="settings-card-icon">👤</div><div><div class="settings-card-label">Edit Profile</div><div class="settings-card-desc">Change name, bio, avatar, recovery details</div></div></div><span class="settings-card-arrow">›</span></div>
-<div class="settings-card" onclick="openPasswordModal()"><div class="settings-card-left"><div class="settings-card-icon">🔒</div><div><div class="settings-card-label">Change Password</div><div class="settings-card-desc">Update or set your account password</div></div></div><span class="settings-card-arrow">›</span></div>
-<div class="settings-card" onclick="logoutUser()"><div class="settings-card-left"><div class="settings-card-icon">🚪</div><div><div class="settings-card-label">Sign Out</div><div class="settings-card-desc">Log out of your account</div></div></div><span class="settings-card-arrow">›</span></div>
+<div class="profile-header">
+<div class="avatar-wrapper" id="avatarWrapper"><div class="avatar-circle" id="avatarCircle"><span id="avatarText">?</span><img id="avatarImg" src="" alt="Avatar" style="display:none;"></div><div class="avatar-edit-badge" id="avatarEditBtn"><span class="ico ico-image"></span></div></div>
+<input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
+<div class="profile-name"><span id="profileTagName">@user</span><span class="profile-flag" id="profileFlag"></span></div>
+<div class="profile-hometown" id="profileHometown"></div>
+<div class="profile-bio" id="profileBio">No bio yet</div>
+<div class="profile-socials" id="profileSocials"></div>
+<div class="profile-stats"><div class="stat-item"><div class="stat-value" id="statPosts">0</div><div class="stat-label">Posts</div></div><div class="stat-item"><div class="stat-value" id="statFriends">0</div><div class="stat-label">Friends</div></div><div class="stat-item"><div class="stat-value coins" id="statCoins">0</div><div class="stat-label">Coins</div></div></div>
+<button class="edit-profile-btn" id="editProfileBtn"><span class="ico ico-edit"></span>Edit Profile</button>
+<button class="edit-profile-btn" id="shareProfileBtn"><span class="ico ico-share"></span>Share Profile</button>
+<button class="add-friend-btn" id="addFriendBtn"><span class="ico ico-friends"></span>Add Friend</button>
+<div class="friends-badge" id="friendsBadge"><span class="ico ico-edit"></span>Friends</div>
+</div>
+<div class="section-title"><span id="postsSectionTitle">Posts</span><span class="section-count" id="postCount">0 posts</span></div>
+<div class="profile-posts" id="profilePosts"><p style="color:var(--text-muted);text-align:center;padding:40px;">Loading posts...</p></div>
 </div>
 
-<div class="settings-section"><div class="settings-section-header">🎨 Appearance</div>
-<div class="settings-card"><div class="settings-card-left"><div class="settings-card-icon">🔔</div><div><div class="settings-card-label">Notification Sound</div><div class="settings-card-desc">Play sound for new notifications</div></div></div><label class="toggle-switch"><input type="checkbox" id="soundToggle" checked><span class="toggle-slider"></span></label></div>
+<div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+        <h3>Edit Profile</h3>
+        <div class="input-group"><label>Tag Name</label><input type="text" id="editTagName" maxlength="30"></div>
+        <div class="input-group"><label><span class="ico ico-hometown"></span>Hometown</label><input type="text" id="editHometown" placeholder="e.g. Edinburgh, Scotland" maxlength="80"></div>
+        <div class="input-group"><label>Bio</label><textarea id="editBio" maxlength="160" rows="3"></textarea></div>
+        <div class="input-group"><label>Country</label><select id="editCountry"><option value="">Select Country</option></select></div>
+        <div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ccc;"><input type="checkbox" id="editPrivate" style="width:auto;height:25px;"> <span><span class="ico ico-lock"></span>Make my profile private (only friends see my posts)</span></label></div>
+        <div class="socials-section">
+            <div class="socials-title"><span class="ico ico-share"></span>My Social Links <span style="color:var(--text-muted);font-weight:400;font-size:0.7rem;">(shown on your profile)</span></div>
+            <div class="input-group"><label><span class="ico ico-snapchat"></span>Snapchat username</label><input type="text" id="editSnapchat" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><span class="ico ico-tiktok"></span>TikTok username</label><input type="text" id="editTiktok" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><span class="ico ico-x"></span>X (Twitter) username</label><input type="text" id="editTwitter" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><span class="ico ico-instagram"></span>Instagram username</label><input type="text" id="editInstagram" placeholder="username" maxlength="40" autocomplete="off"></div>
+            <div class="input-group"><label><span class="ico ico-facebook"></span>Facebook username</label><input type="text" id="editFacebook" placeholder="username" maxlength="40" autocomplete="off"></div>
+        </div>
+        <div class="modal-buttons"><button class="btn-cancel" id="cancelEditBtn">Cancel</button><button class="btn-save" id="saveEditBtn">Save Changes</button></div>
+    </div>
+</div>
+<div class="modal-overlay" id="deleteModal"><div class="modal-box" style="text-align:center;"><h3 style="color:var(--danger);">Delete Post?</h3><p style="color:var(--text-muted);margin:12px 0;">This cannot be undone.</p><div class="modal-buttons"><button class="btn-cancel" id="cancelDeleteBtn">Cancel</button><button class="btn-save" style="background:var(--danger);" id="confirmDeleteBtn">Delete</button></div></div></div>
+
+<div class="slideshow" id="slideshow">
+    <button class="slideshow-close" onclick="closeSlideshow()"><span class="ico ico-delete"></span></button>
+    <div class="slideshow-hint">Scroll / swipe / arrows to navigate · ESC to close</div>
+    <button class="slideshow-nav prev" onclick="slideshowPrev()">‹</button>
+    <div class="slideshow-content" id="slideshowContent"></div>
+    <button class="slideshow-nav next" onclick="slideshowNext()">›</button>
+    <div class="slideshow-counter" id="slideshowCounter">1 / 1</div>
 </div>
 
-<div class="settings-section"><div class="settings-section-header">🔒 Privacy</div>
-<div class="settings-card" onclick="clearLocalData()"><div class="settings-card-left"><div class="settings-card-icon">🧹</div><div><div class="settings-card-label">Clear Local Data</div><div class="settings-card-desc">Reset stored preferences</div></div></div><span class="settings-card-arrow">›</span></div>
-</div>
-
-<div class="settings-section"><div class="settings-section-header">📞 Support</div>
-<div class="settings-card" onclick="window.location.href='contact-muse.html'"><div class="settings-card-left"><div class="settings-card-icon">📧</div><div><div class="settings-card-label">Contact Muse Admin</div><div class="settings-card-desc">Questions, bug reports or queries — we'll reply to your email</div></div></div><span class="settings-card-arrow">›</span></div>
-</div>
-
-<div class="settings-section"><div class="settings-section-header">⚠️ Danger Zone</div>
-<div class="settings-card" onclick="exportData()"><div class="settings-card-left"><div class="settings-card-icon">📥</div><div><div class="settings-card-label">Export My Data</div><div class="settings-card-desc">Download your posts and profile</div></div></div><span class="settings-card-arrow">›</span></div>
-<div class="settings-card danger" onclick="openDeleteAccountModal()"><div class="settings-card-left"><div class="settings-card-icon" style="background:rgba(255,107,107,0.15);">🗑️</div><div><div class="settings-card-label">Delete Account</div><div class="settings-card-desc">Permanently remove your account and all data</div></div></div><span class="settings-card-arrow" style="color:var(--danger);">›</span></div>
-</div>
-
-<div class="about-section"><div class="about-logo">Muse</div><div class="about-company">Amusement Inc. — 24/7</div><div class="about-version">Version 1.0.0</div><div class="about-sponsor">🐋 Sponsored by The Blue Whale Family 🐋</div><div class="about-version" style="margin-top:8px;color:var(--accent);" id="aboutUserTag"></div></div>
-</div>
-
-<div class="modal-overlay" id="editProfileModal">
-<div class="modal-box">
-<h3>Edit Profile</h3>
-<div class="input-group"><label>Tag Name</label><input type="text" id="editTagName" maxlength="30"></div>
-<div class="input-group"><label>Bio</label><textarea id="editBio" maxlength="160" rows="3"></textarea></div>
-<div class="input-group"><label>Profile Picture</label><input type="file" id="editAvatarInput" accept="image/*" style="color:#fff;"></div>
-<div class="input-group"><label>Country</label><select id="editCountrySelect"><option value="">🌍 Select Country</option></select></div>
-<div class="input-group"><label>Email Address (for account recovery)</label><input type="email" id="editEmail" placeholder="you@example.com" autocomplete="email"></div>
-<div class="input-group"><label>Phone Number (for account recovery)</label><input type="tel" id="editPhone" placeholder="+44 7700 900000" autocomplete="tel"></div>
-<div class="input-group"><label>Memorable Word (for account recovery)</label><input type="text" id="editMemorable" placeholder="Your memorable word" autocomplete="off"></div>
-<div class="input-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="editPrivate" style="width:auto;height:auto;"> <span>🔒 Make my profile private (only friends see my posts)</span></label></div>
-<p id="editProfileError" style="color:var(--danger);display:none;font-size:0.8rem;text-align:center;"></p>
-<div class="modal-buttons"><button class="btn-cancel" id="cancelEditProfileBtn">Cancel</button><button class="btn-save" id="saveEditProfileBtn">Save Changes</button></div>
-</div>
-</div>
-
-<div class="modal-overlay" id="passwordModal">
-<div class="modal-box">
-<h3>Change Password</h3>
-<div class="input-group"><label>Current Password</label><input type="password" id="currentPassword" placeholder="Leave blank if you never set a password"></div>
-<div class="input-group"><label>New Password</label><input type="password" id="newPassword" minlength="4"></div>
-<div class="input-group"><label>Confirm New Password</label><input type="password" id="confirmPassword"></div>
-<p id="passwordError" style="color:var(--danger);display:none;font-size:0.8rem;"></p>
-<div class="modal-buttons"><button class="btn-cancel" id="cancelPasswordBtn">Cancel</button><button class="btn-save" id="savePasswordBtn">Update Password</button></div>
-</div>
-</div>
-
-<div class="modal-overlay" id="deleteAccountModal">
-<div class="modal-box" style="text-align:center;">
-<h3 style="color:var(--danger);">Delete Account?</h3>
-<p>This will permanently delete your account, all your posts, messages, friends, and data.</p>
-<p style="color:var(--danger);font-weight:600;">Type "DELETE" to confirm:</p>
-<div class="input-group"><input type="text" id="deleteConfirmInput" placeholder="Type DELETE" style="text-align:center;"></div>
-<div class="modal-buttons"><button class="btn-cancel" id="cancelDeleteAccountBtn">Cancel</button><button class="btn-danger" id="confirmDeleteAccountBtn" disabled>Delete Forever</button></div>
-</div>
-</div>
-
-<div class="delete-success-overlay" id="deleteSuccessOverlay">
-<div class="delete-success-box">
-<div class="icon">👋</div>
-<h3>Account Deleted</h3>
-<p>Your account and all associated data have been permanently removed.</p>
-<p style="color:var(--accent);margin-top:16px;">Thank you for using Muse</p>
-<button class="btn-save" style="margin-top:20px;width:100%;" onclick="window.location.href='login.html'">Go to Login</button>
-</div>
-</div>
+<div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><span class="ico ico-delete"></span></button><img id="lightboxImg" src="" alt="Media"></div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
 <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
@@ -274,111 +303,330 @@ input:checked + .toggle-slider:before{transform:translateX(22px);}
         <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
         <a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-slideshow"></span></span><span class="footer-path-label">Slideshow</span></a>
     </div>
-</div>
 </footer>
 <div id="toast"></div>
 
 <script src="countries.js"></script>
 <script>
-var API_BASE='/api', currentUser=null;
+var API_BASE='/api', currentUser=null, postToDelete=null, viewingUserId=null, resolvedViewingId=null, resolvedViewingTag=null, isOwnProfile=true;
+
+// ===== SLIDESHOW STATE =====
+var slideshow = { items: [], index: 0, active: false, debounce: false };
+var profileMediaItems = [];
+
 document.addEventListener('DOMContentLoaded', function(){
-    var stored=localStorage.getItem('muse_user');
-    if(!stored){ window.location.href='index.html'; return; }
+    var stored=localStorage.getItem('muse_user'); if(!stored){ window.location.href='index.html'; return; }
     currentUser=JSON.parse(stored);
-    if(window.populateCountrySelect) window.populateCountrySelect(document.getElementById('editCountrySelect'), true, currentUser.country||currentUser.country_flag||'');
-    setupUI(); loadSettings();
+    var params=new URLSearchParams(window.location.search); viewingUserId=params.get('user');
+    isOwnProfile=!viewingUserId || viewingUserId===currentUser.id;
+    if(window.populateCountrySelect) window.populateCountrySelect(document.getElementById('editCountry'), true, currentUser.country||currentUser.country_flag||'');
+    setupUI(); loadProfile(); checkUnread(); setInterval(checkUnread, 15000);
 });
+
 function setupUI(){
-    document.getElementById('aboutUserTag').textContent='@'+currentUser.tag_name;
-    document.getElementById('cancelEditProfileBtn').addEventListener('click', function(){ document.getElementById('editProfileModal').classList.remove('active'); document.getElementById('editAvatarInput').value=''; });
-    document.getElementById('saveEditProfileBtn').addEventListener('click', saveProfileFromSettings);
-    document.getElementById('editProfileModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('active'); });
-    document.getElementById('cancelPasswordBtn').addEventListener('click', function(){ document.getElementById('passwordModal').classList.remove('active'); clearPasswordFields(); });
-    document.getElementById('savePasswordBtn').addEventListener('click', changePassword);
-    document.getElementById('passwordModal').addEventListener('click', function(e){ if(e.target===this){ this.classList.remove('active'); clearPasswordFields(); } });
-    document.getElementById('cancelDeleteAccountBtn').addEventListener('click', function(){ document.getElementById('deleteAccountModal').classList.remove('active'); document.getElementById('deleteConfirmInput').value=''; document.getElementById('confirmDeleteAccountBtn').disabled=true; });
-    document.getElementById('confirmDeleteAccountBtn').addEventListener('click', deleteAccount);
-    document.getElementById('deleteAccountModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('active'); });
-    document.getElementById('deleteConfirmInput').addEventListener('input', function(){ document.getElementById('confirmDeleteAccountBtn').disabled = this.value !== 'DELETE'; });
-    document.getElementById('soundToggle').addEventListener('change', saveSettings);
+    document.getElementById('cancelDeleteBtn').addEventListener('click', function(){ document.getElementById('deleteModal').classList.remove('active'); });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDeletePost);
+    document.getElementById('deleteModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('active'); });
+    document.getElementById('cancelEditBtn').addEventListener('click', function(){ document.getElementById('editModal').classList.remove('active'); });
+    document.getElementById('editModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('active'); });
+    document.getElementById('saveEditBtn').addEventListener('click', saveProfile);
+    document.getElementById('shareProfileBtn').addEventListener('click', copyProfileLink);
     document.getElementById('footerHandle').addEventListener('click', function(){ document.getElementById('footerDashboard').classList.toggle('collapsed'); });
-}
-function loadSettings(){ var settings=JSON.parse(localStorage.getItem('muse_settings')||'{}'); if(settings.soundEnabled!==undefined) document.getElementById('soundToggle').checked=settings.soundEnabled; }
-function saveSettings(){ localStorage.setItem('muse_settings', JSON.stringify({ soundEnabled: document.getElementById('soundToggle').checked })); showToast('Settings saved ✅'); }
-function logoutUser(){
-    if(!confirm('Are you sure you want to sign out?')) return;
-    fetch(API_BASE+'/logout',{method:'POST'}).catch(function(){}).finally(function(){
-        localStorage.removeItem('muse_user'); localStorage.removeItem('muse_remembered'); window.location.href='login.html';
+
+    // ===== Slideshow interactions =====
+    var ss = document.getElementById('slideshow');
+    ss.addEventListener('click', function(e){ if(e.target === ss) closeSlideshow(); });
+    ss.addEventListener('wheel', function(e){
+        e.preventDefault();
+        if(slideshow.debounce) return;
+        slideshow.debounce = true;
+        setTimeout(function(){ slideshow.debounce = false; }, 400);
+        if(e.deltaY > 0) slideshowNext(); else slideshowPrev();
+    }, { passive: false });
+
+    var touchStartY = 0, touchStartX = 0;
+    ss.addEventListener('touchstart', function(e){
+        if(e.touches.length !== 1) return;
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    ss.addEventListener('touchend', function(e){
+        if(e.changedTouches.length !== 1) return;
+        var dy = touchStartY - e.changedTouches[0].clientY;
+        var dx = touchStartX - e.changedTouches[0].clientX;
+        var diff = Math.abs(dy) > Math.abs(dx) ? dy : dx;
+        if(Math.abs(diff) < 50) return;
+        if(diff > 0) slideshowNext(); else slideshowPrev();
+    }, { passive: true });
+
+    document.addEventListener('keydown', function(e){
+        if(!slideshow.active) return;
+        if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){ e.preventDefault(); slideshowNext(); }
+        else if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); slideshowPrev(); }
+        else if(e.key === 'Escape'){ e.preventDefault(); closeSlideshow(); }
     });
 }
-function openEditProfileModal(){
+
+// ===== SLIDESHOW FUNCTIONS =====
+function openSlideshow(items, startIndex){
+    if(!items || !items.length) return;
+    slideshow.items = items;
+    slideshow.index = Math.max(0, Math.min(startIndex || 0, items.length - 1));
+    slideshow.active = true;
+    renderSlideshow();
+    document.getElementById('slideshow').classList.add('active');
+}
+
+function openSlideshowAt(src){
+    if(!profileMediaItems.length){ openLightbox(src); return; }
+    var idx = -1;
+    for(var i = 0; i < profileMediaItems.length; i++){
+        if(profileMediaItems[i].src === src){ idx = i; break; }
+    }
+    if(idx === -1){ openLightbox(src); return; }
+    openSlideshow(profileMediaItems, idx);
+}
+
+function renderSlideshow(){
+    var item = slideshow.items[slideshow.index];
+    if(!item) return;
+    var container = document.getElementById('slideshowContent');
+    if(item.type === 'video'){
+        container.innerHTML = '<video src="'+item.src+'" controls autoplay playsinline></video>';
+    } else {
+        container.innerHTML = '<img src="'+item.src+'" alt="Media">';
+    }
+    document.getElementById('slideshowCounter').textContent = (slideshow.index + 1) + ' / ' + slideshow.items.length;
+    var prevBtn = document.querySelector('.slideshow-nav.prev');
+    var nextBtn = document.querySelector('.slideshow-nav.next');
+    if(prevBtn) prevBtn.disabled = (slideshow.index === 0);
+    if(nextBtn) nextBtn.disabled = (slideshow.index === slideshow.items.length - 1);
+}
+
+function slideshowNext(){
+    if(slideshow.index < slideshow.items.length - 1){
+        slideshow.index++;
+        renderSlideshow();
+    }
+}
+
+function slideshowPrev(){
+    if(slideshow.index > 0){
+        slideshow.index--;
+        renderSlideshow();
+    }
+}
+
+function closeSlideshow(){
+    slideshow.active = false;
+    document.getElementById('slideshow').classList.remove('active');
+    document.getElementById('slideshowContent').innerHTML = '';
+}
+
+function checkUnread(){
+    fetch(API_BASE+'/notifications/'+currentUser.id).then(function(r){return r.json();}).then(function(r){ var d=document.getElementById('notifDot'); if(r.unread>0) d.classList.add('has-unread'); else d.classList.remove('has-unread'); });
+    fetch(API_BASE+'/conversations/'+currentUser.id).then(function(r){return r.json();}).then(function(r){ var d=document.getElementById('msgDot'); if(r.success&&r.conversations){ var t=r.conversations.reduce(function(s,c){return s+(c.unread||0);},0); if(t>0) d.classList.add('has-unread'); else d.classList.remove('has-unread'); } });
+}
+
+function loadProfile(){
+    var userId=viewingUserId||currentUser.id;
+    fetch(API_BASE+'/profile/'+encodeURIComponent(userId)).then(function(r){return r.json();}).then(function(result){
+        if(!result.success){ showToast(result.error||'User not found'); return; }
+        var u=result.user; resolvedViewingId=u.id; resolvedViewingTag=u.tag_name; isOwnProfile=(u.id===currentUser.id);
+        if(isOwnProfile){
+            currentUser.tag_name=u.tag_name; currentUser.avatar=u.avatar; currentUser.bio=u.bio;
+            currentUser.country=u.country||currentUser.country; currentUser.country_flag=u.country_flag;
+            currentUser.muse_coins=u.muse_coins; currentUser.private_profile=!!u.private_profile;
+            currentUser.hometown=u.hometown||'';
+            currentUser.snapchat=u.snapchat||''; currentUser.tiktok=u.tiktok||''; currentUser.twitter=u.twitter||'';
+            currentUser.instagram=u.instagram||''; currentUser.facebook=u.facebook||'';
+            localStorage.setItem('muse_user', JSON.stringify(currentUser));
+        }
+        document.getElementById('profileTagName').textContent='@'+u.tag_name;
+        document.getElementById('profileFlag').textContent=u.country_flag||'';
+        document.getElementById('profileHometown').innerHTML = u.hometown ? '<span class="ico ico-sitemap"></span> '+escHtml(u.hometown) : '';
+        document.getElementById('profileBio').textContent=u.bio||'No bio yet';
+        if(u.avatar){ document.getElementById('avatarText').style.display='none'; document.getElementById('avatarImg').src=u.avatar; document.getElementById('avatarImg').style.display='block'; }
+        else { document.getElementById('avatarText').style.display='block'; document.getElementById('avatarText').textContent=(u.tag_name||'?')[0].toUpperCase(); document.getElementById('avatarImg').style.display='none'; }
+        renderSocials(u);
+
+        // Build profileMediaItems with avatar first (if present)
+        profileMediaItems = [];
+        if(u.avatar) profileMediaItems.push({ type: 'image', src: u.avatar, isAvatar: true });
+
+        document.getElementById('statPosts').textContent=result.stats.posts||0;
+        document.getElementById('statFriends').textContent=result.stats.friends||0;
+        document.getElementById('statCoins').textContent=u.muse_coins||0;
+
+        if(isOwnProfile){
+            document.getElementById('editProfileBtn').style.display='block';
+            document.getElementById('editProfileBtn').onclick=openEditModal;
+            document.getElementById('avatarEditBtn').style.display='flex';
+            document.getElementById('avatarWrapper').style.cursor='pointer';
+            document.getElementById('avatarWrapper').onclick=function(){ if(u.avatar) openSlideshowAt(u.avatar); else document.getElementById('avatarFileInput').click(); };
+            document.getElementById('avatarEditBtn').onclick=function(e){ e.stopPropagation(); document.getElementById('avatarFileInput').click(); };
+            document.getElementById('avatarFileInput').onchange=uploadAvatar;
+            document.getElementById('postsSectionTitle').textContent='Posts';
+            document.getElementById('addFriendBtn').style.display='none';
+            document.getElementById('friendsBadge').style.display='none';
+        } else {
+            document.getElementById('editProfileBtn').style.display='none';
+            document.getElementById('avatarEditBtn').style.display='none';
+            document.getElementById('avatarWrapper').style.cursor='pointer';
+            document.getElementById('avatarWrapper').onclick=function(){ if(u.avatar) openSlideshowAt(u.avatar); };
+            document.getElementById('postsSectionTitle').textContent='Their Posts';
+            checkFriendStatus();
+            if(u.private_profile && !result.can_view_posts){
+                document.getElementById('profilePosts').innerHTML='<div style="text-align:center;padding:60px 20px;color:#999;"><div><span class="ico ico-lock" style="width:3rem;height:3rem;"></span></div><h3 style="margin:10px 0;">This profile is private</h3><p>Only friends can see @'+escHtml(u.tag_name)+'\'s posts.</p></div>';
+                document.getElementById('postCount').textContent='Private';
+                document.getElementById('statPosts').textContent='0';
+                return;
+            }
+        }
+        loadUserPosts();
+    }).catch(function(){ showToast('Cannot connect to server'); });
+}
+
+function renderSocials(u){
+    var socials=[];
+    if(u.snapchat) socials.push({icon:'ico-snapchat', url:'https://snapchat.com/add/'+encodeURIComponent(u.snapchat), handle:u.snapchat});
+    if(u.tiktok) socials.push({icon:'ico-tiktok', url:'https://tiktok.com/@'+encodeURIComponent(u.tiktok), handle:u.tiktok});
+    if(u.twitter) socials.push({icon:'ico-x', url:'https://x.com/'+encodeURIComponent(u.twitter), handle:u.twitter});
+    if(u.instagram) socials.push({icon:'ico-instagram', url:'https://instagram.com/'+encodeURIComponent(u.instagram), handle:u.instagram});
+    if(u.facebook) socials.push({icon:'ico-facebook', url:'https://facebook.com/'+encodeURIComponent(u.facebook), handle:u.facebook});
+    var el=document.getElementById('profileSocials');
+    if(socials.length){
+        el.innerHTML=socials.map(function(s){
+            return '<a class="profile-social-link" href="'+s.url+'" target="_blank" rel="noopener noreferrer"><span class="ico '+s.icon+'"></span>@'+escHtml(s.handle)+'</a>';
+        }).join('');
+        el.style.display='flex';
+    } else {
+        el.innerHTML='';
+        el.style.display='none';
+    }
+}
+
+function checkFriendStatus(){
+    var btn=document.getElementById('addFriendBtn'), badge=document.getElementById('friendsBadge');
+    btn.style.display='none'; badge.style.display='none';
+    fetch(API_BASE+'/friends/'+currentUser.id).then(function(r){return r.json();}).then(function(result){
+        if(!result.success||!result.friends){ btn.style.display='block'; return; }
+        var isFriend=result.friends.some(function(f){ return f.id===resolvedViewingId || (f.tag_name||'').toLowerCase()===(resolvedViewingTag||'').toLowerCase(); });
+        if(isFriend){ btn.style.display='none'; badge.style.display='block'; }
+        else { btn.style.display='block'; badge.style.display='none'; btn.onclick=function(){ fetch(API_BASE+'/friends/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,friendTagName:resolvedViewingTag})}).then(function(r){return r.json();}).then(function(res){ showToast(res.success?'Friend request sent! ✅':(res.error||'Failed')); }); }; }
+    }).catch(function(){ btn.style.display='block'; });
+}
+
+function copyProfileLink(){ var tag=resolvedViewingTag||currentUser.tag_name; var url=location.origin+'/u/'+encodeURIComponent(tag); if(navigator.share) navigator.share({title:'Muse Profile',url:url}); else if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Profile link copied!'); }); else showToast(url); }
+function sharePostLink(postId){ var url=location.origin+'/p/'+postId; if(navigator.share) navigator.share({title:'Muse Post',url:url}); else if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Post link copied!'); }); else showToast(url); }
+function reportPost(postId){ var reason=prompt('Report this post. Reason:'); if(reason===null) return; fetch(API_BASE+'/posts/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:postId,reason:reason||'No reason'})}).then(function(r){return r.json();}).then(function(res){ showToast(res.success?'Reported to admin 🚩':(res.error||'Failed')); }); }
+function formatPostText(raw){ if(!raw) return ''; var text=escHtml(raw), links=[]; text=text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u){ var i=links.push(u)-1; return '__LINK_'+i+'__'; }); text=text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="event.stopPropagation();window.location.href=\'profile.html?user=$1\'">@$1</span>'); text=text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>'); text=text.replace(/__LINK_(\d+)__/g, function(m,i){ var u=links[i]; return '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'; }); return text; }
+
+function loadUserPosts(){
+    if(!resolvedViewingId) return;
+    fetch(API_BASE+'/posts?authorId='+encodeURIComponent(resolvedViewingId)+'&viewerId='+encodeURIComponent(currentUser.id)).then(function(r){return r.json();}).then(function(result){
+        if(!result.success||!result.posts) return;
+        var userPosts=result.posts;
+        document.getElementById('postCount').textContent=userPosts.length+' posts';
+        document.getElementById('statPosts').textContent=userPosts.length;
+
+        // Collect all media (avatar already in profileMediaItems)
+        userPosts.forEach(function(post){
+            var files = post.media ? post.media.split(',') : [];
+            files.forEach(function(src){
+                if(!src) return;
+                profileMediaItems.push({
+                    type: post.media_type === 'video' ? 'video' : 'image',
+                    src: src,
+                    postId: post.id
+                });
+            });
+        });
+
+        var container=document.getElementById('profilePosts');
+        if(userPosts.length===0){ container.innerHTML='<p style="color:var(--text-muted);text-align:center;padding:40px;">No posts yet</p>'; return; }
+        container.innerHTML=userPosts.map(function(post){
+            var files=post.media?post.media.split(','):[]; var isSingle=files.length===1; var mediaHTML='';
+            if(files.length>0){
+                mediaHTML='<div class="post-card-media '+(isSingle?'single':'')+'">';
+                files.forEach(function(src){
+                    var safeSrc = String(src).replace(/'/g, "\\'");
+                    if(post.media_type==='video'){
+                        mediaHTML += '<video src="'+src+'" preload="metadata" onclick="event.stopPropagation(); openSlideshowAt(\''+safeSrc+'\')" style="cursor:pointer;"></video>';
+                    } else {
+                        mediaHTML += '<img src="'+src+'" onclick="event.stopPropagation(); openSlideshowAt(\''+safeSrc+'\')">';
+                    }
+                });
+                mediaHTML += '</div>';
+            }
+            var actions='<div class="post-card-actions">'+
+                '<button class="act-btn" onclick="toggleProfileLike(\''+post.id+'\', this)"><span class="ico ico-like"></span><span class="like-count" id="like-count-'+post.id+'">'+(post.likes_count||0)+'</span></button>'+
+                '<button class="act-btn" onclick="toggleProfileComments(\''+post.id+'\')"><span class="ico ico-comment"></span><span class="cmt-count" id="cmt-count-'+post.id+'">'+(post.comments_count||0)+'</span></button>'+
+                '<button class="act-btn" onclick="toggleProfileBookmark(\''+post.id+'\', this)"><span class="ico ico-bookmarks"></span>Bookmark</button>'+
+                '<button class="act-btn" onclick="reportPost(\''+post.id+'\')"><span class="ico ico-report"></span>Report</button>'+
+                '<button class="act-btn" onclick="sharePostLink(\''+post.id+'\')"><span class="ico ico-share"></span>Share</button>'+
+                (isOwnProfile?'<button class="act-btn" onclick="openDeleteModal(\''+post.id+'\')"><span class="ico ico-delete"></span>Delete</button>':'')+
+                '</div>'+
+                '<div class="post-comments" id="comments-box-'+post.id+'" style="display:none;"><div class="cmt-list" id="cmt-list-'+post.id+'"></div><div class="cmt-input-row"><input class="cmt-input" id="cmt-input-'+post.id+'" placeholder="Write a comment..." maxlength="300"><button class="cmt-submit" onclick="submitProfileComment(\''+post.id+'\')">Send</button></div></div>';
+            return '<div class="post-card"><div class="post-card-header"><span class="post-card-time">'+timeAgo(post.created_at)+(post.slideshow?' · <span class="ico ico-slideshow"></span>':'')+'</span></div>'+(post.text?'<div class="post-card-text">'+formatPostText(post.text)+'</div>':'')+mediaHTML+actions+'<div class="post-card-stats"><span><span class="ico ico-like"></span>'+(post.likes_count||0)+'</span><span><span class="ico ico-comment"></span>'+(post.comments_count||0)+'</span></div></div>';
+        }).join('');
+    });
+}
+
+function toggleProfileLike(postId, btn){ fetch(API_BASE+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:postId})}).then(function(r){return r.json();}).then(function(res){ if(res.success){ btn.classList.toggle('liked',res.liked); var el=document.getElementById('like-count-'+postId); if(el){ var n=parseInt(el.textContent)||0; el.textContent=res.liked?n+1:Math.max(0,n-1); } } }); }
+function toggleProfileComments(postId){ var box=document.getElementById('comments-box-'+postId); if(!box) return; if(box.style.display==='none'||!box.style.display){ box.style.display='block'; loadProfileComments(postId); } else box.style.display='none'; }
+function loadProfileComments(postId){ var list=document.getElementById('cmt-list-'+postId); if(!list) return; list.innerHTML='<div style="color:var(--text-muted);font-size:0.8rem;">Loading...</div>'; fetch(API_BASE+'/comments/'+encodeURIComponent(postId)).then(function(r){return r.json();}).then(function(res){ if(!res.success||!res.comments){ list.innerHTML='<div style="color:var(--text-muted);font-size:0.8rem;">Cannot load comments</div>'; return; } if(!res.comments.length){ list.innerHTML='<div style="color:var(--text-muted);font-size:0.8rem;">No comments yet</div>'; return; } list.innerHTML=res.comments.map(function(c){ return '<div class="cmt-item"><span class="cmt-user">@'+escHtml(c.tag_name||'?')+'</span>'+formatPostText(c.text)+'</div>'; }).join(''); }).catch(function(){ list.innerHTML='<div style="color:var(--text-muted);font-size:0.8rem;">Cannot load comments</div>'; }); }
+function submitProfileComment(postId){ var input=document.getElementById('cmt-input-'+postId); var text=input.value.trim(); if(!text) return; fetch(API_BASE+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:postId,text:text})}).then(function(r){return r.json();}).then(function(res){ if(res.success){ input.value=''; var el=document.getElementById('cmt-count-'+postId); if(el){ var n=parseInt(el.textContent)||0; el.textContent=n+1; } loadProfileComments(postId); } else showToast(res.error||'Failed'); }); }
+function toggleProfileBookmark(postId, btn){ fetch(API_BASE+'/bookmarks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:postId})}).then(function(r){return r.json();}).then(function(res){ if(res.success){ btn.classList.toggle('bookmarked',res.bookmarked); showToast(res.bookmarked?'Bookmarked!':'Bookmark removed'); } }); }
+
+function openEditModal(){
     document.getElementById('editTagName').value=currentUser.tag_name||'';
+    document.getElementById('editHometown').value=currentUser.hometown||'';
     document.getElementById('editBio').value=currentUser.bio||'';
     document.getElementById('editPrivate').checked=!!currentUser.private_profile;
-    document.getElementById('editAvatarInput').value='';
-    if(window.populateCountrySelect) window.populateCountrySelect(document.getElementById('editCountrySelect'), true, currentUser.country||currentUser.country_flag||'');
-    document.getElementById('editProfileError').style.display='none';
-    document.getElementById('editProfileModal').classList.add('active');
-    fetch(API_BASE+'/account/recovery/'+encodeURIComponent(currentUser.id)).then(function(r){return r.json();}).then(function(res){
-        if(res.success){ document.getElementById('editEmail').value=res.email||''; document.getElementById('editPhone').value=res.phone||''; document.getElementById('editMemorable').value=res.memorable_word||''; }
-    }).catch(function(){});
+    document.getElementById('editSnapchat').value=currentUser.snapchat||'';
+    document.getElementById('editTiktok').value=currentUser.tiktok||'';
+    document.getElementById('editTwitter').value=currentUser.twitter||'';
+    document.getElementById('editInstagram').value=currentUser.instagram||'';
+    document.getElementById('editFacebook').value=currentUser.facebook||'';
+    if(window.populateCountrySelect) window.populateCountrySelect(document.getElementById('editCountry'), true, currentUser.country||currentUser.country_flag||'');
+    document.getElementById('editModal').classList.add('active');
 }
-function saveProfileFromSettings(){
+
+function cleanHandle(v){ return String(v||'').trim().replace(/^@+/, '').replace(/\s+/g, ''); }
+
+function saveProfile(){
     var tagName=document.getElementById('editTagName').value.trim();
+    var hometown=document.getElementById('editHometown').value.trim();
     var bio=document.getElementById('editBio').value.trim();
-    var countrySelect=document.getElementById('editCountrySelect');
-    var country=countrySelect.value||'';
-    var opt=countrySelect.options[countrySelect.selectedIndex];
-    var countryFlag=(opt&&opt.dataset&&opt.dataset.flag)?opt.dataset.flag:'';
-    var email=document.getElementById('editEmail').value.trim();
-    var phone=document.getElementById('editPhone').value.trim();
-    var memorableWord=document.getElementById('editMemorable').value.trim();
-    var avatarFile=document.getElementById('editAvatarInput').files[0];
-    var errorEl=document.getElementById('editProfileError');
-    if(!tagName||tagName.length<2){ errorEl.textContent='Tag name must be at least 2 characters'; errorEl.style.display='block'; return; }
-    errorEl.style.display='none';
-    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('bio',bio); fd.append('tagName',tagName); fd.append('country',country); fd.append('countryFlag',countryFlag); fd.append('email',email); fd.append('phone',phone); fd.append('memorableWord',memorableWord); fd.append('privateProfile', document.getElementById('editPrivate').checked ? 'true' : 'false');
-    if(avatarFile) fd.append('avatar',avatarFile);
-    fetch(API_BASE+'/profile/update',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(result){
-        if(result.success){
-            currentUser.tag_name=result.user.tag_name; currentUser.bio=result.user.bio; currentUser.avatar=result.user.avatar; currentUser.country=result.user.country||country; currentUser.country_flag=result.user.country_flag||countryFlag; currentUser.private_profile=!!result.user.private_profile;
-            localStorage.setItem('muse_user', JSON.stringify(currentUser));
-            document.getElementById('editProfileModal').classList.remove('active');
-            document.getElementById('aboutUserTag').textContent='@'+currentUser.tag_name;
-            showToast('Profile updated! ✅');
-        } else { errorEl.textContent=result.error||'Failed'; errorEl.style.display='block'; }
-    }).catch(function(){ errorEl.textContent='Cannot connect to server'; errorEl.style.display='block'; });
+    var countrySelect=document.getElementById('editCountry'); var country=countrySelect.value; var opt=countrySelect.options[countrySelect.selectedIndex]; var countryFlag=(opt&&opt.dataset&&opt.dataset.flag)?opt.dataset.flag:'';
+    if(!tagName||tagName.length<2){ showToast('Tag name must be at least 2 characters'); return; }
+    var fd=new FormData();
+    fd.append('userId',currentUser.id);
+    fd.append('bio',bio);
+    fd.append('hometown',hometown);
+    fd.append('tagName',tagName);
+    fd.append('country',country);
+    fd.append('countryFlag',countryFlag);
+    fd.append('privateProfile', document.getElementById('editPrivate').checked ? 'true' : 'false');
+    fd.append('snapchat', cleanHandle(document.getElementById('editSnapchat').value));
+    fd.append('tiktok', cleanHandle(document.getElementById('editTiktok').value));
+    fd.append('twitter', cleanHandle(document.getElementById('editTwitter').value));
+    fd.append('instagram', cleanHandle(document.getElementById('editInstagram').value));
+    fd.append('facebook', cleanHandle(document.getElementById('editFacebook').value));
+    fetch(API_BASE+'/profile/update',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(result){ if(result.success){ document.getElementById('editModal').classList.remove('active'); loadProfile(); showToast('Profile updated! ✅'); } else showToast(result.error||'Failed'); });
 }
-function openPasswordModal(){ document.getElementById('passwordModal').classList.add('active'); document.getElementById('newPassword').focus(); }
-function clearPasswordFields(){ document.getElementById('currentPassword').value=''; document.getElementById('newPassword').value=''; document.getElementById('confirmPassword').value=''; document.getElementById('passwordError').style.display='none'; }
-function changePassword(){
-    var current=document.getElementById('currentPassword').value, newPass=document.getElementById('newPassword').value, confirm=document.getElementById('confirmPassword').value;
-    var errorEl=document.getElementById('passwordError'); errorEl.style.display='none';
-    if(!newPass||!confirm){ errorEl.textContent='Enter and confirm your new password'; errorEl.style.display='block'; return; }
-    if(newPass.length<4){ errorEl.textContent='Password must be at least 4 characters'; errorEl.style.display='block'; return; }
-    if(newPass!==confirm){ errorEl.textContent='Passwords do not match'; errorEl.style.display='block'; return; }
-    fetch(API_BASE+'/settings/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,currentPassword:current,newPassword:newPass})}).then(function(r){return r.json();}).then(function(result){
-        if(result.success){ document.getElementById('passwordModal').classList.remove('active'); clearPasswordFields(); showToast('Password updated! 🔒'); }
-        else { errorEl.textContent=result.error||'Failed'; errorEl.style.display='block'; }
-    }).catch(function(){ errorEl.textContent='Cannot connect to server'; errorEl.style.display='block'; });
-}
-function openDeleteAccountModal(){ document.getElementById('deleteAccountModal').classList.add('active'); document.getElementById('deleteConfirmInput').focus(); }
-function deleteAccount(){
-    if(document.getElementById('deleteConfirmInput').value!=='DELETE') return;
-    var btn=document.getElementById('confirmDeleteAccountBtn'); btn.disabled=true; btn.textContent='Deleting...';
-    fetch(API_BASE+'/account/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(function(r){return r.json();}).then(function(result){
-        if(result.success){ localStorage.removeItem('muse_user'); localStorage.removeItem('muse_settings'); localStorage.removeItem('muse_remembered'); document.getElementById('deleteAccountModal').classList.remove('active'); document.getElementById('deleteSuccessOverlay').classList.add('active'); }
-        else { showToast(result.error||'Failed to delete account'); btn.disabled=false; btn.textContent='Delete Forever'; }
-    }).catch(function(){ showToast('Network error'); btn.disabled=false; btn.textContent='Delete Forever'; });
-}
-function clearLocalData(){ if(confirm('Clear all local settings?')){ localStorage.removeItem('muse_settings'); document.getElementById('soundToggle').checked=true; showToast('Local data cleared 🧹'); } }
-function exportData(){
-    var user=JSON.parse(localStorage.getItem('muse_user')||'{}');
-    var settings=JSON.parse(localStorage.getItem('muse_settings')||'{}');
-    var blob=new Blob([JSON.stringify({ exportedAt:new Date().toISOString(), user:user, settings:settings }, null, 2)],{type:'application/json'});
-    var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='muse_data_'+(user.tag_name||'user')+'.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('Data exported! 📥');
-}
-function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){ t.style.opacity='0'; },3000); }
+
+function uploadAvatar(e){ var file=e.target.files[0]; if(!file) return; if(file.size>10*1024*1024){ showToast('Image must be under 10MB'); return; } var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('bio',currentUser.bio||''); fd.append('tagName',currentUser.tag_name); fd.append('avatar',file); fetch(API_BASE+'/profile/update',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(result){ if(result.success){ loadProfile(); showToast('Avatar updated!'); } }); }
+function openDeleteModal(postId){ postToDelete=postId; document.getElementById('deleteModal').classList.add('active'); }
+function confirmDeletePost(){ if(!postToDelete) return; fetch(API_BASE+'/posts/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,postId:postToDelete})}).then(function(r){return r.json();}).then(function(result){ if(result.success){ document.getElementById('deleteModal').classList.remove('active'); postToDelete=null; loadUserPosts(); loadProfile(); showToast('Post deleted'); } }); }
+function openLightbox(src){ document.getElementById('lightboxImg').src=src; document.getElementById('lightbox').classList.add('active'); }
+function timeAgo(d){ if(!d) return ''; var s=Math.floor((new Date()-new Date(d))/1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){ t.style.opacity='0'; }, 3000); }
+function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+window.openLightbox=openLightbox; window.openDeleteModal=openDeleteModal;
+window.openSlideshowAt=openSlideshowAt; window.closeSlideshow=closeSlideshow;
+window.slideshowNext=slideshowNext; window.slideshowPrev=slideshowPrev;
 </script>
 <script src="i18n.js"></script>
 </body>
