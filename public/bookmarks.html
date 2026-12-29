@@ -211,7 +211,7 @@ function renderBookmarks(){
     if (q) list = list.filter(function(p){ return ((p.text||'')+' '+(p.tag_name||'')).toLowerCase().includes(q); });
     var c = document.getElementById('bookmarksList');
     if (!list.length) {
-        c.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><span class="ico ico-bookmarks"></span></div><h3>No bookmarks yet</h3><p>Tap the 🔖 icon on any post to save it here.</p></div>';
+        c.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><span class="ico ico-bookmarks"></span></div><h3>No bookmarks yet</h3><p>Tap the <span class="ico ico-bookmarks" style="width:14px;height:14px;vertical-align:-2px;"></span> icon on any post to save it here.</p></div>';
         return;
     }
     c.innerHTML = list.map(function(post){
