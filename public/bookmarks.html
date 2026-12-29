@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#808080">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
     <title>Bookmarks | Muse</title>
-    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="icon" type="image/png" href="icon-512.png">
     <script src="guard.js"></script>
      <script src="ads-widget.js"></script>
     <style>
@@ -18,7 +18,7 @@
         .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
         .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:50px;}
         .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
-        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));object-fit:contain;border-radius:50%;}
         .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
         .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
         .dropdown-menu li a:hover{background:var(--accent);color:#000;}
@@ -109,6 +109,8 @@
         .bookmark-cover .ico { width: 2rem; height: 2rem; color: #000; }
         .empty-state-icon { font-size: 0; line-height: 0; margin-bottom: 12px; }
         .empty-state-icon .ico { width: 3rem; height: 3rem; font-size: initial; }
+        .footer-muse-img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; }
+        @media (max-width:480px) { .footer-muse-img { width: 24px; height: 24px; } }
 
         .search-bar{padding:0 16px 10px;}
         .search-bar input{width:100%;padding:10px 14px;border-radius:20px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.9rem;outline:none;}
@@ -130,7 +132,7 @@
         .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);transition:all 0.2s;min-width:50px;}
         .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
         .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;text-align:center;}
-        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;text-decoration:none;}
         .footer-muse-btn svg{width:30px;height:30px;}
         #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
         @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
@@ -140,7 +142,7 @@
 <div class="app-container">
     <header class="top-nav">
         <div class="nav-left">
-            <button class="muse-menu-btn" id="museMenuBtn"><svg viewBox="0 0 40 40" class="nav-logo-icon"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text></svg></button>
+            <button class="muse-menu-btn" id="museMenuBtn"><img src="icon-512.png" alt="Muse" class="nav-logo-icon"></button>
            <ul class="dropdown-menu" id="dropdownMenu">
                 <li><a href="centre.html"><span class="ico ico-centre"></span>Centre</a></li>
                 <li><a href="profile.html"><span class="ico ico-profile"></span>Profile</a></li>
@@ -181,7 +183,7 @@
     <div class="footer-paths">
         <a href="profile.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-profile"></span></span><span class="footer-path-label">Profile</span></a>
         <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-uploads"></span></span><span class="footer-path-label">Uploads</span></a>
-        <button class="footer-muse-btn" id="footerMuseBtn" title="Create Post"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
+        <a href="centre.html" class="footer-muse-btn" id="footerMuseBtn" title="Centre"><img src="icon-512.png" alt="Muse" class="footer-muse-img"></a>
         <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
         <a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-slideshow"></span></span><span class="footer-path-label">Slideshow</span></a>
     </div>
