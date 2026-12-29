@@ -22,85 +22,93 @@
         .dropdown-menu li a:hover{background:var(--accent);color:#000;}
         .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
         .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
-                   /* ---------- SVG icon system ---------- */
-.ico {
-    display: inline-block;
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: middle;
-    flex-shrink: 0;
-    background-color: currentColor;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-}
 
-.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
-.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
-.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
-.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
-.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
-.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
-.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
-.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
-.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
-.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
-.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
-.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
-.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
-.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
-.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
-.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
-.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
-.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
-.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
-.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
-.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
-.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
-.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
-.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
-.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
-.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
-.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
-.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
-.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
-.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
-.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
-.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
-.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
-.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
-.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
-.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
-.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
-.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
-.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
-.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
-.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
-.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
-.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
-.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
-.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
-.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
-.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
-.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
-.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
-.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
-.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
-.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
-.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
-.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
-.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
-.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* ---------- SVG icon system ---------- */
+        .ico {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: middle;
+            flex-shrink: 0;
+            background-color: currentColor;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+        }
+
+        .ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+        .ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+        .ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+        .ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+        .ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+        .ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+        .ico-bookmarks     { -webkit-mask-image: url(bookmarks.svg);     mask-image: url(bookmarks.svg); }
+        .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+        .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+        .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+        .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+        .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+        .ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+        .ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+        .ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+        .ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+        .ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+        .ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+        .ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+        .ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+        .ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+        .ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+        .ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+        .ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+        .ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+        .ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+        .ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+        .ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+        .ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+        .ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+        .ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+        .ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+        .ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+        .ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+        .ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+        .ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+        .ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+        .ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+        .ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+        .ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+        .ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+        .ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+        .ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+        .ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+        .ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+        .ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+        .ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+        .ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+        .ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+        .ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+        .ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+        .ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+        .ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+        .ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+        .ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+
         /* size tuning per context */
-.nav-icon .ico      { width: 22px; height: 22px; }
-.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
-.footer-path-icon .ico { width: 26px; height: 26px; }
-.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
-.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
-.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .nav-icon .ico      { width: 22px; height: 22px; }
+        .footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+        .footer-path-icon .ico { width: 26px; height: 26px; }
+        .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+        .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+        .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .shop-meta .ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
+        .contact-box .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+        .shop-btn .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+        .modal-buttons .ico { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+        .lightbox-close .ico { width: 24px; height: 24px; }
+
         .tabs{display:flex;gap:6px;padding:10px 16px;}
         .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
         .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
@@ -121,7 +129,7 @@
         .owner-av img{width:100%;height:100%;object-fit:cover;}
         .owner-tag{font-size:0.7rem;color:var(--accent);font-weight:600;}
         .shop-meta{font-size:0.7rem;color:#888;margin-top:4px;}
-        .shop-btn{padding:6px 10px;border-radius:14px;border:none;cursor:pointer;font-size:0.72rem;font-weight:600;font-family:inherit;background:var(--accent);color:#000;white-space:nowrap;}
+        .shop-btn{padding:6px 10px;border-radius:14px;border:none;cursor:pointer;font-size:0.72rem;font-weight:600;font-family:inherit;background:var(--accent);color:#000;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;}
         .products-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 12px;}
         .product-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:8px;cursor:pointer;}
         .product-img{width:100%;height:120px;object-fit:cover;border-radius:8px;background:#333;display:block;}
@@ -147,8 +155,8 @@
         .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
         .input-group select option{background:#404040;color:#fff;}
         .modal-buttons{display:flex;gap:8px;margin-top:12px;}
-        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
-        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;}
         #productModalOverlay{z-index:550;}
         #contactModal{z-index:650;}
         #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:700;align-items:center;justify-content:center;}
@@ -197,10 +205,11 @@
                 <li><a href="terms.html"><span class="ico ico-terms"></span>Terms of Service</a></li>
                 <li><a href="privacy.html"><span class="ico ico-privacy"></span>Privacy Policy</a></li>
                 <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
+            </ul>
         </div>
        <div class="nav-center"><h1 class="page-title">Shops</h1></div>
         <div class="nav-right">
-            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"</span></a>
+            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"></span></a>
              <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
         </div>
     </header>
@@ -251,7 +260,7 @@
         <div class="input-group"><label>Title</label><input type="text" id="prodTitle" maxlength="80"></div>
         <div class="input-group"><label>Description</label><textarea id="prodDesc" rows="2" maxlength="300"></textarea></div>
         <div class="input-group"><label>Price</label><input type="text" id="prodPrice" placeholder="e.g. $25" maxlength="30"></div>
-        <div class="input-group"><label>Condition</label><select id="prodCondition"><option value="new">🆕 New</option><option value="used">♻️ Used</option><option value="service">🛠️ Service</option></select></div>
+        <div class="input-group"><label>Condition</label><select id="prodCondition"><option value="new">New</option><option value="used">Used</option><option value="service">Service</option></select></div>
         <div class="input-group"><label>Category</label><select id="prodCategory"><option value="General">General</option><option value="Electronics">Electronics</option><option value="Fashion">Fashion</option><option value="Home">Home</option><option value="Beauty">Beauty</option><option value="Sports">Sports</option><option value="Books">Books</option><option value="Services">Services</option><option value="Other">Other</option></select></div>
         <div class="input-group"><label>Country</label><input type="text" id="prodCountry" maxlength="60"></div>
         <div class="input-group"><label>City / Town</label><input type="text" id="prodCity" maxlength="60"></div>
@@ -266,7 +275,7 @@
         <div id="productModalBody"></div>
         <div class="modal-buttons">
             <button class="btn-cancel" id="productCloseBtn">Close</button>
-            <button class="btn-save" id="productContactBtn">💬 Contact Seller</button>
+            <button class="btn-save" id="productContactBtn"><span class="ico ico-comment"></span>Contact Seller</button>
         </div>
     </div>
 </div>
@@ -279,7 +288,7 @@
     </div>
 </div>
 
-<div id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')">✕</button><img id="lightboxImg" src=""></div>
+<div id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><span class="ico ico-delete"></span></button><img id="lightboxImg" src=""></div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
     <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
@@ -364,11 +373,11 @@ function loadShops(tab){
                     '<div class="shop-bio">'+escHtml(s.bio||'')+'</div>'+
                     '<div class="shop-bio">'+escHtml(s.category||'General')+'</div>'+
                     ownerRow(s.owner_avatar,s.owner_tag,s.user_id,s.owner_is_registered)+
-                    '<div class="shop-meta">🛍️ '+s.product_count+' products'+(s.contact_phone?' · 📞 '+escHtml(s.contact_phone):'')+'</div>'+
+                    '<div class="shop-meta"><span class="ico ico-shops"></span>'+s.product_count+' products'+(s.contact_phone?' · <span class="ico ico-phone"></span>'+escHtml(s.contact_phone):'')+'</div>'+
                 '</div>'+
                 '<div style="display:flex;flex-direction:column;gap:6px;">'+
                     '<button class="shop-btn" onclick="openShop(\''+s.id+'\')">View</button>'+
-                    (s.is_owner?'<button class="shop-btn" onclick="editShop(\''+s.id+'\')" style="background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);">Edit</button>':'')+
+                    (s.is_owner?'<button class="shop-btn" onclick="editShop(\''+s.id+'\')" style="background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);"><span class="ico ico-edit"></span>Edit</button>':'')+
                 '</div>'+
             '</div>';
         }).join('');
@@ -404,7 +413,7 @@ function saveShop(){
     var method = editingShopId ? 'PUT' : 'POST';
     var url = editingShopId ? API_BASE+'/shops/'+editingShopId : API_BASE+'/shops';
     fetch(url,{method:method,body:fd}).then(r=>r.json()).then(res=>{
-        if(res.success){document.getElementById('shopModal').classList.remove('active');showToast(editingShopId?'Shop updated':'Shop created! 🛍️');editingShopId=null;if(activeShopId)openShop(activeShopId);loadShops(currentTab);}
+        if(res.success){document.getElementById('shopModal').classList.remove('active');showToast(editingShopId?'Shop updated':'Shop created!');editingShopId=null;if(activeShopId)openShop(activeShopId);loadShops(currentTab);}
         else showToast(res.error||'Failed');
     });
 }
@@ -421,9 +430,9 @@ function openShop(id, openProductId){
 function renderShopDetail(){
     var s=activeShop; var av=s.avatar?'<img src="'+s.avatar+'">':escHtml((s.name||'?')[0].toUpperCase());
     var contact='';
-    if(s.contact_email) contact+='<div>📧 <a href="mailto:'+escHtml(s.contact_email)+'">'+escHtml(s.contact_email)+'</a></div>';
-    if(s.contact_phone) contact+='<div>📞 <a href="tel:'+escHtml(s.contact_phone)+'">'+escHtml(s.contact_phone)+'</a></div>';
-    if(s.contact_address) contact+='<div>📍 '+escHtml(s.contact_address)+'</div>';
+    if(s.contact_email) contact+='<div><span class="ico ico-mail"></span><a href="mailto:'+escHtml(s.contact_email)+'">'+escHtml(s.contact_email)+'</a></div>';
+    if(s.contact_phone) contact+='<div><span class="ico ico-phone"></span><a href="tel:'+escHtml(s.contact_phone)+'">'+escHtml(s.contact_phone)+'</a></div>';
+    if(s.contact_address) contact+='<div><span class="ico ico-sitemap"></span>'+escHtml(s.contact_address)+'</div>';
     var html='<button class="back-btn" onclick="closeShop()">← All Shops</button>'+
         '<div class="shop-header">'+
             '<div class="shop-avatar">'+av+'</div>'+
@@ -433,8 +442,8 @@ function renderShopDetail(){
             (contact?'<div class="contact-box">'+contact+'</div>':'')+
             ownerRow(s.owner_avatar,s.owner_tag,s.user_id,s.owner_is_registered)+
             '<div class="actions">'+
-                (s.is_owner?'<button class="shop-btn" onclick="editShop(\''+s.id+'\')" style="background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);">✏️ Edit Shop</button><button class="shop-btn" onclick="openAddProduct()">+ Add Product</button>':'<button class="shop-btn" onclick="openContactSeller(\''+s.user_id+'\')">💬 Contact Seller</button>')+
-                '<button class="shop-btn" onclick="copyShopLink()">🔗 Share</button>'+
+                (s.is_owner?'<button class="shop-btn" onclick="editShop(\''+s.id+'\')" style="background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);"><span class="ico ico-edit"></span>Edit Shop</button><button class="shop-btn" onclick="openAddProduct()">+ Add Product</button>':'<button class="shop-btn" onclick="openContactSeller(\''+s.user_id+'\')"><span class="ico ico-comment"></span>Contact Seller</button>')+
+                '<button class="shop-btn" onclick="copyShopLink()"><span class="ico ico-share"></span>Share</button>'+
             '</div>'+
         '</div>'+
         '<div class="search-bar" style="padding:0 0 8px;">'+
@@ -483,7 +492,7 @@ function openProductModal(productId){
         '<p style="margin:10px 0;font-size:0.85rem;line-height:1.4;">'+escHtml(p.description||'')+'</p>'+
         ownerRow(activeShop.owner_avatar,activeShop.owner_tag,activeShop.user_id,activeShop.owner_is_registered);
     document.getElementById('productModalBody').innerHTML=body;
-    document.getElementById('productContactBtn').style.display = activeShop.is_owner ? 'none' : 'block';
+    document.getElementById('productContactBtn').style.display = activeShop.is_owner ? 'none' : 'flex';
     document.getElementById('productModalOverlay').classList.add('active');
 }
 function closeProductModal(){ document.getElementById('productModalOverlay').classList.remove('active'); activeProduct=null; }
@@ -501,7 +510,7 @@ function addProduct(){
     fd.append('city',document.getElementById('prodCity').value.trim());
     for(var i=0;i<files.length;i++) fd.append('images',files[i]);
     fetch(API_BASE+'/shops/'+activeShopId+'/products',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
-        if(res.success){document.getElementById('addProductModal').classList.remove('active');document.getElementById('prodTitle').value='';document.getElementById('prodDesc').value='';document.getElementById('prodPrice').value='';document.getElementById('prodCountry').value='';document.getElementById('prodCity').value='';document.getElementById('prodImages').value='';openShop(activeShopId);showToast('Product added! 🛍️');}
+        if(res.success){document.getElementById('addProductModal').classList.remove('active');document.getElementById('prodTitle').value='';document.getElementById('prodDesc').value='';document.getElementById('prodPrice').value='';document.getElementById('prodCountry').value='';document.getElementById('prodCity').value='';document.getElementById('prodImages').value='';openShop(activeShopId);showToast('Product added!');}
         else showToast(res.error||'Failed');
     });
 }
@@ -512,7 +521,7 @@ function openContactSeller(sellerId, productTitle){
 function sendContactMessage(){
     var text=document.getElementById('contactMessage').value.trim(); if(!text){showToast('Write a message');return;} if(!contactSellerId) return;
     fetch(API_BASE+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderId:currentUser.id,receiverId:contactSellerId,text:text})}).then(r=>r.json()).then(res=>{
-        if(res.success){document.getElementById('contactModal').classList.remove('active');closeProductModal();showToast('Message sent! 💬');}
+        if(res.success){document.getElementById('contactModal').classList.remove('active');closeProductModal();showToast('Message sent!');}
         else showToast(res.error||'Failed');
     });
 }
