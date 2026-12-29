@@ -38,6 +38,15 @@
         @keyframes spin { to { transform: rotate(360deg); } }
         .forgot-link { color: #ADD8E6; font-size: 0.75rem; text-decoration: none; display: block; margin-top: 8px; background: none; border: none; cursor: pointer; font-family: inherit; }
 
+        /* Divider + Google button */
+        .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: #999; font-size: 0.75rem; }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.15); }
+        .btn-google { width: 100%; padding: 0.8rem; border: none; border-radius: 50px; background: #fff; color: #1f1f1f; font-size: 0.95rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: inherit; transition: background 0.2s; }
+        .btn-google:hover { background: #f1f1f1; }
+        .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-google svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .btn-google .loading-spinner { margin: 0; width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.15); border-top-color: #000; }
+
         /* Forgot password modal */
         .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
         .modal-overlay.active { display: flex; }
@@ -73,6 +82,18 @@
             <p class="error-msg" id="loginError">Invalid tag name or password</p>
             <button class="btn-login" id="btnLogin"><span id="loginText">Sign In</span><div class="loading-spinner" id="loginSpinner"></div></button>
             <button class="forgot-link" id="forgotLink" type="button">Forgot password?</button>
+
+            <div class="divider"><span>or</span></div>
+            <button class="btn-google" id="btnGoogle" type="button">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                <span id="googleText">Continue with Google</span>
+                <div class="loading-spinner" id="googleSpinner"></div>
+            </button>
         </div>
         <p class="register-link">Don't have an account? <a href="register.html">Create one</a></p>
         <p class="register-link"><a href="index.html">← Continue without account</a></p>
@@ -225,6 +246,109 @@
             btn.disabled = false; btn.textContent = 'Send Request';
         });
     </script>
+
+    <!-- Firebase Google Sign-In -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBo6NSof0aaUwQ0iEpPoNVnh3SRn6AFBg",
+            authDomain: "muse-social.firebaseapp.com",
+            projectId: "muse-social",
+            storageBucket: "muse-social.firebasestorage.app",
+            messagingSenderId: "812099774731",
+            appId: "1:812099774731:web:65df9a6688348b0eaada0e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
+
+        const API_BASE = "/api";
+
+        const googleBtn = document.getElementById("btnGoogle");
+        const googleText = document.getElementById("googleText");
+        const googleSpinner = document.getElementById("googleSpinner");
+        const loginError = document.getElementById("loginError");
+
+        function setGoogleLoading(loading) {
+            googleBtn.disabled = loading;
+            googleText.style.display = loading ? "none" : "inline";
+            googleSpinner.style.display = loading ? "block" : "none";
+        }
+
+        function showGoogleError(msg) {
+            loginError.textContent = msg;
+            loginError.style.display = "block";
+        }
+
+        async function exchangeFirebaseToken(firebaseUser) {
+            const idToken = await firebaseUser.getIdToken();
+            const res = await fetch(API_BASE + "/auth/firebase", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ idToken })
+            });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error || "Sign-in failed");
+            localStorage.setItem("muse_user", JSON.stringify(data.user));
+            window.location.href = "centre.html";
+        }
+
+        googleBtn.addEventListener("click", async () => {
+            loginError.style.display = "none";
+            setGoogleLoading(true);
+
+            try {
+                const result = await signInWithPopup(auth, googleProvider);
+                await exchangeFirebaseToken(result.user);
+            } catch (err) {
+                const code = err && err.code;
+
+                // Fallback to redirect if popups are blocked/unsupported
+                if (
+                    code === "auth/popup-blocked" ||
+                    code === "auth/operation-not-supported-in-this-environment" ||
+                    code === "auth/cancelled-popup-request"
+                ) {
+                    try {
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (e2) {
+                        showGoogleError(e2.message || "Google sign-in failed");
+                    }
+                } else if (code === "auth/popup-closed-by-user") {
+                    // User closed popup — no error needed
+                } else {
+                    showGoogleError((err && err.message) || "Google sign-in failed");
+                }
+            }
+
+            setGoogleLoading(false);
+        });
+
+        // Handle return from redirect-based sign-in
+        getRedirectResult(auth).then(async (result) => {
+            if (result && result.user) {
+                setGoogleLoading(true);
+                try {
+                    await exchangeFirebaseToken(result.user);
+                } catch (e) {
+                    showGoogleError(e.message || "Google sign-in failed");
+                    setGoogleLoading(false);
+                }
+            }
+        }).catch(() => {});
+    </script>
+
     <script src="i18n.js"></script>
 </body>
 </html>
