@@ -238,7 +238,12 @@
             var btn=document.getElementById('btnRegister'), text=document.getElementById('regText'), spinner=document.getElementById('regSpinner');
             btn.disabled=true; text.style.display='none'; spinner.style.display='block';
             try {
-                var response=await fetch(API_BASE+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tagName:tagName,email:email,phone:phone,dob:dob,password:password,memorableWord:memorableWord,country:country,countryFlag:countryFlag})});
+               var response=await fetch(API_BASE+'/register',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    credentials:'include',
+    body:JSON.stringify({tagName:tagName,email:email,phone:phone,dob:dob,password:password,memorableWord:memorableWord,country:country,countryFlag:countryFlag})
+});
                 var data=await response.json();
                 if(data.success){ successEl.style.display='block'; localStorage.setItem('muse_user', JSON.stringify(data.user)); setTimeout(function(){ window.location.href='centre.html'; },1000); }
                 else { errorEl.textContent=data.error||'Registration failed'; errorEl.style.display='block'; }
@@ -293,10 +298,11 @@
         async function exchangeFirebaseToken(firebaseUser) {
             const idToken = await firebaseUser.getIdToken();
             const res = await fetch(API_BASE + "/auth/firebase", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ idToken })
-            });
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ idToken })
+});
             const data = await res.json();
             if (!data.success) throw new Error(data.error || "Sign-in failed");
             localStorage.setItem("muse_user", JSON.stringify(data.user));
