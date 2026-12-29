@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.muse_social.twa",
+    "sha256_cert_fingerprints": ["88:3B:4D:F9:BA:3A:47:FC:48:87:05:E0:ED:FF:A7:E1:40:58:07:79:29:63:33:2C:B2:30:27:6E:89:8F:3D:6E"]
+  }
+}]
