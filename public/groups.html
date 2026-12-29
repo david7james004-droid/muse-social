@@ -17,85 +17,93 @@
         .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
         .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
         .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));}
-                   /* ---------- SVG icon system ---------- */
-.ico {
-    display: inline-block;
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: middle;
-    flex-shrink: 0;
-    background-color: currentColor;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-}
 
-.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
-.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
-.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
-.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
-.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
-.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
-.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
-.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
-.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
-.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
-.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
-.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
-.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
-.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
-.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
-.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
-.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
-.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
-.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
-.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
-.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
-.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
-.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
-.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
-.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
-.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
-.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
-.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
-.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
-.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
-.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
-.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
-.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
-.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
-.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
-.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
-.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
-.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
-.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
-.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
-.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
-.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
-.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
-.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
-.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
-.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
-.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
-.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
-.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
-.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
-.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
-.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
-.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
-.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
-.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
-.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* ---------- SVG icon system ---------- */
+        .ico {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: middle;
+            flex-shrink: 0;
+            background-color: currentColor;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+        }
+
+        .ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+        .ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+        .ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+        .ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+        .ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+        .ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+        .ico-bookmarks     { -webkit-mask-image: url(bookmarks.svg);     mask-image: url(bookmarks.svg); }
+        .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+        .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+        .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+        .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+        .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+        .ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+        .ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+        .ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+        .ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+        .ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+        .ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+        .ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+        .ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+        .ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+        .ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+        .ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+        .ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+        .ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+        .ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+        .ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+        .ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+        .ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+        .ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+        .ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+        .ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+        .ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+        .ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+        .ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+        .ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+        .ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+        .ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+        .ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+        .ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+        .ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+        .ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+        .ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+        .ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+        .ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+        .ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+        .ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+        .ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+        .ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+        .ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+        .ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+        .ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+        .ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+        .ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+        .ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+
         /* size tuning per context */
-.nav-icon .ico      { width: 22px; height: 22px; }
-.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
-.footer-path-icon .ico { width: 26px; height: 26px; }
-.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
-.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
-.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .nav-icon .ico      { width: 22px; height: 22px; }
+        .footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+        .footer-path-icon .ico { width: 26px; height: 26px; }
+        .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+        .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+        .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .group-btn .ico, .privacy-badge .ico, .group-meta .ico { width: 12px; height: 12px; margin-right: 2px; vertical-align: -2px; }
+        .group-cover .ico { width: 2rem; height: 2rem; color: #000; }
+        .chat-attach-btn .ico { width: 18px; height: 18px; }
+        .chat-media-preview .ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
+        .modal-box h3 .ico { width: 20px; height: 20px; margin-right: 6px; vertical-align: -3px; }
+
         .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
         .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
         .dropdown-menu li a:hover{background:var(--accent);color:#000;}
@@ -113,7 +121,6 @@
         .group-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
         .group-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
         .group-cover img{width:100%;height:100%;object-fit:cover;}
-        .group-cover span{font-size:1.8rem;}
         .group-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
         .group-name{font-weight:700;color:#fff;font-size:0.85rem;cursor:pointer;line-height:1.2;}
         .privacy-badge{font-size:0.6rem;padding:1px 6px;border-radius:8px;margin-left:4px;}
@@ -149,7 +156,7 @@
         .msg-media img,.msg-media video{max-width:220px;max-height:220px;border-radius:8px;margin-top:4px;display:block;}
         .chat-input-bar{display:flex;gap:8px;padding:10px 12px;background:var(--bg-dark);border-top:1px solid rgba(255,255,255,0.1);align-items:center;}
         .chat-input{flex:1;padding:10px 14px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:25px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;}
-        .chat-attach-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid #555;color:#fff;cursor:pointer;font-size:1rem;}
+        .chat-attach-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid #555;color:#fff;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
         .chat-send-btn{padding:10px 18px;background:var(--accent);color:#000;border:none;border-radius:25px;font-weight:600;cursor:pointer;font-family:inherit;}
         .chat-media-preview{display:none;padding:6px 12px;background:rgba(0,0,0,0.3);font-size:0.75rem;color:var(--accent);}
         .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
@@ -207,10 +214,11 @@
                 <li><a href="terms.html"><span class="ico ico-terms"></span>Terms of Service</a></li>
                 <li><a href="privacy.html"><span class="ico ico-privacy"></span>Privacy Policy</a></li>
                 <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
+            </ul>
         </div>
        <div class="nav-center"><h1 class="page-title">Groups</h1></div>
         <div class="nav-right">
-            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"</span></a>
+            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"></span></a>
              <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
         </div>
     </header>
@@ -223,8 +231,8 @@
         <input type="text" id="groupSearch" placeholder="Search groups or owners...">
         <select id="groupPrivacyFilter">
             <option value="">All Privacy</option>
-            <option value="public">🌍 Public</option>
-            <option value="private">🔒 Private</option>
+            <option value="public">Public</option>
+            <option value="private">Private</option>
         </select>
     </div>
     <div id="mineActionBar"><button class="btn-save" id="newGroupBtn" style="width:100%;">+ Create New Group</button></div>
@@ -234,16 +242,16 @@
 <div class="chat-view" id="chatView">
     <div class="chat-header">
         <button class="chat-back-btn" id="chatBackBtn">←</button>
-        <div class="group-cover" style="width:38px;height:38px;border-radius:50%;" id="chatGroupIcon">👥</div>
+        <div class="group-cover" style="width:38px;height:38px;border-radius:50%;" id="chatGroupIcon"><span class="ico ico-friends"></span></div>
         <div style="flex:1;cursor:pointer;" onclick="openMembersModal()"><span style="color:var(--accent);font-weight:600;" id="chatGroupName">Group</span><br><span style="font-size:0.65rem;color:var(--text-muted);text-decoration:underline;" id="chatMembersCount">0 members ▾</span></div>
-        <button class="group-btn btn-share" id="shareGroupBtn">🔗</button>
+        <button class="group-btn btn-share" id="shareGroupBtn"><span class="ico ico-share"></span></button>
         <button class="group-btn btn-delete" id="leaveGroupBtn">Leave</button>
     </div>
     <div class="chat-msgs" id="chatMessages"></div>
     <div class="chat-media-preview" id="chatMediaPreview"></div>
     <div class="chat-input-bar">
         <input type="file" id="chatMediaInput" accept="image/*,video/*" style="display:none;">
-        <button class="chat-attach-btn" id="chatAttachBtn">📎</button>
+        <button class="chat-attach-btn" id="chatAttachBtn"><span class="ico ico-attach"></span></button>
         <input class="chat-input" id="chatInput" placeholder="Type a message..." maxlength="500">
         <button class="chat-send-btn" id="chatSendBtn">Send</button>
     </div>
@@ -254,7 +262,7 @@
         <h3>Create Group</h3>
         <div class="input-group"><label>Name</label><input type="text" id="newGroupName" maxlength="60"></div>
         <div class="input-group"><label>Description</label><textarea id="newGroupDesc" rows="2" maxlength="200"></textarea></div>
-        <div class="input-group"><label>Privacy</label><select id="newGroupPrivacy"><option value="public">🌍 Public — anyone can join</option><option value="private">🔒 Private — request to join</option></select></div>
+        <div class="input-group"><label>Privacy</label><select id="newGroupPrivacy"><option value="public">Public — anyone can join</option><option value="private">Private — request to join</option></select></div>
         <div class="input-group"><label>Group Image</label><input type="file" id="newGroupImage" accept="image/*"></div>
         <div class="modal-buttons"><button class="btn-cancel" id="createGroupCancel">Cancel</button><button class="btn-save" id="createGroupSubmit">Create</button></div>
     </div>
@@ -270,7 +278,7 @@
 
 <div class="modal-overlay" id="membersModal">
     <div class="modal-box">
-        <h3>👥 Group Members</h3>
+        <h3><span class="ico ico-friends"></span>Group Members</h3>
         <div id="membersList" style="max-height:60vh;overflow-y:auto;"></div>
         <div class="modal-buttons"><button class="btn-save" id="membersCloseBtn">Close</button></div>
     </div>
@@ -317,7 +325,7 @@ function setupUI(){
     document.getElementById('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter')sendGroupMsg(); });
     document.getElementById('chatAttachBtn').addEventListener('click', ()=>document.getElementById('chatMediaInput').click());
     document.getElementById('chatMediaInput').addEventListener('change', function(){
-        if(this.files&&this.files[0]){ chatMediaFile=this.files[0]; var p=document.getElementById('chatMediaPreview'); p.style.display='block'; p.textContent='📎 '+chatMediaFile.name+' (tap 📎 again to replace)'; }
+        if(this.files&&this.files[0]){ chatMediaFile=this.files[0]; var p=document.getElementById('chatMediaPreview'); p.style.display='block'; p.innerHTML='<span class="ico ico-attach"></span>'+chatMediaFile.name+' (tap attach again to replace)'; }
     });
     document.getElementById('leaveGroupBtn').addEventListener('click', leaveGroup);
     document.getElementById('shareGroupBtn').addEventListener('click', ()=>{ if(activeGroupId) shareGroupLink(activeGroupId); });
@@ -348,17 +356,17 @@ function renderGroups(){
     var c=document.getElementById('groupsList');
     if(!list.length){ c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No groups found.</div>'; return; }
     c.innerHTML=list.map(function(g){
-        var cover=g.image?'<img src="'+g.image+'">':'<span>👥</span>';
-        var pb=g.privacy==='private'?'<span class="privacy-badge privacy-private">🔒</span>':'<span class="privacy-badge privacy-public">🌍</span>';
+        var cover=g.image?'<img src="'+g.image+'">':'<span class="ico ico-friends"></span>';
+        var pb=g.privacy==='private'?'<span class="privacy-badge privacy-private"><span class="ico ico-lock"></span></span>':'<span class="privacy-badge privacy-public"><span class="ico ico-all-post"></span></span>';
         var acts='';
         if(g.is_member) acts+='<button class="group-btn btn-open" onclick="openGroupChat(\''+g.id+'\')">Open</button>';
         else if(g.privacy==='public') acts+='<button class="group-btn btn-join" onclick="joinGroup(\''+g.id+'\')">Join</button>';
         else if(g.is_pending) acts+='<button class="group-btn btn-pending" disabled>Requested</button>';
         else acts+='<button class="group-btn btn-request" onclick="joinGroup(\''+g.id+'\')">Request</button>';
-        acts+='<button class="group-btn btn-share" onclick="shareGroupLink(\''+g.id+'\')">🔗</button>';
+        acts+='<button class="group-btn btn-share" onclick="shareGroupLink(\''+g.id+'\')"><span class="ico ico-share"></span></button>';
         if(g.is_creator){
             if(g.pending_count>0) acts+='<button class="group-btn btn-request" onclick="openRequests(\''+g.id+'\')">Req ('+g.pending_count+')</button>';
-            acts+='<button class="group-btn btn-delete" onclick="deleteGroup(\''+g.id+'\')">🗑️</button>';
+            acts+='<button class="group-btn btn-delete" onclick="deleteGroup(\''+g.id+'\')"><span class="ico ico-delete"></span></button>';
         }
         return '<div class="group-card">'+
             '<div class="group-cover" onclick="openGroupChat(\''+g.id+'\')">'+cover+'</div>'+
@@ -366,7 +374,7 @@ function renderGroups(){
                 '<div class="group-name" onclick="openGroupChat(\''+g.id+'\')">'+escHtml(g.name)+pb+'</div>'+
                 '<div class="group-desc">'+escHtml(g.description||'')+'</div>'+
                 ownerRow('', g.creator_name, g.creator_id, g.creator_is_registered)+
-                '<div class="group-meta">👥 '+g.member_count+' members</div>'+
+                '<div class="group-meta"><span class="ico ico-friends"></span>'+g.member_count+' members</div>'+
                 '<div class="group-actions">'+acts+'</div>'+
             '</div>'+
         '</div>';
@@ -413,7 +421,7 @@ function openRequests(id){
     requestsGroupId=id; var g=groupsMap[id]; var list=document.getElementById('requestsList');
     var reqs=g&&g.join_requests?g.join_requests:[];
     if(!reqs.length) list.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:20px;">No pending requests</div>';
-    else list.innerHTML=reqs.map(r=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid rgba(255,255,255,0.05);"><span style="color:var(--accent);cursor:pointer;" onclick="window.location.href=\'profile.html?user='+encodeURIComponent(r.user_id)+'\'">@'+escHtml(r.tag_name)+'</span><span><button class="group-btn btn-join" onclick="respondRequest(\''+id+'\',\''+r.user_id+'\',\'accept\')">✓</button> <button class="group-btn btn-delete" onclick="respondRequest(\''+id+'\',\''+r.user_id+'\',\'reject\')">✕</button></span></div>').join('');
+    else list.innerHTML=reqs.map(r=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid rgba(255,255,255,0.05);"><span style="color:var(--accent);cursor:pointer;" onclick="window.location.href=\'profile.html?user='+encodeURIComponent(r.user_id)+'\'">@'+escHtml(r.tag_name)+'</span><span><button class="group-btn btn-join" onclick="respondRequest(\''+id+'\',\''+r.user_id+'\',\'accept\')"><span class="ico ico-edit"></span></button> <button class="group-btn btn-delete" onclick="respondRequest(\''+id+'\',\''+r.user_id+'\',\'reject\')"><span class="ico ico-delete"></span></button></span></div>').join('');
     document.getElementById('requestsModal').classList.add('active');
 }
 function respondRequest(gid, rid, action){
@@ -445,7 +453,7 @@ function openGroupChat(id){
     document.getElementById('chatGroupName').textContent=g.name;
     document.getElementById('chatMembersCount').textContent=g.member_count+' members ▾';
     var icon=document.getElementById('chatGroupIcon');
-    icon.innerHTML=g.image?'<img src="'+g.image+'" style="width:100%;height:100%;object-fit:cover;">':'👥';
+    icon.innerHTML=g.image?'<img src="'+g.image+'" style="width:100%;height:100%;object-fit:cover;">':'<span class="ico ico-friends"></span>';
     document.getElementById('leaveGroupBtn').style.display=(g.is_member&&!g.is_creator)?'inline-block':'none';
     loadGroupMessages();
     clearInterval(groupsRefresh); groupsRefresh=setInterval(loadGroupMessages,3000);
