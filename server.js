@@ -173,7 +173,22 @@ async function connectDB() {
 const uploadDirs = ['public/uploads','public/uploads/images','public/uploads/videos','public/uploads/avatars','public/uploads/stories','public/uploads/messages'];
 uploadDirs.forEach(dir => { if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true }); });
 
-app.use(cors());
+app.use(cors({
+    origin: function(origin, cb) {
+        // allow same-origin (no origin header), localhost, and your prod domains
+        const allowed = [
+            'https://muse-social.app',
+            'https://muse-social.web.app',
+            'https://muse-social.firebaseapp.com',
+            'https://muse-social.onrender.com',
+            'http://localhost:3000',
+            'http://localhost:5500'
+        ];
+        if (!origin || allowed.includes(origin)) return cb(null, true);
+        return cb(null, false);
+    },
+    credentials: true
+}));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static('public'));
 
