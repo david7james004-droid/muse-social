@@ -6,10 +6,40 @@ const { v4: uuidv4 } = require('uuid');
 const path = require('path');
 const fs = require('fs');
 const { MongoClient } = require('mongodb');
+const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// ==================== CLOUDINARY CONFIG ====================
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true
+});
+
+const MODERATION_WEBHOOK_URL = process.env.MODERATION_WEBHOOK_URL || 'https://muse-social.app/api/webhook/moderation';
+const UPLOAD_PRESET = 'moderated uploads';
+
+function uploadToCloudinary(fileBuffer, folder) {
+    return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+            {
+                upload_preset: UPLOAD_PRESET,
+                folder: folder,
+                resource_type: 'auto',
+                notification_url: MODERATION_WEBHOOK_URL
+            },
+            (error, result) => {
+                if (error) return reject(error);
+                resolve(result);
+            }
+        );
+        stream.end(fileBuffer);
+    });
+}
 
 const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://museadmin:9753124680musesocial1@muse-social-db.lnhptcr.mongodb.net/?appName=muse-social-db';
 const DB_NAME = 'muse-social';
@@ -25,12 +55,62 @@ uploadDirs.forEach(dir => { if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursi
 
 app.use(cors()); app.use(express.json()); app.use(express.static('public'));
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => { let subdir = 'images'; if (file.fieldname === 'video') subdir = 'videos'; if (file.fieldname === 'avatar') subdir = 'avatars'; if (file.fieldname === 'story') subdir = 'stories'; cb(null, path.join(__dirname, 'public/uploads', subdir)); },
-    filename: (req, file, cb) => { cb(null, uuidv4() + path.extname(file.originalname)); }
-});
+// Use memoryStorage so files are sent straight to Cloudinary (works reliably on Render free tier)
+const storage = multer.memoryStorage();
 const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 function col(name) { return db ? db.collection(name) : null; }
+
+// ==================== CLOUDINARY MODERATION WEBHOOK ====================
+app.post('/api/webhook/moderation', async (req, res) => {
+    try {
+        const { public_id, moderation, notification_type } = req.body;
+        console.log('🔔 Cloudinary moderation webhook:', notification_type, public_id);
+
+        if (notification_type === 'moderation' && moderation && moderation.length > 0) {
+            const status = moderation[0].status; // "approved" or "rejected"
+            console.log(`Moderation for ${public_id}: ${status}`);
+
+            if (status === 'rejected') {
+                console.log(`🚫 Explicit content rejected! Removing ${public_id}...`);
+
+                // 1. Delete from Cloudinary
+                try {
+                    await cloudinary.uploader.destroy(public_id, { resource_type: 'image', invalidate: true });
+                } catch (e1) {
+                    try { await cloudinary.uploader.destroy(public_id, { resource_type: 'video', invalidate: true }); } catch (e2) {}
+                }
+
+                // 2. Remove / clean up references in MongoDB
+                if (db) {
+                    // Delete posts containing this public_id
+                    const badPosts = await col('posts').find({ media: { $regex: public_id, $options: 'i' } }).toArray();
+                    for (const p of badPosts) {
+                        await col('posts').deleteOne({ id: p.id });
+                        await col('likes').deleteMany({ post_id: p.id });
+                        await col('comments').deleteMany({ post_id: p.id });
+                        await col('bookmarks').deleteMany({ post_id: p.id });
+                    }
+
+                    // Delete messages containing this media
+                    await col('messages').deleteMany({ media: { $regex: public_id, $options: 'i' } });
+
+                    // Delete stories containing this media
+                    await col('stories').deleteMany({ media: { $regex: public_id, $options: 'i' } });
+
+                    // Clear avatar if matched
+                    await col('users').updateMany(
+                        { avatar: { $regex: public_id, $options: 'i' } },
+                        { $set: { avatar: '' } }
+                    );
+                }
+            }
+        }
+        res.sendStatus(200);
+    } catch (err) {
+        console.error('Webhook error:', err.message);
+        res.sendStatus(200);
+    }
+});
 
 // ==================== AUTO REGISTER ====================
 app.post('/api/auto-register', async (req, res) => {
@@ -53,7 +133,33 @@ app.get('/api/posts', async (req, res) => {
 });
 
 app.post('/api/posts', upload.fields([{ name: 'image', maxCount: 4 }, { name: 'video', maxCount: 1 }]), async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, text, visibility, slideshow } = req.body; if (!userId) return res.json({ success: false, error: 'User ID required' }); let media = '', mediaType = ''; if (req.files) { if (req.files.image && req.files.image.length > 0) { media = req.files.image.map(f => '/uploads/images/' + f.filename).join(','); mediaType = 'image'; } if (req.files.video && req.files.video.length > 0) { media = '/uploads/videos/' + req.files.video[0].filename; mediaType = 'video'; } } const post = { id: uuidv4(), user_id: userId, text: text || '', media, media_type: mediaType, visibility: visibility || 'friends', slideshow: slideshow === 'true' || slideshow === true, created_at: new Date().toISOString(), likes_count: 0, comments_count: 0, shares_count: 0 }; await col('posts').insertOne(post); await col('users').updateOne({ id: userId }, { $inc: { muse_coins: 5 } }); const u = await col('users').findOne({ id: userId }); res.json({ success: true, post: { ...post, tag_name: u ? u.tag_name : 'unknown', avatar: u ? u.avatar || '' : '', country_flag: u ? u.country_flag || '' : '' } }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, text, visibility, slideshow } = req.body;
+        if (!userId) return res.json({ success: false, error: 'User ID required' });
+        let media = '', mediaType = '';
+        if (req.files) {
+            if (req.files.image && req.files.image.length > 0) {
+                const urls = [];
+                for (const f of req.files.image) {
+                    const result = await uploadToCloudinary(f.buffer, 'muse-social/images');
+                    urls.push(result.secure_url);
+                }
+                media = urls.join(',');
+                mediaType = 'image';
+            }
+            if (req.files.video && req.files.video.length > 0) {
+                const result = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/videos');
+                media = result.secure_url;
+                mediaType = 'video';
+            }
+        }
+        const post = { id: uuidv4(), user_id: userId, text: text || '', media, media_type: mediaType, visibility: visibility || 'friends', slideshow: slideshow === 'true' || slideshow === true, created_at: new Date().toISOString(), likes_count: 0, comments_count: 0, shares_count: 0 };
+        await col('posts').insertOne(post);
+        await col('users').updateOne({ id: userId }, { $inc: { muse_coins: 5 } });
+        const u = await col('users').findOne({ id: userId });
+        res.json({ success: true, post: { ...post, tag_name: u ? u.tag_name : 'unknown', avatar: u ? u.avatar || '' : '', country_flag: u ? u.country_flag || '' : '' } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.post('/api/posts/delete', async (req, res) => {
@@ -92,7 +198,26 @@ app.get('/api/messages/:userId/:friendId', async (req, res) => {
 });
 
 app.post('/api/messages', upload.fields([{ name: 'image', maxCount: 1 }, { name: 'video', maxCount: 1 }]), async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { senderId, receiverId, text } = req.body; let media = '', mediaType = ''; if (req.files) { if (req.files.image && req.files.image.length > 0) { media = '/uploads/images/' + req.files.image[0].filename; mediaType = 'image'; } if (req.files.video && req.files.video.length > 0) { media = '/uploads/videos/' + req.files.video[0].filename; mediaType = 'video'; } } const msg = { id: uuidv4(), sender_id: senderId, receiver_id: receiverId, text: text || '', media, media_type: mediaType, is_read: false, created_at: new Date().toISOString() }; await col('messages').insertOne(msg); res.json({ success: true, message: msg }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { senderId, receiverId, text } = req.body;
+        let media = '', mediaType = '';
+        if (req.files) {
+            if (req.files.image && req.files.image.length > 0) {
+                const result = await uploadToCloudinary(req.files.image[0].buffer, 'muse-social/messages');
+                media = result.secure_url;
+                mediaType = 'image';
+            }
+            if (req.files.video && req.files.video.length > 0) {
+                const result = await uploadToCloudinary(req.files.video[0].buffer, 'muse-social/messages');
+                media = result.secure_url;
+                mediaType = 'video';
+            }
+        }
+        const msg = { id: uuidv4(), sender_id: senderId, receiver_id: receiverId, text: text || '', media, media_type: mediaType, is_read: false, created_at: new Date().toISOString() };
+        await col('messages').insertOne(msg);
+        res.json({ success: true, message: msg });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.get('/api/conversations/:userId', async (req, res) => {
@@ -113,7 +238,21 @@ app.get('/api/profile/:userId', async (req, res) => {
 });
 
 app.post('/api/profile/update', upload.single('avatar'), async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId, bio, tagName, countryFlag } = req.body; const update = {}; if (req.file) update.avatar = '/uploads/avatars/' + req.file.filename; if (bio !== undefined) update.bio = bio; if (tagName) update.tag_name = tagName; if (countryFlag !== undefined) update.country_flag = countryFlag; await col('users').updateOne({ id: userId }, { $set: update }); const user = await col('users').findOne({ id: userId }); res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, avatar: user.avatar || '', bio: user.bio || '', country_flag: user.country_flag || '', muse_coins: user.muse_coins || 0 } }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        const { userId, bio, tagName, countryFlag } = req.body;
+        const update = {};
+        if (req.file) {
+            const result = await uploadToCloudinary(req.file.buffer, 'muse-social/avatars');
+            update.avatar = result.secure_url;
+        }
+        if (bio !== undefined) update.bio = bio;
+        if (tagName) update.tag_name = tagName;
+        if (countryFlag !== undefined) update.country_flag = countryFlag;
+        await col('users').updateOne({ id: userId }, { $set: update });
+        const user = await col('users').findOne({ id: userId });
+        res.json({ success: true, user: { id: user.id, tag_name: user.tag_name, avatar: user.avatar || '', bio: user.bio || '', country_flag: user.country_flag || '', muse_coins: user.muse_coins || 0 } });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 // ==================== NOTIFICATIONS ====================
@@ -143,7 +282,15 @@ app.post('/api/wallet/send', async (req, res) => {
 });
 
 app.post('/api/stories', upload.single('story'), async (req, res) => {
-    try { if (!db) return res.json({ success: false, error: 'Database not connected' }); const { userId } = req.body; const story = { id: uuidv4(), user_id: userId, media: '/uploads/stories/' + req.file.filename, media_type: 'image', text: '', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 86400000).toISOString() }; await col('stories').insertOne(story); res.json({ success: true, story }); } catch (err) { res.json({ success: false, error: err.message }); }
+    try {
+        if (!db) return res.json({ success: false, error: 'Database not connected' });
+        if (!req.file) return res.json({ success: false, error: 'No story file uploaded' });
+        const { userId } = req.body;
+        const result = await uploadToCloudinary(req.file.buffer, 'muse-social/stories');
+        const story = { id: uuidv4(), user_id: userId, media: result.secure_url, media_type: 'image', text: '', created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 86400000).toISOString() };
+        await col('stories').insertOne(story);
+        res.json({ success: true, story });
+    } catch (err) { res.json({ success: false, error: err.message }); }
 });
 
 app.get('/api/stories/:userId', async (req, res) => {
@@ -244,5 +391,5 @@ app.get('/settings.html', (req, res) => { res.sendFile(path.join(__dirname, 'pub
 app.get('*', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
 // ==================== START SERVER ====================
-async function startServer() { await connectDB(); app.listen(PORT, () => { console.log(''); console.log('🎭  MUSE SOCIAL MEDIA SERVER'); console.log('    Port: ' + PORT + ' | MongoDB Atlas'); console.log(''); }); }
+async function startServer() { await connectDB(); app.listen(PORT, () => { console.log(''); console.log('🎭  MUSE SOCIAL MEDIA SERVER'); console.log('    Port: ' + PORT + ' | MongoDB Atlas | Cloudinary Moderation'); console.log(''); }); }
 startServer();
