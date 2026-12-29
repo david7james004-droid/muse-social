@@ -167,7 +167,7 @@
     </header>
 
     <div class="search-bar"><input type="text" id="bmSearch" placeholder="Search your bookmarks..." oninput="renderBookmarks()"></div>
-    <div class="bookmarks-grid" id="bookmarksList"><div class="empty-state"><div class="empty-state-icon">🔖</div><h3>Loading…</h3></div></div>
+    <div class="bookmarks-grid" id="bookmarksList"><div class="empty-state"><div class="empty-state-icon"><san class="ico ico-bookmarks"></san></div><h3>Loading…</h3></div></div>
 </div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
@@ -201,7 +201,7 @@ function loadBookmarks(){
         allBookmarks = (res.success && res.posts) ? res.posts : [];
         renderBookmarks();
     }).catch(function(){
-        document.getElementById('bookmarksList').innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><h3>Cannot load bookmarks</h3></div>';
+        document.getElementById('bookmarksList').innerHTML = '<div class="empty-state"><div class="empty-state-icon"><span class="ico ico-report"></span></div><h3>Cannot load bookmarks</h3></div>';
     });
 }
 
@@ -211,20 +211,20 @@ function renderBookmarks(){
     if (q) list = list.filter(function(p){ return ((p.text||'')+' '+(p.tag_name||'')).toLowerCase().includes(q); });
     var c = document.getElementById('bookmarksList');
     if (!list.length) {
-        c.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔖</div><h3>No bookmarks yet</h3><p>Tap the 🔖 icon on any post to save it here.</p></div>';
+        c.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><span class="ico ico-bookmarks"></span></div><h3>No bookmarks yet</h3><p>Tap the 🔖 icon on any post to save it here.</p></div>';
         return;
     }
     c.innerHTML = list.map(function(post){
         var files = post.media ? String(post.media).split(',') : [];
         var first = files[0] || '';
-        var cover = first ? '<img src="' + first + '">' : '<span>📝</span>';
+        var cover = first ? '<img src="' + first + '">' : '<span class="ico ico-edit"></span>';
         return '<div class="bookmark-card" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">' +
             '<button class="bookmark-remove" onclick="event.stopPropagation();removeBookmark(\'' + post.id + '\')">✕</button>' +
             '<div class="bookmark-cover">' + cover + '</div>' +
             '<div class="bookmark-body">' +
                 '<div class="bookmark-user">@' + escHtml(post.tag_name || 'unknown') + ' ' + (post.country_flag||'') + '</div>' +
                 (post.text ? '<div class="bookmark-text">' + escHtml(post.text.substring(0, 80)) + '</div>' : '') +
-                '<div class="bookmark-meta">❤️ ' + (post.likes_count||0) + ' · 💬 ' + (post.comments_count||0) + '</div>' +
+                '<div class="bookmark-meta"><span><span class="ico ico-like"></span> ' + (post.likes_count||0) + '</span><span><span class="ico ico-comment"></span>' + (post.comments_count||0) + '</span></div>' +
             '</div>' +
         '</div>';
     }).join('');
