@@ -31,28 +31,63 @@ cloudinary.config({
     secure: true
 });
 
-// ===== FIREBASE ADMIN (Google Sign-In token verification) =====
+// ===== FIREBASE ADMIN (Google Sign-In + Email/Password token verification) =====
 let firebaseAdmin = null;
+
+function parseServiceAccount(raw) {
+    if (!raw) return null;
+    let s = String(raw).trim();
+    // Render/env dashboards sometimes wrap the JSON in extra quotes or store it base64-encoded.
+    if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+        s = s.slice(1, -1).trim();
+    }
+    if (!s.startsWith('{')) {
+        // Try base64 decode (common workaround for multiline JSON in env vars)
+        try {
+            const decoded = Buffer.from(s, 'base64').toString('utf8').trim();
+            if (decoded.startsWith('{')) s = decoded;
+        } catch (e) {}
+    }
+    try {
+        const obj = JSON.parse(s);
+        // Fix escaped newlines in private_key if the key was pasted with literal \n
+        if (obj && typeof obj.private_key === 'string' && obj.private_key.indexOf('\\n') !== -1) {
+            obj.private_key = obj.private_key.replace(/\\n/g, '\n');
+        }
+        return obj;
+    } catch (e) {
+        console.error('❌ FIREBASE_SERVICE_ACCOUNT is not valid JSON:', e.message);
+        return null;
+    }
+}
+
 function initFirebaseAdmin() {
     try {
-        const hasCreds = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64
-            || process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-            || process.env.GOOGLE_APPLICATION_CREDENTIALS;
-        if (!hasCreds) {
+        const admin = require('firebase-admin');
+
+        const rawJson =
+            process.env.FIREBASE_SERVICE_ACCOUNT ||
+            process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
+            (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64
+                ? Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8')
+                : '');
+
+        if (!rawJson && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
             console.warn('⚠️ Firebase Admin credentials not set — Google sign-in endpoint will error.');
             return null;
         }
-        const admin = require('firebase-admin');
+
         if (admin.apps && admin.apps.length) return admin;
+
         let credential;
-        if (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
-            const json = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8');
-            credential = admin.credential.cert(JSON.parse(json));
-        } else if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-            credential = admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON));
+        if (rawJson) {
+            const sa = parseServiceAccount(rawJson);
+            if (!sa) return null;
+            credential = admin.credential.cert(sa);
         } else {
             credential = admin.credential.applicationDefault();
         }
+
         admin.initializeApp({ credential });
         console.log('✅ Firebase Admin initialized');
         return admin;
