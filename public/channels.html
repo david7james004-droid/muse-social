@@ -335,7 +335,7 @@ function loadChannels(tab){
                     '<div class="ch-cat">'+escHtml(ch.category||'General')+'</div>'+
                     '<div class="ch-bio">'+escHtml(ch.bio||'')+'</div>'+
                     ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
-                    '<div class="ch-stats">👥 '+ch.subscriber_count+' · 🎬 '+ch.post_count+'</div>'+
+                    '<div class="ch-stats"><span class="ico ico-friends"></span>'+ch.subscriber_count+' · <span class="ico ico-video"></span>'+ch.post_count+'</div>'+
                     '<div class="ch-actions">'+
                         '<button class="ch-btn btn-view" onclick="openChannel(\''+ch.id+'\')">View</button>'+
                         (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')">Edit</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="toggleSubscribe(\''+ch.id+'\',this)">'+(ch.is_subscribed?'Unsub':'Sub')+'</button>')+
@@ -394,10 +394,10 @@ function loadChannelDetail(id){
                 '<div class="ch-cat" style="margin:4px auto;">'+escHtml(ch.category||'General')+'</div>'+
                 '<div class="bio">'+escHtml(ch.bio||'')+'</div>'+
                 ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
-                '<div class="ch-stats" style="margin-top:6px;">👥 '+ch.subscriber_count+' subscribers · 🎬 '+ch.post_count+' posts</div>'+
+                '<div class="ch-stats" style="margin-top:6px;"><span class="ico ico-friends"></span>'+ch.subscriber_count+' subscribers · <span class="ico ico-vidoe"></span>'+ch.post_count+' posts</div>'+
                 '<div class="actions">'+
-                    (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')">✏️ Edit Channel</button><button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="detailToggleSub()">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
-                    '<button class="ch-btn btn-view" onclick="copyChannelLink()">🔗 Share</button>'+
+                    (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')"><span class="ico ico-edit"></span> Edit Channel</button><button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="detailToggleSub()">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
+                    '<button class="ch-btn btn-view" onclick="copyChannelLink()"><span class="ico ico-share"></span> Share</button>'+
                 '</div>'+
             '</div>'+
             '<div class="search-bar" style="padding:0 0 8px;">'+
@@ -428,9 +428,9 @@ function renderChannelPosts(posts){
             (p.description?'<div class="cpost-desc">'+escHtml(p.description)+'</div>':'')+
             media+
             '<div class="cpost-actions">'+
-                '<span>👁️ '+(p.views_count||0)+' views</span>'+
-                '<button class="cpost-like '+(p.liked?'liked':'')+'" onclick="likeChannelPost(\''+p.id+'\',this)">❤️ '+(p.likes_count||0)+'</button>'+
-                '<button class="report-btn" onclick="reportChannelPost(\''+p.id+'\')">🚩 Report</button>'+
+                '<span><span class="ico ico-views"></span>'+(p.views_count||0)+' views</span>'+
+                '<button class="cpost-like '+(p.liked?'liked':'')+'" onclick="likeChannelPost(\''+p.id+'\',this)"><span class="ico ico-like"></span>'+(p.likes_count||0)+'</button>'+
+                '<button class="report-btn" onclick="reportChannelPost(\''+p.id+'\')"><span class='ico ico-report"></span>Report</button>'+
                 (isOwner?'<button class="delete-btn" onclick="deleteChannelPost(\''+p.id+'\')">🗑️ Delete</button>':'')+
             '</div>'+
         '</div>';
@@ -445,7 +445,7 @@ function watchChannelPost(postId){
 }
 function likeChannelPost(postId,btn){
     fetch(API_BASE+'/channels/posts/'+postId+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
-        if(res.success){var p=activePosts.find(x=>x.id===postId);if(p){p.liked=res.liked;p.likes_count=res.likes_count;}btn.classList.toggle('liked',res.liked);btn.innerHTML='❤️ '+res.likes_count;}
+        if(res.success){var p=activePosts.find(x=>x.id===postId);if(p){p.liked=res.liked;p.likes_count=res.likes_count;}btn.classList.toggle('liked',res.liked);btn.innerHTML='<span class="ico ico-like"></span>'+res.likes_count;}
     });
 }
 function reportChannelPost(postId){
