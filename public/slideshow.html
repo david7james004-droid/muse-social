@@ -14,85 +14,95 @@
         :root { --bg: #000; --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
-                   /* ---------- SVG icon system ---------- */
-.ico {
-    display: inline-block;
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: middle;
-    flex-shrink: 0;
-    background-color: currentColor;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-}
 
-.ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
-.ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
-.ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
-.ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
-.ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
-.ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
-.ico-bookmark     { -webkit-mask-image: url(bookmark.svg);     mask-image: url(bookmark.svg); }
-.ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
-.ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
-.ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
-.ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
-.ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
-.ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
-.ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
-.ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
-.ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
-.ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
-.ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
-.ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
-.ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
-.ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
-.ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
-.ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
-.ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
-.ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
-.ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
-.ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
-.ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
-.ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
-.ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
-.ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
-.ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
-.ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
-.ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
-.ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
-.ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
-.ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
-.ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
-.ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
-.ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
-.ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
-.ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
-.ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
-.ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
-.ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
-.ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
-.ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
-.ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
-.ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
-.ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
-.ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
-.ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
-.ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
-.ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
-.ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
-.ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+        /* ---------- SVG icon system ---------- */
+        .ico {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: middle;
+            flex-shrink: 0;
+            background-color: currentColor;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+        }
+
+        .ico-access     { -webkit-mask-image: url(access.svg);     mask-image: url(access.svg); }
+        .ico-admin     { -webkit-mask-image: url(admin.svg);     mask-image: url(admin.svg); }
+        .ico-all-post     { -webkit-mask-image: url(all-post.svg);     mask-image: url(all-post.svg); }
+        .ico-angle-down     { -webkit-mask-image: url(angle-down.svg);     mask-image: url(angle-down.svg); }
+        .ico-angle-up     { -webkit-mask-image: url(angle-up.svg);     mask-image: url(angle-up.svg); }
+        .ico-attach     { -webkit-mask-image: url(attach.svg);     mask-image: url(attach.svg); }
+        .ico-bookmarks     { -webkit-mask-image: url(bookmarks.svg);     mask-image: url(bookmarks.svg); }
+        .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
+        .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
+        .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
+        .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
+        .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
+        .ico-events     { -webkit-mask-image: url(events.svg);     mask-image: url(events.svg); }
+        .ico-explore     { -webkit-mask-image: url(explore.svg);     mask-image: url(explore.svg); }
+        .ico-export     { -webkit-mask-image: url(export.svg);     mask-image: url(export.svg); }
+        .ico-facebook     { -webkit-mask-image: url(facebook.svg);     mask-image: url(facebook.svg); }
+        .ico-friends     { -webkit-mask-image: url(friends.svg);     mask-image: url(friends.svg); }
+        .ico-groups     { -webkit-mask-image: url(groups.svg);     mask-image: url(groups.svg); }
+        .ico-hometown     { -webkit-mask-image: url(hometown.svg);     mask-image: url(hometown.svg); }
+        .ico-hot     { -webkit-mask-image: url(hot.svg);     mask-image: url(hot.svg); }
+        .ico-image     { -webkit-mask-image: url(image.svg);     mask-image: url(image.svg); }
+        .ico-instagram     { -webkit-mask-image: url(instagram.svg);     mask-image: url(instagram.svg); }
+        .ico-language     { -webkit-mask-image: url(language.svg);     mask-image: url(language.svg); }
+        .ico-like     { -webkit-mask-image: url(like.svg);     mask-image: url(like.svg); }
+        .ico-lock     { -webkit-mask-image: url(lock.svg);     mask-image: url(lock.svg); }
+        .ico-logout     { -webkit-mask-image: url(logout.svg);     mask-image: url(logout.svg); }
+        .ico-mail     { -webkit-mask-image: url(mail.svg);     mask-image: url(mail.svg); }
+        .ico-messages     { -webkit-mask-image: url(messages.svg);     mask-image: url(messages.svg); }
+        .ico-muse     { -webkit-mask-image: url(muse.svg);     mask-image: url(muse.svg); }
+        .ico-mute     { -webkit-mask-image: url(mute.svg);     mask-image: url(mute.svg); }
+        .ico-notification     { -webkit-mask-image: url(notification.svg);     mask-image: url(notification.svg); }
+        .ico-phone     { -webkit-mask-image: url(phone.svg);     mask-image: url(phone.svg); }
+        .ico-polls     { -webkit-mask-image: url(polls.svg);     mask-image: url(polls.svg); }
+        .ico-privacy     { -webkit-mask-image: url(privacy.svg);     mask-image: url(privacy.svg); }
+        .ico-profile     { -webkit-mask-image: url(profile.svg);     mask-image: url(profile.svg); }
+        .ico-report     { -webkit-mask-image: url(report.svg);     mask-image: url(report.svg); }
+        .ico-search     { -webkit-mask-image: url(search.svg);     mask-image: url(search.svg); }
+        .ico-settings     { -webkit-mask-image: url(settings.svg);     mask-image: url(settings.svg); }
+        .ico-share     { -webkit-mask-image: url(share.svg);     mask-image: url(share.svg); }
+        .ico-shops     { -webkit-mask-image: url(shops.svg);     mask-image: url(shops.svg); }
+        .ico-sitemap     { -webkit-mask-image: url(sitemap.svg);     mask-image: url(sitemap.svg); }
+        .ico-slideshow     { -webkit-mask-image: url(slideshow.svg);     mask-image: url(slideshow.svg); }
+        .ico-snapchat     { -webkit-mask-image: url(snapchat.svg);     mask-image: url(snapchat.svg); }
+        .ico-sound     { -webkit-mask-image: url(sound.svg);     mask-image: url(sound.svg); }
+        .ico-stories     { -webkit-mask-image: url(stories.svg);     mask-image: url(stories.svg); }
+        .ico-terms     { -webkit-mask-image: url(terms.svg);     mask-image: url(terms.svg); }
+        .ico-tiktok     { -webkit-mask-image: url(tiktok.svg);     mask-image: url(tiktok.svg); }
+        .ico-trophy     { -webkit-mask-image: url(trophy.svg);     mask-image: url(trophy.svg); }
+        .ico-upload     { -webkit-mask-image: url(upload.svg);     mask-image: url(upload.svg); }
+        .ico-uploads     { -webkit-mask-image: url(uploads.svg);     mask-image: url(uploads.svg); }
+        .ico-video     { -webkit-mask-image: url(video.svg);     mask-image: url(video.svg); }
+        .ico-views     { -webkit-mask-image: url(views.svg);     mask-image: url(views.svg); }
+        .ico-voice     { -webkit-mask-image: url(voice.svg);     mask-image: url(voice.svg); }
+        .ico-wallet     { -webkit-mask-image: url(wallet.svg);     mask-image: url(wallet.svg); }
+        .ico-x     { -webkit-mask-image: url(x.svg);     mask-image: url(x.svg); }
+
         /* size tuning per context */
-.nav-icon .ico      { width: 22px; height: 22px; }
-.footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
-.footer-path-icon .ico { width: 26px; height: 26px; }
-.act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
-.filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
-.dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .nav-icon .ico      { width: 22px; height: 22px; }
+        .footer-path-icon   { display: inline-flex; align-items: center; justify-content: center; }
+        .footer-path-icon .ico { width: 26px; height: 26px; }
+        .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
+        .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+        .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .slide-action-btn .ico { width: 20px; height: 20px; }
+        .sound-indicator .ico { width: 16px; height: 16px; }
+        .slide-views .ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
+        .slide-empty-icon .ico { width: 4rem; height: 4rem; }
+        .ad-placeholder-icon .ico { width: 4rem; height: 4rem; }
+        .comment-sheet-header .ico { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+        .comment-sheet-header button .ico { width: 18px; height: 18px; }
+
         .filter-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); padding: 10px 12px; display: flex; align-items: center; gap: 8px; max-width: 600px; margin: 0 auto; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
         .filter-bar::-webkit-scrollbar { display: none; }
         .filter-chip { padding: 6px 14px; border-radius: 20px; border: 1px solid #555; background: rgba(255,255,255,0.05); color: #ccc; font-size: 0.75rem; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.2s; font-family: inherit; }
@@ -122,8 +132,9 @@
         .slide-action-btn.liked { color: #FF6B6B; border-color: #FF6B6B; background: rgba(255,107,107,0.3); }
         .slide-action-btn.bookmarked { color: var(--gold); border-color: var(--gold); background: rgba(255,215,0,0.3); }
         .action-count { font-size: 0.65rem; color: #fff; text-align: center; margin-top: -10px; }
-        .sound-indicator { position: absolute; top: 60px; right: 16px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
-        .slide-views { position: absolute; top: 60px; right: 64px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; white-space: nowrap; }
+        /* moved to LEFT side, away from the up-arrow */
+        .sound-indicator { position: absolute; top: 60px; left: 16px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
+        .slide-views { position: absolute; top: 60px; right: 16px; z-index: 20; background: rgba(0,0,0,0.6); color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; white-space: nowrap; display: inline-flex; align-items: center; }
         .nav-arrow { position: fixed; right: 20px; z-index: 50; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
         .nav-up { top: 80px; } .nav-down { bottom: 160px; }
         .back-btn { position: fixed; top: 12px; left: 60px; z-index: 150; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
@@ -149,7 +160,7 @@
         .comment-sheet { position: fixed; left: 0; right: 0; bottom: 0; background: #404040; z-index: 2000; border-radius: 16px 16px 0 0; max-width: 600px; margin: 0 auto; max-height: 70vh; display: none; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.6); }
         .comment-sheet.active { display: flex; }
         .comment-sheet-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--accent); font-weight: 600; }
-        .comment-sheet-header button { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+        .comment-sheet-header button { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; }
         .comment-sheet-list { padding: 10px 16px; overflow-y: auto; flex: 1; }
         .comment-sheet-list .cmt-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
         .comment-sheet-list .cmt-user { font-weight: 600; color: var(--accent); margin-right: 6px; }
@@ -163,7 +174,7 @@
 
 <div class="filter-bar" id="filterBar">
     <button class="back-btn" onclick="window.location.href='centre.html'" style="position:static;flex-shrink:0;">←</button>
-    <button class="filter-chip active" data-tag="all">All</button><button class="filter-chip" data-tag="trending">🔥 Trending</button><button class="filter-chip" data-tag="comedy">Comedy</button><button class="filter-chip" data-tag="funny">Funny</button><button class="filter-chip" data-tag="news">News</button><button class="filter-chip" data-tag="animals">Animals</button><button class="filter-chip" data-tag="sports">Sports</button><button class="filter-chip" data-tag="music">Music</button><button class="filter-chip" data-tag="food">Food</button><button class="filter-chip filter-more-btn" id="filterMoreBtn">More ▼</button>
+    <button class="filter-chip active" data-tag="all">All</button><button class="filter-chip" data-tag="trending">Trending</button><button class="filter-chip" data-tag="comedy">Comedy</button><button class="filter-chip" data-tag="funny">Funny</button><button class="filter-chip" data-tag="news">News</button><button class="filter-chip" data-tag="animals">Animals</button><button class="filter-chip" data-tag="sports">Sports</button><button class="filter-chip" data-tag="music">Music</button><button class="filter-chip" data-tag="food">Food</button><button class="filter-chip filter-more-btn" id="filterMoreBtn">More ▼</button>
 </div>
 <div class="filter-expanded" id="filterExpanded">
     <button class="filter-chip" data-tag="gaming">Gaming</button><button class="filter-chip" data-tag="fashion">Fashion</button><button class="filter-chip" data-tag="nature">Nature</button><button class="filter-chip" data-tag="hollywood">Hollywood</button><button class="filter-chip" data-tag="nfl">NFL</button><button class="filter-chip" data-tag="nba">NBA</button><button class="filter-chip" data-tag="football">Football</button><button class="filter-chip" data-tag="rugby">Rugby</button><button class="filter-chip" data-tag="f1">F1</button><button class="filter-chip" data-tag="tennis">Tennis</button><button class="filter-chip" data-tag="workout">Work-Out</button><button class="filter-chip" data-tag="diy">DIY</button><button class="filter-chip" data-tag="garden">Garden</button><button class="filter-chip" data-tag="beauty">Beauty</button><button class="filter-chip" data-tag="pets">Pets</button><button class="filter-chip" data-tag="tech">Tech</button><button class="filter-chip" data-tag="travel">Travel</button><button class="filter-chip" data-tag="horror">Horror</button><button class="filter-chip" data-tag="action">Action</button><button class="filter-chip" data-tag="thriller">Thriller</button><button class="filter-chip" data-tag="celebs">Celebs</button><button class="filter-chip" data-tag="motorsport">Motor-Sport</button><button class="filter-chip" data-tag="shopping">Shopping</button><button class="filter-chip" data-tag="hockey">Hockey</button>
@@ -175,7 +186,7 @@
 
 <div class="slides-container" id="slidesContainer">
     <div class="slide-empty">
-        <div class="slide-empty-icon">🎞️</div>
+        <div class="slide-empty-icon"><span class="ico ico-slideshow"></span></div>
         <h2>Loading slides...</h2>
         <p>Content sent to everyone with media appears here</p>
     </div>
@@ -183,8 +194,8 @@
 
 <div class="comment-sheet" id="commentSheet">
     <div class="comment-sheet-header">
-        <span id="commentSheetTitle">💬 Comments</span>
-        <button id="commentSheetClose">✕</button>
+        <span id="commentSheetTitle"><span class="ico ico-comment"></span>Comments</span>
+        <button id="commentSheetClose"><span class="ico ico-delete"></span></button>
     </div>
     <div class="comment-sheet-list" id="commentSheetList"></div>
     <div class="comment-sheet-input">
@@ -271,7 +282,6 @@ function setupUI() {
         }, 100);
     });
 
-    // Infinite upward when wheel at very top
     container.addEventListener('wheel', function(e) {
         if (!allSlides.length) return;
         if (e.deltaY < 0 && container.scrollTop <= 2 && currentSlideIndex === 0) {
@@ -280,7 +290,6 @@ function setupUI() {
         }
     }, { passive: false });
 
-    // Infinite upward when touch swipe down at top
     container.addEventListener('touchstart', function(e) {
         if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
     }, { passive: true });
@@ -310,7 +319,7 @@ function loadSlides() {
         buildSlides();
     }).catch(function() {
         clearTimeout(slideTimer);
-        container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">⚠️</div><h2>Cannot load slides</h2><p>Make sure server is running</p><button onclick="loadSlides()" style="margin-top:12px;padding:10px 24px;background:#ADD8E6;color:#000;border:none;border-radius:20px;cursor:pointer;">Retry</button></div>';
+        container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon"><span class="ico ico-report"></span></div><h2>Cannot load slides</h2><p>Make sure server is running</p><button onclick="loadSlides()" style="margin-top:12px;padding:10px 24px;background:#ADD8E6;color:#000;border:none;border-radius:20px;cursor:pointer;">Retry</button></div>';
     });
 }
 
@@ -351,9 +360,9 @@ function buildSlides() {
         allSlides = [];
         currentSlideIndex = -1;
         if (activeFilter !== 'all') {
-            container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🔍</div><h2>No ' + escHtml(activeFilter) + ' content</h2><p>Try a different filter</p></div>';
+            container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon"><span class="ico ico-search"></span></div><h2>No ' + escHtml(activeFilter) + ' content</h2><p>Try a different filter</p></div>';
         } else {
-            container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon">🎞️</div><h2>No slides yet</h2><p>Posts with media sent to everyone appear here</p><button onclick="window.location.href=\'centre.html\'" style="margin-top:16px;padding:12px 32px;background:#ADD8E6;color:#000;border:none;border-radius:25px;cursor:pointer;font-weight:600;">Go to Centre</button></div>';
+            container.innerHTML = '<div class="slide-empty"><div class="slide-empty-icon"><span class="ico ico-slideshow"></span></div><h2>No slides yet</h2><p>Posts with media sent to everyone appear here</p><button onclick="window.location.href=\'centre.html\'" style="margin-top:16px;padding:12px 32px;background:#ADD8E6;color:#000;border:none;border-radius:25px;cursor:pointer;font-weight:600;">Go to Centre</button></div>';
         }
         document.getElementById('slideCounter').textContent = '0 / 0 🔀';
         return;
@@ -373,7 +382,7 @@ function renderSlideHTML(item) {
         var adId = escAttr(ad.id || '');
         var imageHtml = ad.image
             ? '<img class="slide-media" src="' + escAttr(ad.image) + '" alt="Sponsored" onclick="event.stopPropagation();openAd(\'' + adId + '\')">'
-            : '<div class="ad-placeholder" onclick="event.stopPropagation();openAd(\'' + adId + '\')"><div class="ad-placeholder-icon">📢</div><div class="ad-placeholder-text">' + escHtml(ad.sponsor || 'Muse Sponsored') + '</div></div>';
+            : '<div class="ad-placeholder" onclick="event.stopPropagation();openAd(\'' + adId + '\')"><div class="ad-placeholder-icon"><span class="ico ico-hot"></span></div><div class="ad-placeholder-text">' + escHtml(ad.sponsor || 'Muse Sponsored') + '</div></div>';
         return '<div class="slide slide-ad">' +
             imageHtml +
             '<div class="ad-top-badge">Sponsored</div>' +
@@ -394,15 +403,15 @@ function renderSlideHTML(item) {
         (isVideo
             ? '<video class="slide-media" src="' + escAttr(item.mediaUrl) + '" playsinline preload="metadata"></video>'
             : '<img class="slide-media" src="' + escAttr(item.mediaUrl) + '" alt="Slide">') +
-        (isVideo ? '<div class="sound-indicator" onclick="event.stopPropagation();toggleSound(this)">🔇</div>' : '') +
-        '<div class="slide-views" data-view-post="' + escAttr(post.id) + '">👁️ ' + (post.views_count || 0) + '</div>' +
+        (isVideo ? '<div class="sound-indicator" onclick="event.stopPropagation();toggleSound(this)"><span class="ico ico-mute"></span></div>' : '') +
+        '<div class="slide-views" data-view-post="' + escAttr(post.id) + '"><span class="ico ico-views"></span>' + (post.views_count || 0) + '</div>' +
         '<div class="slide-actions-left">' +
-            '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();likePost(\'' + post.id + '\', this)">❤️</button><div class="action-count">' + (post.likes_count || 0) + '</div></div>' +
-            '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();bookmarkPost(\'' + post.id + '\', this)">🔖</button></div>' +
-            '<button class="slide-action-btn" onclick="event.stopPropagation();sharePostLink(\'' + post.id + '\')">↗️</button>' +
-            '<button class="slide-action-btn" onclick="event.stopPropagation();openCommentsSheet(\'' + post.id + '\')">💬</button>' +
-            '<button class="slide-action-btn" onclick="event.stopPropagation();reportSlide(\'' + post.id + '\')">🚩</button>' +
-            (post.user_id === currentUser.id ? '<button class="slide-action-btn" onclick="event.stopPropagation();deleteSlide(\'' + post.id + '\')">🗑️</button>' : '') +
+            '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();likePost(\'' + post.id + '\', this)"><span class="ico ico-like"></span></button><div class="action-count">' + (post.likes_count || 0) + '</div></div>' +
+            '<div style="text-align:center;"><button class="slide-action-btn" onclick="event.stopPropagation();bookmarkPost(\'' + post.id + '\', this)"><span class="ico ico-bookmarks"></span></button></div>' +
+            '<button class="slide-action-btn" onclick="event.stopPropagation();sharePostLink(\'' + post.id + '\')"><span class="ico ico-share"></span></button>' +
+            '<button class="slide-action-btn" onclick="event.stopPropagation();openCommentsSheet(\'' + post.id + '\')"><span class="ico ico-comment"></span></button>' +
+            '<button class="slide-action-btn" onclick="event.stopPropagation();reportSlide(\'' + post.id + '\')"><span class="ico ico-report"></span></button>' +
+            (post.user_id === currentUser.id ? '<button class="slide-action-btn" onclick="event.stopPropagation();deleteSlide(\'' + post.id + '\')"><span class="ico ico-delete"></span></button>' : '') +
         '</div>' +
         '<div class="slide-overlay">' +
             '<div class="slide-user-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user=' + encodeURIComponent(post.user_id) + '\'">' +
@@ -501,7 +510,7 @@ function onSlideActive(index) {
             .then(function(r) { return r.json(); }).then(function(res) {
                 if (res.success) {
                     post.views_count = res.views_count || (post.views_count || 0) + 1;
-                    document.querySelectorAll('[data-view-post="' + post.id + '"]').forEach(function(el) { el.textContent = '👁️ ' + (post.views_count || 0); });
+                    document.querySelectorAll('[data-view-post="' + post.id + '"]').forEach(function(el) { el.innerHTML = '<span class="ico ico-views"></span>' + (post.views_count || 0); });
                 }
             }).catch(function() {});
     }
@@ -510,7 +519,7 @@ function onSlideActive(index) {
     if (item.mediaType === 'video' && video) {
         video.muted = true;
         var icon = slideEl.querySelector('.sound-indicator');
-        if (icon) icon.textContent = '🔇';
+        if (icon) icon.innerHTML = '<span class="ico ico-mute"></span>';
         try { video.currentTime = 0; } catch (e) {}
         video.onended = function() { nextSlide(); };
         video.onerror = function() { slideTimer = setTimeout(nextSlide, 30000); };
@@ -562,7 +571,7 @@ function toggleSound(icon) {
     var video = slide.querySelector('video');
     if (!video) return;
     video.muted = !video.muted;
-    icon.textContent = video.muted ? '🔇' : '🔊';
+    icon.innerHTML = video.muted ? '<span class="ico ico-mute"></span>' : '<span class="ico ico-sound"></span>';
     if (video.paused) video.play().catch(function() {});
 }
 
@@ -584,14 +593,14 @@ function likePost(postId, btn) {
             btn.classList.toggle('liked', result.liked);
             var ce = btn.parentElement.querySelector('.action-count');
             if (ce) { var num = parseInt(ce.textContent) || 0; ce.textContent = result.liked ? num + 1 : Math.max(0, num - 1); }
-            showToast(result.liked ? '❤️ Liked!' : 'Like removed');
+            showToast(result.liked ? 'Liked!' : 'Like removed');
         }
     });
 }
 function bookmarkPost(postId, btn) {
     fetch(API_BASE + '/bookmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
     .then(function(r) { return r.json(); }).then(function(result) {
-        if (result.success) { btn.classList.toggle('bookmarked', result.bookmarked); showToast(result.bookmarked ? '🔖 Bookmarked!' : 'Bookmark removed'); }
+        if (result.success) { btn.classList.toggle('bookmarked', result.bookmarked); showToast(result.bookmarked ? 'Bookmarked!' : 'Bookmark removed'); }
     });
 }
 function sharePostLink(postId) {
@@ -604,12 +613,12 @@ function reportSlide(postId) {
     var reason = prompt('Report this post. Reason:');
     if (reason === null) return;
     fetch(API_BASE + '/posts/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId, reason: reason || 'No reason' }) })
-    .then(function(r) { return r.json(); }).then(function(res) { showToast(res.success ? 'Reported to admin 🚩' : (res.error || 'Failed')); });
+    .then(function(r) { return r.json(); }).then(function(res) { showToast(res.success ? 'Reported to admin' : (res.error || 'Failed')); });
 }
 function deleteSlide(postId) {
     if (!confirm('Delete this post?')) return;
     fetch(API_BASE + '/posts/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
-    .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Deleted 🗑️'); loadSlides(); } });
+    .then(function(r) { return r.json(); }).then(function(result) { if (result.success) { showToast('Deleted'); loadSlides(); } });
 }
 
 /* Inline comments in slideshow */
