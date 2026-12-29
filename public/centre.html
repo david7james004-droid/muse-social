@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#808080">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
     <title>Centre | Muse</title>
-    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="icon" type="image/png" href="icon-512.png">
     <script src="guard.js"></script>
     <script src="ads-widget.js?v=2"></script>
     <style>
@@ -19,7 +19,7 @@
         .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-dark); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1); height: var(--nav-height); }
         .nav-left { position: relative; }
         .muse-menu-btn { background: none; border: none; cursor: pointer; padding: 4px; }
-        .nav-logo-icon { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); }
+        .nav-logo-icon { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); object-fit: contain; border-radius: 50%; }
         .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: var(--bg-darker); border-radius: var(--radius-sm); min-width: 200px; max-height: 350px; overflow-y: auto; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.4); list-style: none; }
         .dropdown-menu.show { display: block; }
         .dropdown-menu li a { display: block; padding: 10px 16px; color: var(--text); text-decoration: none; font-size: 0.9rem; transition: background 0.2s; }
@@ -111,6 +111,9 @@
         .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
         .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
         .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+        .footer-muse-img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; }
+        @media (max-width: 480px) { .footer-muse-img { width: 24px; height: 24px; } }
+
         .filter-bar { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; white-space: nowrap; background: rgba(0,0,0,0.1); scrollbar-width: none; }
         .filter-bar::-webkit-scrollbar { display: none; }
         .filter-chip { padding: 5px 12px; border-radius: 15px; border: 1px solid #555; background: rgba(255,255,255,0.05); color: #ccc; font-size: 0.7rem; cursor: pointer; flex-shrink: 0; transition: all 0.2s; font-family: inherit; }
@@ -216,12 +219,7 @@
 <body>
 <header class="top-nav">
         <div class="nav-left">
-            <button class="muse-menu-btn" id="museMenuBtn">
-                <svg viewBox="0 0 40 40" class="nav-logo-icon">
-                    <circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="1.5"/>
-                    <text x="20" y="26" text-anchor="middle" font-family="Arial" font-weight="300" font-size="20" fill="#ADD8E6">M</text>
-                </svg>
-            </button>
+            <button class="muse-menu-btn" id="museMenuBtn"><img src="icon-512.png" alt="Muse" class="nav-logo-icon"></button>
             <ul class="dropdown-menu" id="dropdownMenu">
                 <li><a href="centre.html"><span class="ico ico-centre"></span>Centre</a></li>
                 <li><a href="profile.html"><span class="ico ico-profile"></span>Profile</a></li>
@@ -291,7 +289,7 @@
     <div class="footer-paths">
         <a href="profile.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-profile"></span></span><span class="footer-path-label">Profile</span></a>
         <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-uploads"></span></span><span class="footer-path-label">Uploads</span></a>
-        <button class="footer-muse-btn" id="footerMuseBtn" title="Create Post"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#000" stroke="#FFD700" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="300" font-size="22" fill="#ADD8E6">M</text></svg></button>
+        <button class="footer-muse-btn" id="footerMuseBtn" title="Create Post"><img src="icon-512.png" alt="Muse" class="footer-muse-img"></button>
         <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
         <a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-slideshow"></span></span><span class="footer-path-label">Slideshow</span></a>
     </div>
