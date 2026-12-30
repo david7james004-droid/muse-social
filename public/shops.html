@@ -368,15 +368,25 @@ function loadShops(tab){
         var c=document.getElementById('shopsList');
         document.getElementById('shopsHeading').textContent = tab==='mine' ? 'My Shops' : 'All Shops';
         if(!res.success||!res.shops||!res.shops.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">No shops found.</div>';return;}
-        c.innerHTML='';
-res.shops.forEach(function(s, index){
-    var card = document.createElement('div');
-    card.innerHTML = '<div class="shop-card">...</div>'; // ← keep your existing inner HTML
-    c.appendChild(card.firstChild);
-    if ((index + 1) % 4 === 0 && index < res.shops.length - 1) {
-        if (window.MuseAds) window.MuseAds.insertAd(c, 'shops');
-    }
-});
+        c.innerHTML=res.shops.map(function(s){
+            var av=s.avatar?'<img src="'+s.avatar+'">':escHtml((s.name||'?')[0].toUpperCase());
+            return '<div class="shop-card">'+
+                '<div class="shop-avatar" onclick="window.location.href=\'profile.html?user='+encodeURIComponent(s.user_id)+'\'">'+av+'</div>'+
+                '<div class="shop-info">'+
+                    '<div class="shop-name" onclick="openShop(\''+s.id+'\')">'+escHtml(s.name)+'</div>'+
+                    '<div class="shop-bio">'+escHtml(s.bio||'')+'</div>'+
+                    '<div class="shop-bio">'+escHtml(s.category||'General')+'</div>'+
+                    ownerRow(s.owner_avatar,s.owner_tag,s.user_id,s.owner_is_registered)+
+                    '<div class="shop-meta"><span class="ico ico-shops"></span>'+s.product_count+' products'+(s.contact_phone?' · <span class="ico ico-phone"></span>'+escHtml(s.contact_phone):'')+'</div>'+
+                '</div>'+
+                '<div style="display:flex;flex-direction:column;gap:6px;">'+
+                    '<button class="shop-btn" onclick="openShop(\''+s.id+'\')">View</button>'+
+                    (s.is_owner?'<button class="shop-btn" onclick="editShop(\''+s.id+'\')" style="background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);"><span class="ico ico-edit"></span>Edit</button>':'')+
+                '</div>'+
+            '</div>';
+        }).join('');
+    });
+}
 function openGlobalProduct(shopId, productId){ openShop(shopId, productId); }
 function openShopModal(s){
     editingShopId = s ? s.id : null;
