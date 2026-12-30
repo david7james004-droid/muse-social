@@ -4,16 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <title>Bookmarks | Muse</title>
+    <title>Polls | Muse</title>
     <link rel="icon" type="image/png" href="icon-512.png">
     <script src="guard.js"></script>
     <link rel="manifest" href="manifest.json">
     <style>
-        :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #fff; --text-muted: #999; --accent: #ADD8E6; --gold: #FFD700; --danger: #FF6B6B; --radius: 16px; --radius-sm: 8px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding: 12px 0 90px; }
-        .app-container { max-width: 600px; margin: 0 auto; padding: 0 16px; }
-        .top-nav { display: flex; align-items: center; justify-content: space-between; background: var(--bg-dark); padding: 8px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; }
+        :root{--bg:#808080;--bg-dark:#606060;--bg-darker:#404040;--bg-card:rgba(0,0,0,0.2);--text:#fff;--text-muted:#999;--accent:#ADD8E6;--gold:#FFD700;--danger:#FF6B6B;--success:#4CAF50;--radius:16px;--radius-sm:8px;--footer-height:70px;--nav-height:50px;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:calc(var(--footer-height) + 100px);}
+        .app-container{max-width:600px;margin:0 auto;min-height:100vh;}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-dark);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);height:var(--nav-height);}
+        .nav-left{position:relative;}.muse-menu-btn{background:none;border:none;cursor:pointer;padding:4px;}
+        .nav-logo-icon{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.6));object-fit:contain;border-radius:50%;}
+        .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--bg-darker);border-radius:var(--radius-sm);min-width:200px;max-height:350px;overflow-y:auto;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.4);list-style:none;}
+        .dropdown-menu.show{display:block;}.dropdown-menu li a{display:block;padding:10px 16px;color:var(--text);text-decoration:none;font-size:0.9rem;}
+        .dropdown-menu li a:hover{background:var(--accent);color:#000;}
+        .nav-center .page-title{font-size:1.1rem;font-weight:600;color:var(--accent);letter-spacing:1px;}
 
         /* ---------- SVG icon system ---------- */
         .ico {
@@ -96,107 +102,312 @@
         .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
         .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
         .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
-        .title .ico { width: 18px; height: 18px; margin-right: 5px; vertical-align: -3px; }
-        .empty-state .ico { width: 3rem; height: 3rem; }
+        .poll-btn .ico, .vis-badge .ico { width: 12px; height: 12px; margin-right: 2px; vertical-align: -2px; }
+        .poll-cover .ico { width: 2rem; height: 2rem; color: #000; }
+        .modal-buttons .ico { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; }
+        .poll-opt .ico { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
+        .poll-detail-img .ico { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; }
+        .footer-muse-img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; }
+        @media (max-width:480px) { .footer-muse-img { width: 24px; height: 24px; } }
 
-        .back-btn { background: none; border: none; color: var(--accent); font-size: 1rem; cursor: pointer; font-family: inherit; }
-        .title { color: var(--accent); font-weight: 600; }
-        .post-card { background: var(--bg-card); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
-        .post-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .post-user { color: var(--accent); font-weight: 600; cursor: pointer; }
-        .post-time { font-size: 0.7rem; color: var(--text-muted); }
-        .post-text { font-size: 0.9rem; margin-bottom: 8px; line-height: 1.4; word-wrap: break-word; }
-        .post-text a { color: #FFD700; text-decoration: underline; word-break: break-all; }
-        .post-tag { color: var(--accent); }
-        .post-tag.mention { color: #FFD700; cursor: pointer; }
-        .post-media img, .post-media video { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
-        .post-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .act-btn { background: rgba(255,255,255,0.08); border: 1px solid #555; color: #fff; padding: 6px 10px; border-radius: 14px; cursor: pointer; font-size: 0.75rem; font-family: inherit; display: inline-flex; align-items: center; }
-        .act-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .empty-state { text-align: center; color: var(--text-muted); padding: 50px 20px; }
-        #toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; z-index: 9999; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+        .nav-right{display:flex;gap:12px;align-items:center;}.nav-icon{text-decoration:none;font-size:1.3rem;}
+        .tabs{display:flex;gap:6px;padding:10px 16px;}
+        .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
+        .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+        .search-bar{padding:0 16px 8px;display:flex;gap:6px;flex-wrap:wrap;}
+        .search-bar input{flex:1;min-width:140px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
+        .search-bar select{padding:9px 10px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.8rem;outline:none;}
+        .search-bar select option{background:#404040;color:#fff;}
+        #mineActionBar{display:none;padding:0 16px 8px;}
+        .polls-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .poll-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
+        .poll-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
+        .poll-cover img{width:100%;height:100%;object-fit:cover;}
+        .poll-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
+        .poll-q{font-weight:700;color:#fff;font-size:0.82rem;line-height:1.2;max-height:2.4em;overflow:hidden;cursor:pointer;}
+        .vis-badge{font-size:0.6rem;padding:1px 6px;border-radius:8px;}
+        .vis-public{background:rgba(76,175,80,0.2);color:var(--success);}
+        .vis-friends{background:rgba(255,167,38,0.2);color:#FFA726;}
+        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;}
+        .owner-av{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.55rem;overflow:hidden;flex-shrink:0;}
+        .owner-av img{width:100%;height:100%;object-fit:cover;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .owner-tag{font-size:0.65rem;color:var(--accent);font-weight:600;}
+        .poll-meta{font-size:0.62rem;color:#888;}
+        .poll-actions{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
+        .poll-btn{flex:1;min-width:56px;padding:5px 6px;border-radius:10px;border:none;cursor:pointer;font-size:0.62rem;font-weight:600;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;}
+        .btn-open{background:var(--accent);color:#000;}
+        .btn-share{background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;}
+        .btn-delete{background:rgba(255,107,107,0.2);color:var(--danger);border:1px solid var(--danger);}
+        .btn-report{background:rgba(255,167,38,0.15);color:#FFA726;border:1px solid #FFA726;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
+        .modal-overlay.active{display:flex;}
+        .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;}
+        .modal-box h3{color:var(--accent);margin-bottom:12px;text-align:center;}
+        .input-group{margin-bottom:10px;}.input-group label{display:block;color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;}
+        .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
+        .input-group select option{background:#404040;color:#fff;}
+        .modal-buttons{display:flex;gap:8px;margin-top:12px;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        .poll-detail-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:10px;}
+        .poll-opt{padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;color:#ddd;border:1px solid transparent;}
+        .poll-opt.chosen{border-color:var(--gold);cursor:default;}
+        .poll-opt.voted{cursor:default;}
+        .poll-opt-bar{height:6px;background:rgba(173,216,230,0.15);border-radius:3px;margin-top:4px;overflow:hidden;}
+        .poll-opt-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s;}
+        .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
+        .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
+        .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
+        .footer-paths{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 12px;gap:4px;}
+        .footer-path{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text-muted);font-size:0.65rem;padding:6px 8px;border-radius:var(--radius-sm);min-width:50px;}
+        .footer-path:hover,.footer-path.active{color:var(--accent);background:rgba(173,216,230,0.1);}
+        .footer-path-icon{font-size:1.3rem;}.footer-path-label{font-size:0.6rem;}
+        .footer-muse-btn{width:56px;height:56px;border-radius:50%;background:#000;border:3px solid var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 6px;padding:0;text-decoration:none;}
+        .footer-muse-btn svg{width:30px;height:30px;}
+        #toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;z-index:9999;font-size:0.9rem;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+        @media (max-width:480px){.footer-muse-btn{width:46px;height:46px;}.footer-muse-btn svg{width:24px;height:24px;}}
     </style>
 </head>
 <body>
 <div class="app-container">
-    <div class="top-nav">
-        <button class="back-btn" onclick="window.location.href='centre.html'">← Centre</button>
-        <span class="title"><span class="ico ico-bookmarks"></span>Bookmarks</span>
-        <span></span>
+    <header class="top-nav">
+        <div class="nav-left">
+            <button class="muse-menu-btn" id="museMenuBtn"><img src="icon-512.png" alt="Muse" class="nav-logo-icon"></button>
+           <ul class="dropdown-menu" id="dropdownMenu">
+                <li><a href="centre.html"><span class="ico ico-centre"></span>Centre</a></li>
+                <li><a href="profile.html"><span class="ico ico-profile"></span>Profile</a></li>
+                <li><a href="friends.html"><span class="ico ico-friends"></span>Friends</a></li>
+                <li><a href="messages.html"><span class="ico ico-messages"></span>Messages</a></li>
+                <li><a href="stories.html"><span class="ico ico-stories"></span>Stories</a></li>
+                <li><a href="slideshow.html"><span class="ico ico-slideshow"></span>Slideshow</a></li>
+                <li><a href="channels.html"><span class="ico ico-channels"></span>Channels</a></li>
+                <li><a href="shops.html"><span class="ico ico-shops"></span>Shops</a></li>
+                <li><a href="explore.html"><span class="ico ico-explore"></span>Explore</a></li>
+                <li><a href="notifications.html"><span class="ico ico-notification"></span>Notification</a></li>
+                <li><a href="bookmarks.html"><span class="ico ico-bookmarks"></span>Bookmarks</a></li>
+                <li><a href="groups.html"><span class="ico ico-groups"></span>Groups</a></li>
+                <li><a href="events.html"><span class="ico ico-events"></span>Events</a></li>
+                <li><a href="polls.html"><span class="ico ico-polls"></span>Polls</a></li>
+                <li><a href="search.html"><span class="ico ico-search"></span>Search</a></li>
+                <li><a href="media-uploads.html"><span class="ico ico-uploads"></span>Uploads</a></li>
+                <li><a href="settings.html"><span class="ico ico-settings"></span>Settings</a></li>
+                <li><a href="wallet.html"><span class="ico ico-wallet"></span>Wallet</a></li>
+                <li><a href="terms.html"><span class="ico ico-terms"></span>Terms of Service</a></li>
+                <li><a href="privacy.html"><span class="ico ico-privacy"></span>Privacy Policy</a></li>
+                <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
+            </ul>
+        </div>
+       <div class="nav-center"><h1 class="page-title">Polls</h1></div>
+        <div class="nav-right">
+            <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"></span></a>
+             <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="all">All Polls</button>
+        <button class="tab-btn" data-tab="mine">My Polls</button>
     </div>
-    <div id="bookmarksList"><div class="empty-state">Loading bookmarks...</div></div>
+    <div class="search-bar">
+        <input type="text" id="pollSearch" placeholder="Search polls or owners...">
+        <select id="pollVisibilityFilter">
+            <option value="">All Visibility</option>
+            <option value="public">Public</option>
+            <option value="friends">Friends</option>
+        </select>
+    </div>
+    <div id="mineActionBar"><button class="btn-save" id="newPollBtn" style="width:100%;">+ Create Poll</button></div>
+    <div id="pollsList" class="polls-grid"></div>
 </div>
+
+<div class="modal-overlay" id="pollModal">
+    <div class="modal-box">
+        <h3 id="pollModalQuestion">Poll</h3>
+        <div id="pollModalBody"></div>
+        <div class="modal-buttons"><button class="btn-save" id="pollModalClose">Close</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="createPollModal">
+    <div class="modal-box">
+        <h3>Create Poll</h3>
+        <div class="input-group"><label>Question</label><input type="text" id="pollQuestion" maxlength="140"></div>
+        <div id="pollOptions">
+            <div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 1"></div>
+            <div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>
+        </div>
+        <button class="poll-btn btn-share" id="addOptionBtn" style="width:100%;margin-bottom:8px;padding:8px;">+ Add Option</button>
+        <div class="input-group"><label>Visibility</label><select id="pollVisibility"><option value="public">Public</option><option value="friends">Friends only</option></select></div>
+        <div class="input-group"><label>Image (optional)</label><input type="file" id="pollImage" accept="image/*"></div>
+        <div class="modal-buttons"><button class="btn-cancel" id="pollCancelBtn">Cancel</button><button class="btn-save" id="pollCreateBtn">Post Poll</button></div>
+    </div>
+</div>
+
+<footer class="footer-dashboard collapsed" id="footerDashboard">
+    <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
+    <div class="footer-paths">
+        <a href="profile.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-profile"></span></span><span class="footer-path-label">Profile</span></a>
+        <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-uploads"></span></span><span class="footer-path-label">Uploads</span></a>
+        <a href="centre.html" class="footer-muse-btn" id="footerMuseBtn" title="Centre"><img src="icon-512.png" alt="Muse" class="footer-muse-img"></a>
+        <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
+        <a href="slideshow.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-slideshow"></span></span><span class="footer-path-label">Slideshow</span></a>
+    </div>
+</footer>
 <div id="toast"></div>
+
 <script>
-var API_BASE = '/api';
-var currentUser = null;
-document.addEventListener('DOMContentLoaded', function() {
-    var stored = localStorage.getItem('muse_user');
-    if (!stored) { window.location.href = 'login.html'; return; }
-    currentUser = JSON.parse(stored);
-    loadBookmarks();
+var API_BASE='/api', currentUser=null, currentTab='all', allPolls=[], activePollId=null, pendingPollId=null;
+document.addEventListener('DOMContentLoaded', function(){
+    var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
+    pendingPollId=new URLSearchParams(location.search).get('poll');
+    setupUI(); loadPolls();
 });
-function loadBookmarks() {
-    fetch(API_BASE + '/bookmarks/' + encodeURIComponent(currentUser.id)).then(function(r){return r.json();}).then(function(result) {
-        var container = document.getElementById('bookmarksList');
-        if (!result.success || !result.posts || !result.posts.length) {
-            container.innerHTML = '<div class="empty-state"><div><span class="ico ico-bookmarks"></span></div><h3>No bookmarks yet</h3><p>Tap the bookmark icon on any post to save it here.</p></div>';
-            return;
+function setupUI(){
+    document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
+    document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
+        document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
+        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display=currentTab==='mine'?'block':'none'; renderPolls();
+    }));
+    document.getElementById('pollSearch').addEventListener('input', debounce(renderPolls,200));
+    document.getElementById('pollVisibilityFilter').addEventListener('change', renderPolls);
+    document.getElementById('newPollBtn').addEventListener('click', openPollModal);
+    document.getElementById('pollCancelBtn').addEventListener('click', ()=>document.getElementById('createPollModal').classList.remove('active'));
+    document.getElementById('createPollModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
+    document.getElementById('addOptionBtn').addEventListener('click', addOption);
+    document.getElementById('pollCreateBtn').addEventListener('click', createPoll);
+    document.getElementById('pollModalClose').addEventListener('click', ()=>document.getElementById('pollModal').classList.remove('active'));
+    document.getElementById('pollModal').addEventListener('click', function(e){ if(e.target===this)this.classList.remove('active'); });
+    document.getElementById('footerHandle').addEventListener('click', ()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
+}
+function ownerRow(tag, uid, isReg){
+    return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(uid||tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+escHtml((tag||'?')[0].toUpperCase())+'</div><span class="owner-tag">@'+escHtml(tag)+'</span></div>';
+}
+function loadPolls(){
+    fetch(API_BASE+'/polls?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        allPolls=(res.success&&res.polls)?res.polls:[]; renderPolls();
+        if(pendingPollId){ var p=allPolls.find(x=>x.id===pendingPollId); if(p) openPollDetail(pendingPollId); pendingPollId=null; }
+    });
+}
+function renderPolls(){
+    var q=document.getElementById('pollSearch').value.trim().toLowerCase();
+    var vis=document.getElementById('pollVisibilityFilter').value;
+    var list=allPolls.slice();
+    if(currentTab==='mine') list=list.filter(p=>p.user_id===currentUser.id);
+    if(vis) list=list.filter(p=>(p.visibility||'public')===vis);
+    if(q) list=list.filter(p=>((p.question||'')+' '+(p.tag_name||'')).toLowerCase().includes(q));
+    var c=document.getElementById('pollsList');
+    if(!list.length){ c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No polls found.</div>'; return; }
+    c.innerHTML=list.map(function(p){
+        var cover=p.image?'<img src="'+p.image+'">':'<span class="ico ico-polls"></span>';
+        var total=0; (p.votes||[]).forEach(v=>total+=v.count||0);
+        var vb=p.visibility==='friends'?'<span class="vis-badge vis-friends"><span class="ico ico-friends"></span></span>':'<span class="vis-badge vis-public"><span class="ico ico-all-post"></span></span>';
+        var acts='<button class="poll-btn btn-open" onclick="openPollDetail(\''+p.id+'\')">'+(p.voted?'View':'Vote')+'</button>';
+        acts+='<button class="poll-btn btn-share" onclick="sharePoll(\''+p.id+'\')"><span class="ico ico-share"></span></button>';
+        if(p.user_id===currentUser.id) acts+='<button class="poll-btn btn-delete" onclick="deletePoll(\''+p.id+'\')"><span class="ico ico-delete"></span></button>';
+        else acts+='<button class="poll-btn btn-report" onclick="reportPoll(\''+p.id+'\')"><span class="ico ico-report"></span></button>';
+        return '<div class="poll-card">'+
+            '<div class="poll-cover" onclick="openPollDetail(\''+p.id+'\')">'+cover+'</div>'+
+            '<div class="poll-body">'+
+                '<div class="poll-q" onclick="openPollDetail(\''+p.id+'\')">'+escHtml(p.question)+' '+vb+'</div>'+
+                ownerRow(p.tag_name, p.user_id, p.is_registered)+
+                '<div class="poll-meta">'+total+' vote'+(total===1?'':'s')+'</div>'+
+                '<div class="poll-actions">'+acts+'</div>'+
+            '</div>'+
+        '</div>';
+    }).join('');
+}
+function openPollDetail(pollId){
+    activePollId=pollId;
+    var p=allPolls.find(x=>x.id===pollId); if(!p) return;
+    var total=0; (p.votes||[]).forEach(v=>total+=v.count||0);
+    document.getElementById('pollModalQuestion').textContent=p.question;
+    var optsHtml=(p.options||[]).map(function(o,i){
+        var votes=0; (p.votes||[]).forEach(v=>{ if(v.option_index===i) votes=v.count||0; });
+        var pct=total>0?Math.round((votes/total)*100):0;
+        var chosen=p.voted&&p.myVote===i;
+        if(p.voted){
+            return '<div class="poll-opt voted '+(chosen?'chosen':'')+'"><span>'+(chosen?'<span class="ico ico-edit"></span>':'')+escHtml(o)+'</span><span style="color:var(--accent);">'+pct+'%</span></div><div class="poll-opt-bar"><div class="poll-opt-fill" style="width:'+pct+'%"></div></div>';
         }
-        container.innerHTML = result.posts.map(function(post) {
-            var mediaHTML = '';
-            if (post.media) {
-                var files = String(post.media).split(',');
-                mediaHTML = '<div class="post-media">';
-                files.forEach(function(src) {
-                    if (post.media_type === 'video') mediaHTML += '<video src="' + src + '" controls></video>';
-                    else mediaHTML += '<img src="' + src + '" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">';
-                });
-                mediaHTML += '</div>';
-            }
-            return '<div class="post-card">' +
-                '<div class="post-head">' +
-                    '<div class="post-user" onclick="window.location.href=\'profile.html?user=' + encodeURIComponent(post.user_id) + '\'">@' + escHtml(post.tag_name || 'unknown') + ' ' + (post.country_flag || '') + '</div>' +
-                    '<div class="post-time">' + timeAgo(post.created_at) + '</div>' +
-                '</div>' +
-                (post.text ? '<div class="post-text">' + formatPostText(post.text) + '</div>' : '') +
-                mediaHTML +
-                '<div class="post-actions">' +
-                    '<button class="act-btn" onclick="window.location.href=\'post.html?id=' + encodeURIComponent(post.id) + '\'">Open Post</button>' +
-                    '<button class="act-btn" onclick="sharePost(\'' + post.id + '\')"><span class="ico ico-share"></span>Share</button>' +
-                    '<button class="act-btn" onclick="removeBookmark(\'' + post.id + '\')"><span class="ico ico-delete"></span>Remove</button>' +
-                '</div>' +
-            '</div>';
-        }).join('');
-    }).catch(function() {
-        document.getElementById('bookmarksList').innerHTML = '<div class="empty-state">Cannot connect to server</div>';
+        return '<div class="poll-opt" onclick="vote(\''+p.id+'\','+i+')"><span>'+escHtml(o)+'</span><span style="color:var(--accent);">Vote</span></div>';
+    }).join('');
+    var body=''+
+        (p.image?'<img class="poll-detail-img" src="'+p.image+'">':'')+
+        '<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">'+(p.visibility==='friends'?'<span class="ico ico-friends"></span> Friends only':'<span class="ico ico-all-post"></span> Public')+' · '+total+' vote'+(total===1?'':'s')+'</div>'+
+        optsHtml+
+        ownerRow(p.tag_name, p.user_id, p.is_registered)+
+        '<div class="modal-buttons" style="margin-top:10px;">'+
+            '<button class="btn-cancel" onclick="sharePoll(\''+p.id+'\')"><span class="ico ico-share"></span>Share</button>'+
+            (p.user_id===currentUser.id?'<button class="btn-cancel" style="border-color:var(--danger);color:var(--danger);" onclick="deletePoll(\''+p.id+'\')"><span class="ico ico-delete"></span>Delete</button>':'<button class="btn-cancel" style="border-color:#FFA726;color:#FFA726;" onclick="reportPoll(\''+p.id+'\')"><span class="ico ico-report"></span>Report</button>')+
+        '</div>';
+    document.getElementById('pollModalBody').innerHTML=body;
+    document.getElementById('pollModal').classList.add('active');
+}
+function vote(pollId, idx){
+    fetch(API_BASE+'/polls/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,pollId:pollId,optionIndex:idx})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){
+            showToast('Voted! ✅');
+            fetch(API_BASE+'/polls?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(r2=>{
+                allPolls=(r2.success&&r2.polls)?r2.polls:[]; renderPolls();
+                if(activePollId) openPollDetail(activePollId);
+            });
+        } else showToast(res.error||'Already voted');
     });
 }
-function removeBookmark(postId) {
-    fetch(API_BASE + '/bookmarks', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser.id, postId: postId }) })
-    .then(function(r){return r.json();}).then(function(res) {
-        if (res.success) { showToast('Bookmark removed'); loadBookmarks(); }
+function openPollModal(){
+    document.getElementById('pollQuestion').value='';
+    document.getElementById('pollVisibility').value='public';
+    document.getElementById('pollImage').value='';
+    document.getElementById('pollOptions').innerHTML='<div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 1"></div><div class="input-group"><input type="text" class="poll-opt-input" placeholder="Option 2"></div>';
+    document.getElementById('createPollModal').classList.add('active');
+    document.getElementById('pollQuestion').focus();
+}
+function addOption(){
+    var c=document.getElementById('pollOptions');
+    var n=c.querySelectorAll('.poll-opt-input').length+1;
+    if(n>8){ showToast('Max 8 options'); return; }
+    var div=document.createElement('div'); div.className='input-group';
+    var inp=document.createElement('input'); inp.type='text'; inp.className='poll-opt-input'; inp.placeholder='Option '+n;
+    div.appendChild(inp); c.appendChild(div);
+}
+function createPoll(){
+    var q=document.getElementById('pollQuestion').value.trim(); if(!q){showToast('Enter a question');return;}
+    var opts=[]; document.querySelectorAll('.poll-opt-input').forEach(inp=>{ var v=inp.value.trim(); if(v) opts.push(v); });
+    if(opts.length<2){showToast('Need at least 2 options');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('question',q); fd.append('options',JSON.stringify(opts)); fd.append('visibility',document.getElementById('pollVisibility').value);
+    var f=document.getElementById('pollImage').files[0]; if(f) fd.append('image',f);
+    fetch(API_BASE+'/polls',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('createPollModal').classList.remove('active'); loadPolls(); showToast('Poll posted!'); }
+        else showToast(res.error||'Failed');
     });
 }
-function sharePost(id) {
-    var url = window.location.origin + '/p/' + id;
-    if (navigator.share) navigator.share({ title: 'Muse Post', url: url });
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ showToast('Link copied!'); });
+function deletePoll(pollId){
+    if(!confirm('Delete this poll?')) return;
+    fetch(API_BASE+'/polls/'+pollId,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})})
+    .then(r=>r.json()).then(res=>{
+        if(res.success){ document.getElementById('pollModal').classList.remove('active'); loadPolls(); showToast('Poll deleted 🗑️'); }
+        else showToast(res.error||'Failed');
+    });
+}
+function reportPoll(pollId){
+    var reason=prompt('Report this poll. Reason:'); if(reason===null) return;
+    fetch(API_BASE+'/polls/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,pollId:pollId,reason:reason||'No reason'})})
+    .then(r=>r.json()).then(res=>showToast(res.success?'Reported to admin 🚩':(res.error||'Failed')));
+}
+function sharePoll(pollId){
+    var url=location.origin+'/poll/'+pollId;
+    if(navigator.share) navigator.share({title:'Muse Poll',url:url});
+    else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>showToast('Poll link copied!'));
     else showToast(url);
 }
-function formatPostText(raw) {
-    if (!raw) return '';
-    var text = escHtml(raw), links = [];
-    text = text.replace(/(https?:\/\/[^\s<>"']+)/g, function(u) { var i = links.push(u) - 1; return '__LINK_' + i + '__'; });
-    text = text.replace(/@([A-Za-z0-9_]+)/g, '<span class="post-tag mention" onclick="window.location.href=\'profile.html?user=$1\'">@$1</span>');
-    text = text.replace(/#([A-Za-z0-9_]+)/g, '<span class="post-tag">#$1</span>');
-    text = text.replace(/__LINK_(\d+)__/g, function(m, i) { return '<a href="' + links[i] + '" target="_blank" rel="noopener noreferrer">' + links[i] + '</a>'; });
-    return text;
-}
-function timeAgo(d) { if(!d) return ''; var s = Math.floor((new Date() - new Date(d)) / 1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
-function escHtml(t) { if(!t) return ''; var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(function(){ t.style.opacity = '0'; }, 3000); }
+function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',3000); }
+function debounce(fn,ms){ var t; return function(){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,arguments),ms); }; }
+window.openPollDetail=openPollDetail; window.vote=vote; window.deletePoll=deletePoll; window.reportPoll=reportPoll; window.sharePoll=sharePoll;
 </script>
 <script src="i18n.js"></script>
+<script src="legal.js"></script>
 </body>
 </html>
