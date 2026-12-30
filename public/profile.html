@@ -51,6 +51,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
         .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
         .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
         .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-close     { -webkit-mask-image: url(close.svg);     mask-image: url(close.svg); }
         .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
         .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
         .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
@@ -286,7 +287,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 <div class="modal-overlay" id="deleteModal"><div class="modal-box" style="text-align:center;"><h3 style="color:var(--danger);">Delete Post?</h3><p style="color:var(--text-muted);margin:12px 0;">This cannot be undone.</p><div class="modal-buttons"><button class="btn-cancel" id="cancelDeleteBtn">Cancel</button><button class="btn-save" style="background:var(--danger);" id="confirmDeleteBtn">Delete</button></div></div></div>
 
 <div class="slideshow" id="slideshow">
-    <button class="slideshow-close" onclick="closeSlideshow()"><span class="ico ico-delete"></span></button>
+    <button class="slideshow-close" onclick="closeSlideshow()"><span class="ico ico-close"></span></button>
     <div class="slideshow-hint">Scroll / swipe / arrows to navigate · ESC to close</div>
     <button class="slideshow-nav prev" onclick="slideshowPrev()">‹</button>
     <div class="slideshow-content" id="slideshowContent"></div>
@@ -294,7 +295,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
     <div class="slideshow-counter" id="slideshowCounter">1 / 1</div>
 </div>
 
-<div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><span class="ico ico-delete"></span></button><img id="lightboxImg" src="" alt="Media"></div>
+<div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><span class="ico ico-close"></span></button><img id="lightboxImg" src="" alt="Media"></div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
 <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
