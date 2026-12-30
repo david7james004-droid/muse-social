@@ -1,4 +1,4 @@
-// ads-widget.js v2 — Muse Sponsored Ads
+// ads-widget.js v3 — Muse Sponsored Ads (supports inline placement)
 (function () {
     'use strict';
     var API_BASE = '/api';
@@ -20,6 +20,8 @@
         cssInjected = true;
         var css = [
             '.muse-ads-container{margin:12px 16px;display:block;}',
+            '.muse-ad-slot{display:block;margin:8px 0;}',
+            '.muse-ad-slot .muse-ads-container{margin:0;}',
             '.muse-ad-card{position:relative;background:linear-gradient(135deg,rgba(28,28,52,.96),rgba(18,18,34,.96));border:1px solid rgba(255,215,0,.45);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);}',
             '.muse-ad-top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,215,0,.1);border-bottom:1px solid rgba(255,215,0,.18);}',
             '.muse-ad-sponsored{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#FFD700;background:rgba(255,215,0,.18);padding:3px 8px;border-radius:10px;}',
@@ -98,37 +100,51 @@
         }
     }
 
-    function loadAndMount() {
-        var slots = Array.prototype.slice.call(document.querySelectorAll('.muse-ad-slot, [data-ad-slot]'));
-        if (!slots.length) {
-            var slot = document.createElement('div');
-            slot.className = 'muse-ad-slot';
-            slot.setAttribute('data-placement', defaultPlacement);
-            var anchor = document.querySelector('.feed-toggle-bar') || document.querySelector('.filter-bar') || document.querySelector('header');
-            var host = document.querySelector('.app-container') || document.body;
-            if (anchor && anchor.parentNode) {
-                anchor.parentNode.insertBefore(slot, anchor.nextSibling);
-            } else {
-                host.insertBefore(slot, host.firstChild);
-            }
-            slots = [slot];
-        }
-
-        slots.forEach(function (slot) {
-            var pl = (slot.getAttribute('data-placement') || defaultPlacement || 'all').toLowerCase();
-            var url = API_BASE + '/ads?placement=' + encodeURIComponent(pl) + '&_t=' + Date.now();
-            fetch(url)
-                .then(function (r) { return r.json(); })
-                .then(function (d) {
-                    if (d && d.success && d.ads && d.ads.length) mountAds(slot, d.ads);
-                    else console.log('[MuseAds] No ads returned for placement:', pl, d);
-                })
-                .catch(function (err) { console.warn('[MuseAds] fetch failed:', err); });
-        });
+    // ---- Public API ----
+    // Insert an ad slot into a specific container.
+    // Usage: MuseAds.insertAd(document.getElementById('feed'), 'centre');
+    function insertAd(container, placement) {
+        if (!container) return;
+        var pl = (placement || defaultPlacement || 'all').toLowerCase();
+        var slot = document.createElement('div');
+        slot.className = 'muse-ad-slot';
+        slot.setAttribute('data-placement', pl);
+        container.appendChild(slot);
+        var url = API_BASE + '/ads?placement=' + encodeURIComponent(pl) + '&_t=' + Date.now();
+        fetch(url)
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d && d.success && d.ads && d.ads.length) mountAds(slot, d.ads);
+                else slot.remove(); // no ad available → remove empty slot
+            })
+            .catch(function () { slot.remove(); });
     }
 
-    window.MuseAds = { refresh: loadAndMount };
+    // Optional: still allow the old top-of-page auto ad
+    function enableTopAd(placement) {
+        var pl = (placement || defaultPlacement || 'all').toLowerCase();
+        var slot = document.createElement('div');
+        slot.className = 'muse-ad-slot';
+        slot.setAttribute('data-placement', pl);
+        var anchor = document.querySelector('.feed-toggle-bar') || document.querySelector('.filter-bar') || document.querySelector('header');
+        var host = document.querySelector('.app-container') || document.body;
+        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(slot, anchor.nextSibling);
+        else host.insertBefore(slot, host.firstChild);
+        fetch(API_BASE + '/ads?placement=' + encodeURIComponent(pl) + '&_t=' + Date.now())
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d && d.success && d.ads && d.ads.length) mountAds(slot, d.ads);
+                else slot.remove();
+            })
+            .catch(function () { slot.remove(); });
+    }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadAndMount);
-    else loadAndMount();
+    window.MuseAds = {
+        insertAd: insertAd,
+        enableTopAd: enableTopAd,
+        refresh: function () { /* no-op; inline ads are managed per page */ }
+    };
+
+    // No auto top ad by default — pages now control ad placement.
+    // If you want the top ad back on a page, call MuseAds.enableTopAd('page') in that page's script.
 })();
