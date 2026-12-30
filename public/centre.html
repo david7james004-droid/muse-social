@@ -57,6 +57,7 @@
         .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
         .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
         .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-close     { -webkit-mask-image: url(close.svg);     mask-image: url(close.svg); }
         .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
         .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
         .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
@@ -112,6 +113,7 @@
         .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
         .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
         .footer-muse-img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; }
+        .lightbox-close .ico, .modal-close-btn .ico { width: 26px; height: 26px; }
         @media (max-width: 480px) { .footer-muse-img { width: 24px; height: 24px; } }
 
         .filter-bar { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; white-space: nowrap; background: rgba(0,0,0,0.1); scrollbar-width: none; }
@@ -227,6 +229,7 @@
                 <li><a href="messages.html"><span class="ico ico-messages"></span>Messages</a></li>
                 <li><a href="stories.html"><span class="ico ico-stories"></span>Stories</a></li>
                 <li><a href="slideshow.html"><span class="ico ico-slideshow"></span>Slideshow</a></li>
+                 <li><a href="hot.html"><span class="ico ico-hot"></span>Hot</a></li>
                 <li><a href="channels.html"><span class="ico ico-channels"></span>Channels</a></li>
                 <li><a href="shops.html"><span class="ico ico-shops"></span>Shops</a></li>
                 <li><a href="explore.html"><span class="ico ico-explore"></span>Explore</a></li>
@@ -281,8 +284,8 @@
     <main class="feed" id="feed"><div class="feed-empty"><span class="ico ico-all-post"></span><h3>Loading feed...</h3><p>Fetching posts...</p></div></main>
 </div>
 
-<div class="post-modal-overlay" id="postModalOverlay"><div class="post-modal"><button class="modal-close-btn" id="modalCloseBtn">✕</button><h2>Create Post</h2><textarea id="modalPostInput" class="post-input" placeholder="What's happening?" maxlength="2000" rows="3" style="margin-bottom:8px;"></textarea><input type="file" id="modalImgInput" accept="image/*" multiple style="display:none;"><input type="file" id="modalVidInput" accept="video/*" style="display:none;"><div class="visibility-toggle" style="margin-bottom:8px;"><button class="vis-btn active" data-vis="friends"><span class="ico ico-friends"></span>Friends</button><button class="vis-btn" data-vis="both"><span class="ico ico-all-post"></span>Both</button></div><div class="attach-preview" id="modalAttachPreview"></div><div class="attach-btns" style="justify-content:center;gap:12px;margin-bottom:8px;"><button class="attach-btn" id="modalAddImgBtn" style="width:50px;height:50px;font-size:1.3rem;"><span class="ico ico-image"></span></button><button class="attach-btn" id="modalAddVidBtn" style="width:50px;height:50px;font-size:1.3rem;"><span class="ico ico-video"></span></button></div><span class="char-count" id="modalCharCount" style="display:block;text-align:right;margin:4px 0;">0/2000</span><button class="btn btn-primary" id="modalPostBtn" style="width:100%;padding:14px;font-size:1.1rem;">Post</button></div></div>
-<div class="lightbox" id="lightbox"><button class="lightbox-close" id="lightboxClose">✕</button><img id="lightboxImg" src="" alt="Media"></div>
+<div class="post-modal-overlay" id="postModalOverlay"><div class="post-modal"><button class="modal-close-btn" id="modalCloseBtn"><span class="ico ico-close"></span></button><h2>Create Post</h2><textarea id="modalPostInput" class="post-input" placeholder="What's happening?" maxlength="2000" rows="3" style="margin-bottom:8px;"></textarea><input type="file" id="modalImgInput" accept="image/*" multiple style="display:none;"><input type="file" id="modalVidInput" accept="video/*" style="display:none;"><div class="visibility-toggle" style="margin-bottom:8px;"><button class="vis-btn active" data-vis="friends"><span class="ico ico-friends"></span>Friends</button><button class="vis-btn" data-vis="both"><span class="ico ico-all-post"></span>Both</button></div><div class="attach-preview" id="modalAttachPreview"></div><div class="attach-btns" style="justify-content:center;gap:12px;margin-bottom:8px;"><button class="attach-btn" id="modalAddImgBtn" style="width:50px;height:50px;font-size:1.3rem;"><span class="ico ico-image"></span></button><button class="attach-btn" id="modalAddVidBtn" style="width:50px;height:50px;font-size:1.3rem;"><span class="ico ico-video"></span></button></div><span class="char-count" id="modalCharCount" style="display:block;text-align:right;margin:4px 0;">0/2000</span><button class="btn btn-primary" id="modalPostBtn" style="width:100%;padding:14px;font-size:1.1rem;">Post</button></div></div>
+<div class="lightbox" id="lightbox"><button class="lightbox-close" id="lightboxClose"><span class="ico ico-close"></span></button><img id="lightboxImg" src="" alt="Media"></div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
     <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
