@@ -51,6 +51,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
         .ico-calendar     { -webkit-mask-image: url(calendar.svg);     mask-image: url(calendar.svg); }
         .ico-centre     { -webkit-mask-image: url(centre.svg);     mask-image: url(centre.svg); }
         .ico-channels     { -webkit-mask-image: url(channels.svg);     mask-image: url(channels.svg); }
+        .ico-close     { -webkit-mask-image: url(close.svg);     mask-image: url(close.svg); }
         .ico-comment     { -webkit-mask-image: url(comment.svg);     mask-image: url(comment.svg); }
         .ico-delete     { -webkit-mask-image: url(delete.svg);     mask-image: url(delete.svg); }
         .ico-edit     { -webkit-mask-image: url(edit.svg);     mask-image: url(edit.svg); }
@@ -143,6 +144,12 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
         .msg-time{font-size:0.6rem;opacity:0.6;text-align:right;margin-top:2px;}
         .msg-media img,.msg-media video{max-width:200px;max-height:200px;border-radius:8px;display:block;margin-top:4px;}
         .msg-media audio{max-width:240px;width:100%;margin-top:4px;display:block;}
+        /* Custom audio play button (replaces confusing native controls on Android) */
+        .audio-play-btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:20px;padding:8px 14px;font-size:0.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-family:inherit;transition:all 0.2s;}
+        .audio-play-btn:hover{background:rgba(255,255,255,0.22);}
+        .sent .audio-play-btn{background:rgba(0,0,0,0.12);border-color:rgba(0,0,0,0.2);color:#000;}
+        .sent .audio-play-btn:hover{background:rgba(0,0,0,0.2);}
+        .hidden-audio{display:none;}
         .chat-input-bar{display:flex;gap:6px;padding:8px 10px;background:var(--bg-dark);border-top:1px solid rgba(255,255,255,0.1);align-items:center;flex-shrink:0;}
         .chat-input{flex:1;padding:10px 14px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:25px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;}
         .chat-attach-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid #555;color:#fff;cursor:pointer;font-size:1rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
@@ -212,12 +219,13 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 </div>
 </div>
 
-<div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><span class="ico ico-delete"></span></button><img id="lightboxImg" src=""></div>
+<div class="lightbox" id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><span class="ico ico-close"></span></button><img id="lightboxImg" src=""></div>
 <div id="toast"></div>
 
 <script>
 var API_BASE='/api', currentUser=null, activeFriendId=null, activeFriendName='', chatInterval=null, chatMediaFile=null;
 var mediaRecorder=null, audioChunks=[], recording=false, recTimer=null, recStart=0, lastRenderKey='', conversationsMap={};
+var currentAudio=null, currentAudioBtn=null, audioProgressTimer=null;
 document.addEventListener('DOMContentLoaded', function(){
     var s=localStorage.getItem('muse_user'); if(!s){ window.location.href='index.html'; return; } currentUser=JSON.parse(s);
     setupUI(); loadConversations();
@@ -267,11 +275,45 @@ function renderMessageHtml(m){
     var isOwn=m.sender_id===currentUser.id; var media='';
     if(m.media){
         if(m.media_type==='video') media='<div class="msg-media"><video src="'+m.media+'" controls playsinline></video></div>';
-        else if(m.media_type==='audio') media='<div class="msg-media"><audio controls preload="metadata" src="'+m.media+'"></audio></div>';
+        else if(m.media_type==='audio') media='<div class="msg-media"><button class="audio-play-btn" onclick="playAudio(this, \''+m.media+'\')"><span class="ico ico-sound"></span> Play voice note</button><audio class="hidden-audio" preload="metadata" src="'+m.media+'"></audio></div>';
         else media='<div class="msg-media"><img src="'+m.media+'" onclick="openLightbox(\''+m.media+'\')"></div>';
     }
     var av=isOwn?'':'<div class="msg-av '+(m.sender_is_registered?'avatar-reg':'')+'">'+(m.sender_avatar?'<img src="'+m.sender_avatar+'">':escHtml((m.sender_name||'?')[0].toUpperCase()))+'</div>';
     return '<div class="msg-row '+(isOwn?'sent':'received')+'">'+av+'<div class="msg-bubble">'+(m.text?'<div>'+escHtml(m.text)+'</div>':'')+media+'<div class="msg-time">'+formatTime(m.created_at)+'</div></div></div>';
+}
+function playAudio(btn, src) {
+    var audio = btn.nextElementSibling;
+    if (!audio) return;
+    // Stop any other audio that's currently playing
+    if (currentAudio && currentAudio !== audio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        if (currentAudioBtn) {
+            currentAudioBtn.innerHTML = '<span class="ico ico-sound"></span> Play voice note';
+        }
+    }
+    if (audio.paused) {
+        audio.play();
+        currentAudio = audio;
+        currentAudioBtn = btn;
+        btn.innerHTML = '<span class="ico ico-mute"></span> Playing...';
+        audio.onended = function() {
+            btn.innerHTML = '<span class="ico ico-sound"></span> Play voice note';
+            currentAudio = null;
+            currentAudioBtn = null;
+        };
+        audio.onerror = function() {
+            btn.innerHTML = '<span class="ico ico-sound"></span> Play voice note';
+            showToast('Cannot play this voice note');
+            currentAudio = null;
+            currentAudioBtn = null;
+        };
+    } else {
+        audio.pause();
+        btn.innerHTML = '<span class="ico ico-sound"></span> Play voice note';
+        currentAudio = null;
+        currentAudioBtn = null;
+    }
 }
 function loadMessages(forceScroll){
     if(!activeFriendId) return;
@@ -301,9 +343,23 @@ function toggleRecording(){
     if(recording){ stopRecording(); return; }
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==='undefined'){ showToast('Voice recording not supported on this browser'); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
-        var mime=''; var cands=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
-        for(var i=0;i<cands.length;i++){ try{ if(MediaRecorder.isTypeSupported(cands[i])){ mime=cands[i]; break; } }catch(e){} }
-        try { mediaRecorder = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream); } catch(e){ mediaRecorder=new MediaRecorder(stream); }
+        // Prefer AAC/MP4 for universal compatibility (iOS + Android + Desktop).
+        // Opus/WebM is only a last resort since iOS Safari can't reliably decode it.
+        var candidateTypes = [
+            'audio/mp4;codecs=mp4a.40.2',
+            'audio/mp4',
+            'audio/wav;codecs=1',
+            'audio/webm;codecs=opus'
+        ];
+        var mime = '';
+        for (var i = 0; i < candidateTypes.length; i++) {
+            try { if (MediaRecorder.isTypeSupported(candidateTypes[i])) { mime = candidateTypes[i]; break; } } catch (e) {}
+        }
+        try {
+            mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        } catch (e) {
+            mediaRecorder = new MediaRecorder(stream);
+        }
         audioChunks=[]; recording=true; var mic=document.getElementById('micBtn'); mic.classList.add('recording'); mic.innerHTML='<span class="ico ico-mute"></span>';
         var pb=document.getElementById('previewBar'); pb.style.display='block'; pb.innerHTML='<span class="ico ico-voice"></span>Recording... 0:00 (tap stop to finish)'; recStart=Date.now();
         clearInterval(recTimer); recTimer=setInterval(function(){ if(!recording) return; var s=Math.floor((Date.now()-recStart)/1000); pb.innerHTML='<span class="ico ico-voice"></span>Recording... '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' (tap stop to finish)'; },500);
@@ -311,9 +367,15 @@ function toggleRecording(){
         mediaRecorder.onstop=function(){
             clearInterval(recTimer); recording=false; var mic2=document.getElementById('micBtn'); mic2.classList.remove('recording'); mic2.innerHTML='<span class="ico ico-voice"></span>';
             stream.getTracks().forEach(function(t){ t.stop(); });
-            var type=mediaRecorder.mimeType||mime||'audio/webm'; var blob=new Blob(audioChunks,{type:type});
+            var type=mediaRecorder.mimeType||mime||'audio/mp4'; var blob=new Blob(audioChunks,{type:type});
             if(!blob.size){ showToast('Recording was empty'); pb.style.display='none'; pb.textContent=''; return; }
-            pb.innerHTML='<span class="ico ico-upload"></span>Uploading voice message...'; var ext=type.indexOf('mp4')!==-1?'m4a':'webm';
+            pb.innerHTML='<span class="ico ico-upload"></span>Uploading voice message...';
+            // Extension matches the actual container/codec
+            var ext='m4a';
+            if(type.indexOf('mp4')!==-1) ext='m4a';
+            else if(type.indexOf('wav')!==-1) ext='wav';
+            else if(type.indexOf('ogg')!==-1) ext='ogg';
+            else if(type.indexOf('webm')!==-1) ext='webm';
             var fd=new FormData(); fd.append('senderId',currentUser.id); fd.append('receiverId',activeFriendId); fd.append('text',''); fd.append('audio',blob,'voice.'+ext);
             fetch(API_BASE+'/messages',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(res){ pb.style.display='none'; pb.textContent=''; if(res.success){ loadMessages(true); } else showToast(res.error||'Upload failed'); }).catch(function(){ pb.style.display='none'; pb.textContent=''; showToast('Upload failed'); });
         };
@@ -325,7 +387,7 @@ function openLightbox(src){ document.getElementById('lightboxImg').src=src; docu
 function formatTime(d){ if(!d) return ''; var date=new Date(d), now=new Date(); if(date.toDateString()===now.toDateString()) return date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); return date.toLocaleDateString([], {month:'short',day:'numeric'}); }
 function escHtml(t){ if(!t) return ''; var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
 function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; setTimeout(function(){ t.style.opacity='0'; },3000); }
-window.openChat=openChat; window.openLightbox=openLightbox;
+window.openChat=openChat; window.openLightbox=openLightbox; window.playAudio=playAudio;
 </script>
 <script src="i18n.js"></script>
 </body>
