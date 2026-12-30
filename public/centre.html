@@ -10,7 +10,7 @@
     <title>Centre | Muse</title>
     <link rel="icon" type="image/png" href="icon-512.png">
     <script src="guard.js"></script>
-    <script src="ads-widget.js?v=2"></script>
+    <script src="ads-widget.js?v=3"></script>
     <style>
         :root { --bg: #808080; --bg-dark: #606060; --bg-darker: #404040; --bg-card: rgba(0,0,0,0.2); --text: #FFFFFF; --text-muted: #999999; --accent: #ADD8E6; --accent-hover: #9EC5D6; --gold: #FFD700; --danger: #FF6B6B; --success: #4CAF50; --radius: 16px; --radius-sm: 8px; --radius-lg: 25px; --footer-height: 70px; --nav-height: 50px; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -229,7 +229,6 @@
                 <li><a href="messages.html"><span class="ico ico-messages"></span>Messages</a></li>
                 <li><a href="stories.html"><span class="ico ico-stories"></span>Stories</a></li>
                 <li><a href="slideshow.html"><span class="ico ico-slideshow"></span>Slideshow</a></li>
-                 <li><a href="hot.html"><span class="ico ico-hot"></span>Hot</a></li>
                 <li><a href="channels.html"><span class="ico ico-channels"></span>Channels</a></li>
                 <li><a href="shops.html"><span class="ico ico-shops"></span>Shops</a></li>
                 <li><a href="explore.html"><span class="ico ico-explore"></span>Explore</a></li>
@@ -453,7 +452,16 @@ function filterAndRenderFeed(){
         return;
     }
     feed.innerHTML='';
-    posts.forEach(function(post){var el=createPostElement(post);if(el)feed.appendChild(el);});
+    posts.forEach(function(post, index){
+        var el = createPostElement(post);
+        if (el) feed.appendChild(el);
+        // Insert an ad after every 5 posts (and not after the very last one)
+        if ((index + 1) % 5 === 0 && index < posts.length - 1) {
+            if (window.MuseAds && window.MuseAds.insertAd) {
+                window.MuseAds.insertAd(feed, 'centre');
+            }
+        }
+    });
 }
 function formatPostText(raw){
     if(!raw)return'';
