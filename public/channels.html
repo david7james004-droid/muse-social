@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#808080">
-    <title>Shops | Muse</title>
+    <title>Channels | Muse</title>
     <link rel="icon" type="image/png" href="icon-512.png">
     <script src="guard.js"></script>
     <script src="ads-widget.js"></script>
@@ -104,11 +104,8 @@
         .act-btn .ico       { width: 18px; height: 18px; margin-right: 4px; }
         .filter-chip .ico   { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
         .dropdown-menu .ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
-        .shop-meta .ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
-        .contact-box .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
-        .shop-btn .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
-        .modal-buttons .ico { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
-        .lightbox-close .ico { width: 24px; height: 24px; }
+        .ch-btn .ico, .cpost-like .ico, .report-btn .ico, .delete-btn .ico, .cpost-actions .ico { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; }
+        .ch-stats .ico { width: 13px; height: 13px; margin-right: 2px; vertical-align: -2px; }
         .footer-muse-img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; }
         @media (max-width:480px) { .footer-muse-img { width: 24px; height: 24px; } }
 
@@ -116,40 +113,46 @@
         .tab-btn{flex:1;padding:8px;border-radius:20px;border:1px solid #666;background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:0.85rem;}
         .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
         .search-bar{padding:0 16px 8px;display:flex;gap:6px;flex-wrap:wrap;}
-        .search-bar input{flex:1;min-width:140px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
+        .search-bar input{flex:1;min-width:160px;padding:9px 12px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.85rem;outline:none;}
         .search-bar select{padding:9px 10px;border-radius:18px;border:2px solid #666;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:0.8rem;outline:none;}
         .search-bar select option{background:#404040;color:#fff;}
-        .shop-list{padding:0 16px;}
-        .shop-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;}
-        .shop-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;overflow:hidden;flex-shrink:0;cursor:pointer;}
-        .shop-avatar img{width:100%;height:100%;object-fit:cover;}
-        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
-        .shop-info{flex:1;min-width:0;}
-        .shop-name{font-weight:700;color:#fff;font-size:0.95rem;cursor:pointer;}
-        .shop-bio{font-size:0.75rem;color:var(--text-muted);margin:3px 0;}
-        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;margin-top:3px;}
-        .owner-av{width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.6rem;overflow:hidden;flex-shrink:0;}
+        .channels-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+        .channel-card{background:var(--bg-card);border-radius:var(--radius-sm);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,0.05);}
+        .ch-cover{width:100%;height:92px;background:linear-gradient(135deg,#ADD8E6,#FFD700);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;}
+        .ch-cover img{width:100%;height:100%;object-fit:cover;}
+        .ch-cover span{font-size:1.8rem;font-weight:700;color:#000;}
+        .ch-body{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1;}
+        .ch-name{font-weight:700;color:#fff;font-size:0.85rem;cursor:pointer;line-height:1.2;}
+        .ch-cat{font-size:0.62rem;color:var(--accent);background:rgba(173,216,230,0.15);padding:2px 6px;border-radius:8px;display:inline-block;width:fit-content;}
+        .ch-bio{font-size:0.68rem;color:var(--text-muted);line-height:1.25;max-height:2.5em;overflow:hidden;}
+        .owner-row{display:flex;align-items:center;gap:5px;cursor:pointer;}
+        .owner-av{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:0.55rem;overflow:hidden;flex-shrink:0;}
         .owner-av img{width:100%;height:100%;object-fit:cover;}
-        .owner-tag{font-size:0.7rem;color:var(--accent);font-weight:600;}
-        .shop-meta{font-size:0.7rem;color:#888;margin-top:4px;}
-        .shop-btn{padding:6px 10px;border-radius:14px;border:none;cursor:pointer;font-size:0.72rem;font-weight:600;font-family:inherit;background:var(--accent);color:#000;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;}
-        .products-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 12px;}
-        .product-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:8px;cursor:pointer;}
-        .product-img{width:100%;height:120px;object-fit:cover;border-radius:8px;background:#333;display:block;}
-        .product-title{font-weight:600;font-size:0.8rem;margin-top:5px;}
-        .product-price{color:var(--gold);font-weight:700;font-size:0.8rem;}
-        .product-cat{font-size:0.6rem;color:var(--accent);}
-        .product-loc{font-size:0.6rem;color:var(--text-muted);}
-        #shopDetail{display:none;padding:0 16px;}
-        .shop-header{background:var(--bg-card);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center;}
-        .shop-header .shop-avatar{width:80px;height:80px;font-size:2rem;margin:0 auto 8px;}
-        .shop-header h2{color:var(--accent);font-size:1.2rem;}
-        .shop-header .bio{font-size:0.85rem;color:var(--text-muted);margin:8px 0;}
-        .contact-box{font-size:0.75rem;color:#ddd;margin:8px 0;text-align:left;background:rgba(0,0,0,0.2);padding:8px;border-radius:8px;}
-        .contact-box div{margin:2px 0;word-break:break-word;}
-        .contact-box a{color:var(--accent);text-decoration:none;}
-        .shop-header .actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+        .avatar-reg{box-shadow:0 0 0 2px #4CAF50,0 0 10px #4CAF50;}
+        .owner-tag{font-size:0.65rem;color:var(--accent);font-weight:600;}
+        .ch-stats{font-size:0.62rem;color:#888;}
+        .ch-actions{display:flex;gap:4px;margin-top:4px;}
+        .ch-btn{flex:1;padding:5px 6px;border-radius:10px;border:none;cursor:pointer;font-size:0.65rem;font-weight:600;font-family:inherit;white-space:nowrap;}
+        .btn-sub{background:var(--success);color:#fff;}.btn-unsub{background:rgba(255,255,255,0.1);color:#ddd;border:1px solid #555;}.btn-view{background:var(--accent);color:#000;}
+        .btn-edit{background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);}
+        #channelDetail{display:none;padding:0 16px;}
+        .channel-header{background:var(--bg-card);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center;}
+        .channel-header .ch-cover{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;border:3px solid var(--gold);}
+        .channel-header h2{color:var(--accent);font-size:1.2rem;}
+        .channel-header .bio{font-size:0.85rem;color:var(--text-muted);margin:8px 0;}
+        .channel-header .actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
         .back-btn{padding:8px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid #555;border-radius:20px;cursor:pointer;font-family:inherit;margin-bottom:12px;}
+        .cpost{background:var(--bg-card);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;}
+        .cpost-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;}
+        .cpost-title{font-weight:600;color:#fff;font-size:0.95rem;}
+        .cpost-cat{font-size:0.62rem;color:var(--accent);background:rgba(173,216,230,0.15);padding:2px 6px;border-radius:8px;}
+        .cpost-desc{font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;}
+        .cpost-media{width:100%;max-height:240px;object-fit:cover;border-radius:8px;cursor:pointer;background:#000;}
+        .cpost-actions{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:0.75rem;color:#aaa;flex-wrap:wrap;}
+        .cpost-like{background:rgba(255,255,255,0.08);border:1px solid #555;color:#fff;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
+        .cpost-like.liked{color:#FF6B6B;border-color:#FF6B6B;}
+        .report-btn{background:rgba(255,167,38,0.15);border:1px solid #FFA726;color:#FFA726;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
+        .delete-btn{background:rgba(255,107,107,0.2);border:1px solid var(--danger);color:var(--danger);padding:4px 10px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.75rem;}
         .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center;padding:20px;}
         .modal-overlay.active{display:flex;}
         .modal-box{background:var(--bg-darker);border-radius:var(--radius);padding:20px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;}
@@ -158,16 +161,10 @@
         .input-group input,.input-group textarea,.input-group select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.08);border:2px solid #666;border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;}
         .input-group select option{background:#404040;color:#fff;}
         .modal-buttons{display:flex;gap:8px;margin-top:12px;}
-        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;}
-        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;}
-        #productModalOverlay{z-index:550;}
-        #contactModal{z-index:650;}
-        #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:700;align-items:center;justify-content:center;}
-        #lightbox.active{display:flex;}
-        #lightbox img{max-width:95vw;max-height:90vh;object-fit:contain;border-radius:8px;}
-        .lightbox-close{position:absolute;top:16px;right:24px;color:#fff;font-size:2rem;cursor:pointer;background:none;border:none;}
-        .product-images{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;}
-        .product-images img{height:180px;object-fit:cover;border-radius:8px;flex-shrink:0;cursor:pointer;}
+        .btn-cancel{flex:1;padding:10px;background:transparent;border:1px solid #666;color:var(--text-muted);border-radius:20px;cursor:pointer;font-family:inherit;}
+        .btn-save{flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-family:inherit;}
+        #mediaModal .modal-box{max-width:600px;background:#000;}
+        #mediaModal video,#mediaModal img{width:100%;max-height:70vh;object-fit:contain;border-radius:8px;}
         .footer-dashboard{position:fixed;bottom:0;left:0;right:0;background:var(--bg-darker);border-top:2px solid var(--gold);z-index:300;max-width:600px;margin:0 auto;}
         .footer-dashboard.collapsed{transform:translateY(calc(100% - 44px));}.footer-handle{text-align:center;padding:6px;cursor:pointer;}
         .footer-handle-bar{display:inline-block;width:40px;height:4px;background:var(--text-muted);border-radius:2px;}
@@ -193,7 +190,7 @@
                 <li><a href="messages.html"><span class="ico ico-messages"></span>Messages</a></li>
                 <li><a href="stories.html"><span class="ico ico-stories"></span>Stories</a></li>
                 <li><a href="slideshow.html"><span class="ico ico-slideshow"></span>Slideshow</a></li>
-                 <li><a href="hot.html"><span class="ico ico-hot"></span>Hot</a></li>
+                <li><a href="hot.html"><span class="ico ico-hot"></span>Hot</a></li>
                 <li><a href="channels.html"><span class="ico ico-channels"></span>Channels</a></li>
                 <li><a href="shops.html"><span class="ico ico-shops"></span>Shops</a></li>
                 <li><a href="explore.html"><span class="ico ico-explore"></span>Explore</a></li>
@@ -211,93 +208,85 @@
                 <li><a href="sitemap.html"><span class="ico ico-sitemap"></span>Sitemap</a></li>
             </ul>
         </div>
-       <div class="nav-center"><h1 class="page-title">Shops</h1></div>
+       <div class="nav-center"><h1 class="page-title">Channels</h1></div>
         <div class="nav-right">
             <a href="messages.html" class="nav-icon" id="msgIcon"><span class="ico ico-messages"></span><span class="notification-dot" id="msgDot"></span></a>
              <a href="notifications.html" class="nav-icon" id="notification"><span class="ico ico-notification"></span><span class="notification-dot" id="notifDot"></span></a>
         </div>
     </header>
 
-    <div id="shopsMain">
+    <div id="channelsMain">
         <div class="tabs">
-            <button class="tab-btn active" data-tab="all">All Shops</button>
-            <button class="tab-btn" data-tab="mine">My Shops</button>
+            <button class="tab-btn active" data-tab="browse">Browse</button>
+            <button class="tab-btn" data-tab="subscribed">Subscribed</button>
+            <button class="tab-btn" data-tab="mine">My Channels</button>
         </div>
         <div class="search-bar">
-            <input type="text" id="shopSearch" placeholder="Search shops or products...">
-            <select id="shopCategoryFilter">
-                <option value="">All Categories</option><option value="General">General</option><option value="Electronics">Electronics</option><option value="Fashion">Fashion</option><option value="Home">Home</option><option value="Beauty">Beauty</option><option value="Sports">Sports</option><option value="Books">Books</option><option value="Services">Services</option><option value="Other">Other</option>
+            <input type="text" id="channelSearch" placeholder="Search channels or owners...">
+            <select id="channelCategoryFilter">
+                <option value="">All Categories</option>
+                <option value="General">General</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Music">Music</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Education">Education</option>
+                <option value="Tech">Tech</option>
+                <option value="Sports">Sports</option>
+                <option value="Lifestyle">Lifestyle</option>
+                <option value="News">News</option>
+                <option value="Other">Other</option>
             </select>
-            <input type="text" id="shopCountryFilter" placeholder="Country">
-            <input type="text" id="shopCityFilter" placeholder="City">
         </div>
         <div id="mineActionBar" style="display:none;padding:0 16px 8px;">
-            <button class="btn-save" id="newShopBtn" style="width:100%;">+ Open New Shop</button>
+            <button class="btn-save" id="newChannelBtn" style="width:100%;">+ Create New Channel</button>
         </div>
-        <div id="globalProductsSection" style="display:none;">
-            <h3 style="color:var(--accent);padding:0 16px 8px;font-size:0.9rem;">Matching Products</h3>
-            <div class="products-grid" id="globalProductsGrid"></div>
+        <div id="channelsList" class="channels-grid"></div>
+    </div>
+
+    <div id="channelDetail"></div>
+</div>
+
+<div class="modal-overlay" id="channelModal">
+    <div class="modal-box">
+        <h3 id="channelModalTitle">Create Channel</h3>
+        <div class="input-group"><label>Channel Name</label><input type="text" id="channelNameInput" maxlength="60"></div>
+        <div class="input-group"><label>Bio</label><textarea id="channelBioInput" rows="2" maxlength="300"></textarea></div>
+        <div class="input-group"><label>Category</label>
+            <select id="channelCategoryInput">
+                <option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option>
+            </select>
         </div>
-        <h3 style="color:var(--accent);padding:0 16px 8px;font-size:0.9rem;" id="shopsHeading">Shops</h3>
-        <div id="shopsList" class="shop-list"></div>
-    </div>
-    <div id="shopDetail"></div>
-</div>
-
-<div class="modal-overlay" id="shopModal">
-    <div class="modal-box">
-        <h3 id="shopModalTitle">Open a Shop</h3>
-        <div class="input-group"><label>Shop Name</label><input type="text" id="shopNameInput" maxlength="60"></div>
-        <div class="input-group"><label>Category</label><select id="shopCategoryInput"><option value="General">General</option><option value="Electronics">Electronics</option><option value="Fashion">Fashion</option><option value="Home">Home</option><option value="Beauty">Beauty</option><option value="Sports">Sports</option><option value="Books">Books</option><option value="Services">Services</option><option value="Other">Other</option></select></div>
-        <div class="input-group"><label>Bio</label><textarea id="shopBioInput" rows="2" maxlength="300"></textarea></div>
-        <div class="input-group"><label>Contact Email</label><input type="email" id="shopEmailInput" maxlength="120"></div>
-        <div class="input-group"><label>Contact Phone</label><input type="text" id="shopPhoneInput" maxlength="40"></div>
-        <div class="input-group"><label>Shop Address</label><input type="text" id="shopAddressInput" maxlength="160"></div>
-        <div class="input-group"><label>Shop Picture</label><input type="file" id="shopAvatarInput" accept="image/*"></div>
-        <div class="modal-buttons"><button class="btn-cancel" id="shopCancelBtn">Cancel</button><button class="btn-save" id="shopSaveBtn">Save</button></div>
+        <div class="input-group"><label>Channel Picture</label><input type="file" id="channelAvatarInput" accept="image/*"></div>
+        <div class="modal-buttons"><button class="btn-cancel" id="channelCancelBtn">Cancel</button><button class="btn-save" id="channelSaveBtn">Save</button></div>
     </div>
 </div>
 
-<div class="modal-overlay" id="addProductModal">
+<div class="modal-overlay" id="uploadPostModal">
     <div class="modal-box">
-        <h3>Add Product</h3>
-        <div class="input-group"><label>Title</label><input type="text" id="prodTitle" maxlength="80"></div>
-        <div class="input-group"><label>Description</label><textarea id="prodDesc" rows="2" maxlength="300"></textarea></div>
-        <div class="input-group"><label>Price</label><input type="text" id="prodPrice" placeholder="e.g. $25" maxlength="30"></div>
-        <div class="input-group"><label>Condition</label><select id="prodCondition"><option value="new">New</option><option value="used">Used</option><option value="service">Service</option></select></div>
-        <div class="input-group"><label>Category</label><select id="prodCategory"><option value="General">General</option><option value="Electronics">Electronics</option><option value="Fashion">Fashion</option><option value="Home">Home</option><option value="Beauty">Beauty</option><option value="Sports">Sports</option><option value="Books">Books</option><option value="Services">Services</option><option value="Other">Other</option></select></div>
-        <div class="input-group"><label>Country</label><input type="text" id="prodCountry" maxlength="60"></div>
-        <div class="input-group"><label>City / Town</label><input type="text" id="prodCity" maxlength="60"></div>
-        <div class="input-group"><label>Product Images * (up to 6)</label><input type="file" id="prodImages" accept="image/*" multiple></div>
-        <div class="modal-buttons"><button class="btn-cancel" id="addProductCancel">Cancel</button><button class="btn-save" id="addProductSubmit">Add Product</button></div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="productModalOverlay">
-    <div class="modal-box">
-        <h3 id="productModalTitle">Product</h3>
-        <div id="productModalBody"></div>
-        <div class="modal-buttons">
-            <button class="btn-cancel" id="productCloseBtn">Close</button>
-            <button class="btn-save" id="productContactBtn"><span class="ico ico-comment"></span>Contact Seller</button>
+        <h3>Upload Channel Post</h3>
+        <div class="input-group"><label>Title</label><input type="text" id="postTitle" maxlength="80"></div>
+        <div class="input-group"><label>Description</label><textarea id="postDesc" rows="2" maxlength="300"></textarea></div>
+        <div class="input-group"><label>Video Category</label>
+            <select id="postCategory">
+                <option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option>
+            </select>
         </div>
+        <div class="input-group"><label>Video or Image * (video up to 150MB)</label><input type="file" id="postMedia" accept="video/*,image/*"></div>
+        <div class="modal-buttons"><button class="btn-cancel" id="uploadPostCancel">Cancel</button><button class="btn-save" id="uploadPostSubmit">Upload</button></div>
     </div>
 </div>
 
-<div class="modal-overlay" id="contactModal">
+<div class="modal-overlay" id="mediaModal">
     <div class="modal-box">
-        <h3>Contact Seller</h3>
-        <div class="input-group"><label>Message</label><textarea id="contactMessage" rows="4" maxlength="500"></textarea></div>
-        <div class="modal-buttons"><button class="btn-cancel" id="contactCancel">Cancel</button><button class="btn-save" id="contactSend">Send</button></div>
+        <div id="mediaModalContent"></div>
+        <div class="modal-buttons"><button class="btn-save" id="mediaModalClose">Close</button></div>
     </div>
 </div>
-
-<div id="lightbox"><button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('active')"><span class="ico ico-close"></span></button><img id="lightboxImg" src=""></div>
 
 <footer class="footer-dashboard collapsed" id="footerDashboard">
     <div class="footer-handle" id="footerHandle"><div class="footer-handle-bar"></div></div>
     <div class="footer-paths">
-        <a href="profile.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-profile"></span></span><span class="footer-path-label">Profile</span></a>
+         <a href="profile.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-profile"></span></span><span class="footer-path-label">Profile</span></a>
         <a href="media-uploads.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-uploads"></span></span><span class="footer-path-label">Uploads</span></a>
         <a href="centre.html" class="footer-muse-btn" id="footerMuseBtn" title="Centre"><img src="icon-512.png" alt="Muse" class="footer-muse-img"></a>
         <a href="friends.html" class="footer-path"><span class="footer-path-icon"><span class="ico ico-friends"></span></span><span class="footer-path-label">Friends</span></a>
@@ -307,234 +296,197 @@
 <div id="toast"></div>
 
 <script>
-var API_BASE='/api', currentUser=null, currentTab='all', activeShopId=null, activeShop=null, activeProducts=[], activeProduct=null, contactSellerId=null, editingShopId=null;
+var API_BASE='/api', currentUser=null, currentTab='browse', activeChannelId=null, activeChannel=null, activePosts=[], viewed={}, editingChannelId=null;
 document.addEventListener('DOMContentLoaded', function(){
     var s=localStorage.getItem('muse_user'); if(!s){window.location.href='index.html';return;} currentUser=JSON.parse(s);
     setupUI();
-    var p=new URLSearchParams(location.search).get('shop'); if(p) openShop(p); else loadShops('all');
+    var ch=new URLSearchParams(location.search).get('channel'); if(ch) openChannel(ch); else loadChannels('browse');
 });
 function setupUI(){
     document.getElementById('museMenuBtn').addEventListener('click',e=>{e.stopPropagation();document.getElementById('dropdownMenu').classList.toggle('show');});
     document.addEventListener('click',()=>document.getElementById('dropdownMenu').classList.remove('show'));
     document.querySelectorAll('.tab-btn').forEach(t=>t.addEventListener('click',function(){
         document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); this.classList.add('active');
-        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display=currentTab==='mine'?'block':'none'; loadShops(currentTab);
+        currentTab=this.dataset.tab; document.getElementById('mineActionBar').style.display = currentTab==='mine'?'block':'none'; loadChannels(currentTab);
     }));
-    ['shopSearch','shopCategoryFilter','shopCountryFilter','shopCityFilter'].forEach(id=>{
-        document.getElementById(id).addEventListener(id==='shopSearch'||id==='shopCountryFilter'||id==='shopCityFilter'?'input':'change', debounce(()=>loadShops(currentTab),250));
-    });
-    document.getElementById('newShopBtn').addEventListener('click', ()=>openShopModal(null));
-    document.getElementById('shopCancelBtn').addEventListener('click', ()=>document.getElementById('shopModal').classList.remove('active'));
-    document.getElementById('shopSaveBtn').addEventListener('click', saveShop);
-    document.getElementById('addProductCancel').addEventListener('click', ()=>document.getElementById('addProductModal').classList.remove('active'));
-    document.getElementById('addProductSubmit').addEventListener('click', addProduct);
-    document.getElementById('productCloseBtn').addEventListener('click', closeProductModal);
-    document.getElementById('productContactBtn').addEventListener('click', ()=>{ if(activeProduct) openContactSeller(activeProduct.user_id, activeProduct.title); });
-    document.getElementById('contactCancel').addEventListener('click', ()=>document.getElementById('contactModal').classList.remove('active'));
-    document.getElementById('contactSend').addEventListener('click', sendContactMessage);
+    document.getElementById('channelSearch').addEventListener('input', debounce(()=>loadChannels(currentTab),250));
+    document.getElementById('channelCategoryFilter').addEventListener('change', ()=>loadChannels(currentTab));
+    document.getElementById('newChannelBtn').addEventListener('click', ()=>openChannelModal(null));
+    document.getElementById('channelCancelBtn').addEventListener('click', ()=>document.getElementById('channelModal').classList.remove('active'));
+    document.getElementById('channelSaveBtn').addEventListener('click', saveChannel);
+    document.getElementById('uploadPostCancel').addEventListener('click', ()=>document.getElementById('uploadPostModal').classList.remove('active'));
+    document.getElementById('uploadPostSubmit').addEventListener('click', uploadPost);
+    document.getElementById('mediaModalClose').addEventListener('click', ()=>{document.getElementById('mediaModal').classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';});
+    document.getElementById('mediaModal').addEventListener('click', function(e){if(e.target===this){this.classList.remove('active');document.getElementById('mediaModalContent').innerHTML='';}});
     document.getElementById('footerHandle').addEventListener('click', ()=>document.getElementById('footerDashboard').classList.toggle('collapsed'));
 }
 function ownerRow(av, tag, uid, isReg){
     var inner=av?'<img src="'+av+'">':escHtml((tag||'?')[0].toUpperCase());
     return '<div class="owner-row" onclick="event.stopPropagation();window.location.href=\'profile.html?user='+encodeURIComponent(uid||tag)+'\'"><div class="owner-av '+(isReg?'avatar-reg':'')+'">'+inner+'</div><span class="owner-tag">@'+escHtml(tag)+'</span></div>';
 }
-function loadShops(tab){
-    var q=document.getElementById('shopSearch').value.trim();
-    var cat=document.getElementById('shopCategoryFilter').value;
-    var country=document.getElementById('shopCountryFilter').value.trim();
-    var city=document.getElementById('shopCityFilter').value.trim();
-    var globalProductsSection=document.getElementById('globalProductsSection');
-    if(q || country || city || cat){
-        fetch(API_BASE+'/products?q='+encodeURIComponent(q)+'&category='+encodeURIComponent(cat)+'&country='+encodeURIComponent(country)+'&city='+encodeURIComponent(city))
-        .then(r=>r.json()).then(res=>{
-            var g=document.getElementById('globalProductsGrid');
-            if(res.success && res.products && res.products.length){
-                globalProductsSection.style.display='block';
-                g.innerHTML=res.products.map(function(p){
-                    var img=p.image||'';
-                    return '<div class="product-card" onclick="openGlobalProduct(\''+p.shop_id+'\',\''+p.id+'\')">'+
-                        '<img class="product-img" src="'+img+'">'+
-                        '<div class="product-title">'+escHtml(p.title)+'</div>'+
-                        '<div class="product-price">'+escHtml(p.price||'Contact')+'</div>'+
-                        '<div class="product-cat">'+escHtml(p.category||'General')+'</div>'+
-                        '<div class="product-loc">'+escHtml((p.city||'')+(p.city&&p.country?' · ':'')+(p.country||''))+'</div>'+
-                    '</div>';
-                }).join('');
-            } else { globalProductsSection.style.display='none'; }
-        });
-    } else { globalProductsSection.style.display='none'; }
-    var url = tab==='mine' ? API_BASE+'/shops/mine/'+currentUser.id+'?q='+encodeURIComponent(q)+'&category='+encodeURIComponent(cat) : API_BASE+'/shops?userId='+currentUser.id+'&q='+encodeURIComponent(q)+'&category='+encodeURIComponent(cat);
+function getFilters(){
+    return { q: document.getElementById('channelSearch').value.trim(), category: document.getElementById('channelCategoryFilter').value };
+}
+function loadChannels(tab){
+    var f=getFilters();
+    var url;
+    if(tab==='subscribed') url=API_BASE+'/channels/subscribed/'+currentUser.id+'?q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
+    else if(tab==='mine') url=API_BASE+'/channels/mine/'+currentUser.id+'?q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
+    else url=API_BASE+'/channels?userId='+currentUser.id+'&q='+encodeURIComponent(f.q)+'&category='+encodeURIComponent(f.category);
     fetch(url).then(r=>r.json()).then(res=>{
-        var c=document.getElementById('shopsList');
-        document.getElementById('shopsHeading').textContent = tab==='mine' ? 'My Shops' : 'All Shops';
-        if(!res.success||!res.shops||!res.shops.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">No shops found.</div>';return;}
-        c.innerHTML=res.shops.map(function(s){
-            var av=s.avatar?'<img src="'+s.avatar+'">':escHtml((s.name||'?')[0].toUpperCase());
-            return '<div class="shop-card">'+
-                '<div class="shop-avatar" onclick="window.location.href=\'profile.html?user='+encodeURIComponent(s.user_id)+'\'">'+av+'</div>'+
-                '<div class="shop-info">'+
-                    '<div class="shop-name" onclick="openShop(\''+s.id+'\')">'+escHtml(s.name)+'</div>'+
-                    '<div class="shop-bio">'+escHtml(s.bio||'')+'</div>'+
-                    '<div class="shop-bio">'+escHtml(s.category||'General')+'</div>'+
-                    ownerRow(s.owner_avatar,s.owner_tag,s.user_id,s.owner_is_registered)+
-                    '<div class="shop-meta"><span class="ico ico-shops"></span>'+s.product_count+' products'+(s.contact_phone?' · <span class="ico ico-phone"></span>'+escHtml(s.contact_phone):'')+'</div>'+
-                '</div>'+
-                '<div style="display:flex;flex-direction:column;gap:6px;">'+
-                    '<button class="shop-btn" onclick="openShop(\''+s.id+'\')">View</button>'+
-                    (s.is_owner?'<button class="shop-btn" onclick="editShop(\''+s.id+'\')" style="background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);"><span class="ico ico-edit"></span>Edit</button>':'')+
+        var c=document.getElementById('channelsList');
+        if(!res.success||!res.channels||!res.channels.length){c.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No channels found.</div>';return;}
+        c.innerHTML=res.channels.map(function(ch){
+            var cover=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+            return '<div class="channel-card">'+
+                '<div class="ch-cover" onclick="openChannel(\''+ch.id+'\')">'+cover+'</div>'+
+                '<div class="ch-body">'+
+                    '<div class="ch-name" onclick="openChannel(\''+ch.id+'\')">'+escHtml(ch.name)+'</div>'+
+                    '<div class="ch-cat">'+escHtml(ch.category||'General')+'</div>'+
+                    '<div class="ch-bio">'+escHtml(ch.bio||'')+'</div>'+
+                    ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
+                    '<div class="ch-stats"><span class="ico ico-friends"></span>'+ch.subscriber_count+' · <span class="ico ico-video"></span>'+ch.post_count+'</div>'+
+                    '<div class="ch-actions">'+
+                        '<button class="ch-btn btn-view" onclick="openChannel(\''+ch.id+'\')">View</button>'+
+                        (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')"><span class="ico ico-edit"></span>Edit</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="toggleSubscribe(\''+ch.id+'\',this)">'+(ch.is_subscribed?'Unsub':'Sub')+'</button>')+
+                    '</div>'+
                 '</div>'+
             '</div>';
         }).join('');
     });
 }
-function openGlobalProduct(shopId, productId){ openShop(shopId, productId); }
-function openShopModal(s){
-    editingShopId = s ? s.id : null;
-    document.getElementById('shopModalTitle').textContent = s ? 'Edit Shop' : 'Open a Shop';
-    document.getElementById('shopNameInput').value = s ? (s.name||'') : '';
-    document.getElementById('shopCategoryInput').value = s ? (s.category||'General') : 'General';
-    document.getElementById('shopBioInput').value = s ? (s.bio||'') : '';
-    document.getElementById('shopEmailInput').value = s ? (s.contact_email||'') : '';
-    document.getElementById('shopPhoneInput').value = s ? (s.contact_phone||'') : '';
-    document.getElementById('shopAddressInput').value = s ? (s.contact_address||'') : '';
-    document.getElementById('shopAvatarInput').value = '';
-    document.getElementById('shopModal').classList.add('active');
+function toggleSubscribe(id,btn){
+    fetch(API_BASE+'/channels/'+id+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');loadChannels(currentTab);}else showToast(res.error||'Failed');
+    });
 }
-function editShop(id){
-    if(activeShop && activeShop.id===id) openShopModal(activeShop);
-    else fetch(API_BASE+'/shops/'+id+'?userId='+currentUser.id).then(r=>r.json()).then(res=>{ if(res.success) openShopModal(res.shop); });
+function openChannelModal(ch){
+    editingChannelId = ch ? ch.id : null;
+    document.getElementById('channelModalTitle').textContent = ch ? 'Edit Channel' : 'Create Channel';
+    document.getElementById('channelNameInput').value = ch ? (ch.name||'') : '';
+    document.getElementById('channelBioInput').value = ch ? (ch.bio||'') : '';
+    document.getElementById('channelCategoryInput').value = ch ? (ch.category||'General') : 'General';
+    document.getElementById('channelAvatarInput').value = '';
+    document.getElementById('channelModal').classList.add('active');
 }
-function saveShop(){
-    var name=document.getElementById('shopNameInput').value.trim(); if(!name){showToast('Enter shop name');return;}
-    var fd=new FormData();
-    fd.append('userId',currentUser.id); fd.append('name',name);
-    fd.append('category',document.getElementById('shopCategoryInput').value);
-    fd.append('bio',document.getElementById('shopBioInput').value.trim());
-    fd.append('contact_email',document.getElementById('shopEmailInput').value.trim());
-    fd.append('contact_phone',document.getElementById('shopPhoneInput').value.trim());
-    fd.append('contact_address',document.getElementById('shopAddressInput').value.trim());
-    var f=document.getElementById('shopAvatarInput').files[0]; if(f) fd.append('avatar',f);
-    var method = editingShopId ? 'PUT' : 'POST';
-    var url = editingShopId ? API_BASE+'/shops/'+editingShopId : API_BASE+'/shops';
+function editChannel(id){
+    if(!activeChannel && currentTab==='mine'){
+        fetch(API_BASE+'/channels/'+id+'?userId='+currentUser.id).then(r=>r.json()).then(res=>{ if(res.success) openChannelModal(res.channel); });
+    } else if(activeChannel && activeChannel.id===id) openChannelModal(activeChannel);
+    else fetch(API_BASE+'/channels/'+id+'?userId='+currentUser.id).then(r=>r.json()).then(res=>{ if(res.success) openChannelModal(res.channel); });
+}
+function saveChannel(){
+    var name=document.getElementById('channelNameInput').value.trim(); if(!name){showToast('Enter channel name');return;}
+    var bio=document.getElementById('channelBioInput').value.trim(); var category=document.getElementById('channelCategoryInput').value;
+    var f=document.getElementById('channelAvatarInput').files[0];
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('name',name); fd.append('bio',bio); fd.append('category',category);
+    if(f) fd.append('avatar',f);
+    var method = editingChannelId ? 'PUT' : 'POST';
+    var url = editingChannelId ? API_BASE+'/channels/'+editingChannelId : API_BASE+'/channels';
     fetch(url,{method:method,body:fd}).then(r=>r.json()).then(res=>{
-        if(res.success){document.getElementById('shopModal').classList.remove('active');showToast(editingShopId?'Shop updated':'Shop created!');editingShopId=null;if(activeShopId)openShop(activeShopId);loadShops(currentTab);}
+        if(res.success){ document.getElementById('channelModal').classList.remove('active'); showToast(editingChannelId?'Channel updated':'Channel created! 📺'); editingChannelId=null; if(activeChannelId) loadChannelDetail(activeChannelId); loadChannels(currentTab); }
         else showToast(res.error||'Failed');
     });
 }
-function openShop(id, openProductId){
-    activeShopId=id; document.getElementById('shopsMain').style.display='none'; document.getElementById('shopDetail').style.display='block';
-    document.getElementById('shopDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Loading shop...</div>';
-    fetch(API_BASE+'/shops/'+id+'?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
-        if(!res.success){document.getElementById('shopDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Shop not found</div>';return;}
-        activeShop=res.shop; activeProducts=res.products||[];
-        renderShopDetail();
-        if(openProductId) setTimeout(()=>openProductModal(openProductId),100);
-    });
+function openChannel(id){
+    activeChannelId=id; document.getElementById('channelsMain').style.display='none'; document.getElementById('channelDetail').style.display='block';
+    document.getElementById('channelDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Loading channel...</div>';
+    loadChannelDetail(id); loadChannelPosts(id);
 }
-function renderShopDetail(){
-    var s=activeShop; var av=s.avatar?'<img src="'+s.avatar+'">':escHtml((s.name||'?')[0].toUpperCase());
-    var contact='';
-    if(s.contact_email) contact+='<div><span class="ico ico-mail"></span><a href="mailto:'+escHtml(s.contact_email)+'">'+escHtml(s.contact_email)+'</a></div>';
-    if(s.contact_phone) contact+='<div><span class="ico ico-phone"></span><a href="tel:'+escHtml(s.contact_phone)+'">'+escHtml(s.contact_phone)+'</a></div>';
-    if(s.contact_address) contact+='<div><span class="ico ico-sitemap"></span>'+escHtml(s.contact_address)+'</div>';
-    var html='<button class="back-btn" onclick="closeShop()">← All Shops</button>'+
-        '<div class="shop-header">'+
-            '<div class="shop-avatar">'+av+'</div>'+
-            '<h2>'+escHtml(s.name)+'</h2>'+
-            '<div class="shop-bio" style="font-size:0.75rem;color:var(--accent);">'+escHtml(s.category||'General')+'</div>'+
-            '<div class="bio">'+escHtml(s.bio||'')+'</div>'+
-            (contact?'<div class="contact-box">'+contact+'</div>':'')+
-            ownerRow(s.owner_avatar,s.owner_tag,s.user_id,s.owner_is_registered)+
-            '<div class="actions">'+
-                (s.is_owner?'<button class="shop-btn" onclick="editShop(\''+s.id+'\')" style="background:rgba(255,215,0,0.2);color:var(--gold);border:1px solid var(--gold);"><span class="ico ico-edit"></span>Edit Shop</button><button class="shop-btn" onclick="openAddProduct()">+ Add Product</button>':'<button class="shop-btn" onclick="openContactSeller(\''+s.user_id+'\')"><span class="ico ico-comment"></span>Contact Seller</button>')+
-                '<button class="shop-btn" onclick="copyShopLink()"><span class="ico ico-share"></span>Share</button>'+
+function loadChannelDetail(id){
+    fetch(API_BASE+'/channels/'+id+'?userId='+encodeURIComponent(currentUser.id)).then(r=>r.json()).then(res=>{
+        if(!res.success){document.getElementById('channelDetail').innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px;">Channel not found</div>';return;}
+        activeChannel=res.channel; var ch=res.channel; var cover=ch.avatar?'<img src="'+ch.avatar+'">':escHtml((ch.name||'?')[0].toUpperCase());
+        var html='<button class="back-btn" onclick="closeChannel()">← All Channels</button>'+
+            '<div class="channel-header">'+
+                '<div class="ch-cover">'+cover+'</div>'+
+                '<h2>'+escHtml(ch.name)+'</h2>'+
+                '<div class="ch-cat" style="margin:4px auto;">'+escHtml(ch.category||'General')+'</div>'+
+                '<div class="bio">'+escHtml(ch.bio||'')+'</div>'+
+                ownerRow(ch.owner_avatar, ch.owner_tag, ch.user_id, ch.owner_is_registered)+
+                '<div class="ch-stats" style="margin-top:6px;"><span class="ico ico-friends"></span>'+ch.subscriber_count+' subscribers · <span class="ico ico-video"></span>'+ch.post_count+' posts</div>'+
+                '<div class="actions">'+
+                    (ch.is_owner?'<button class="ch-btn btn-edit" onclick="editChannel(\''+ch.id+'\')"><span class="ico ico-edit"></span>Edit Channel</button><button class="ch-btn btn-view" onclick="openUploadPost()">+ Upload Post</button>':'<button class="ch-btn '+(ch.is_subscribed?'btn-unsub':'btn-sub')+'" onclick="detailToggleSub()">'+(ch.is_subscribed?'Unsubscribe':'Subscribe')+'</button>')+
+                    '<button class="ch-btn btn-view" onclick="copyChannelLink()"><span class="ico ico-share"></span>Share</button>'+
+                '</div>'+
             '</div>'+
-        '</div>'+
-        '<div class="search-bar" style="padding:0 0 8px;">'+
-            '<input type="text" id="productSearch" placeholder="Search products in shop..." oninput="filterProductsInShop()">'+
-            '<select id="productCategoryFilter" onchange="filterProductsInShop()"><option value="">All Categories</option><option value="General">General</option><option value="Electronics">Electronics</option><option value="Fashion">Fashion</option><option value="Home">Home</option><option value="Beauty">Beauty</option><option value="Sports">Sports</option><option value="Books">Books</option><option value="Services">Services</option><option value="Other">Other</option></select>'+
-            '<input type="text" id="productCountryFilter" placeholder="Country" oninput="filterProductsInShop()">'+
-            '<input type="text" id="productCityFilter" placeholder="City" oninput="filterProductsInShop()">'+
-        '</div>'+
-        '<div class="products-grid" id="productsGrid"></div>';
-    document.getElementById('shopDetail').innerHTML=html;
-    renderProducts(activeProducts);
-}
-function filterProductsInShop(){
-    if(!activeShopId)return;
-    var q=document.getElementById('productSearch').value.trim();
-    var cat=document.getElementById('productCategoryFilter').value;
-    var country=document.getElementById('productCountryFilter').value.trim();
-    var city=document.getElementById('productCityFilter').value.trim();
-    fetch(API_BASE+'/shops/'+activeShopId+'?userId='+encodeURIComponent(currentUser.id)+'&q='+encodeURIComponent(q)+'&category='+encodeURIComponent(cat)+'&country='+encodeURIComponent(country)+'&city='+encodeURIComponent(city))
-    .then(r=>r.json()).then(res=>{
-        if(res.success){activeProducts=res.products||[];renderProducts(activeProducts);}
+            '<div class="search-bar" style="padding:0 0 8px;">'+
+                '<input type="text" id="postSearch" placeholder="Search videos..." oninput="filterPosts()">'+
+                '<select id="postCategoryFilter" onchange="filterPosts()"><option value="">All Video Categories</option><option value="General">General</option><option value="Gaming">Gaming</option><option value="Music">Music</option><option value="Comedy">Comedy</option><option value="Education">Education</option><option value="Tech">Tech</option><option value="Sports">Sports</option><option value="Lifestyle">Lifestyle</option><option value="News">News</option><option value="Other">Other</option></select>'+
+            '</div>'+
+            '<div id="channelPostsList"></div>';
+        document.getElementById('channelDetail').innerHTML=html;
+        renderChannelPosts(activePosts);
     });
 }
-function renderProducts(products){
-    var g=document.getElementById('productsGrid'); if(!g) return;
-    if(!products.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:30px;">No products found.</div>';return;}
-    g.innerHTML=products.map(function(p){
-        var img=(p.images&&p.images.length?p.images[0]:p.image)||'';
-        return '<div class="product-card" onclick="openProductModal(\''+p.id+'\')">'+
-            '<img class="product-img" src="'+img+'">'+
-            '<div class="product-title">'+escHtml(p.title)+'</div>'+
-            '<div class="product-price">'+escHtml(p.price||'Contact')+'</div>'+
-            '<div class="product-cat">'+escHtml(p.category||'General')+'</div>'+
-            '<div class="product-loc">'+escHtml((p.city||'')+(p.city&&p.country?' · ':'')+(p.country||''))+'</div>'+
+function loadChannelPosts(id){
+    var q=document.getElementById('postSearch')?document.getElementById('postSearch').value.trim():'';
+    var category=document.getElementById('postCategoryFilter')?document.getElementById('postCategoryFilter').value:'';
+    fetch(API_BASE+'/channels/'+id+'/posts?viewerId='+encodeURIComponent(currentUser.id)+'&q='+encodeURIComponent(q)+'&category='+encodeURIComponent(category)).then(r=>r.json()).then(res=>{
+        if(res.success){activePosts=res.posts||[];renderChannelPosts(activePosts);}
+    });
+}
+function filterPosts(){ if(activeChannelId) loadChannelPosts(activeChannelId); }
+function renderChannelPosts(posts){
+    var c=document.getElementById('channelPostsList'); if(!c)return;
+    if(!posts||!posts.length){c.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:30px;">No posts found.</div>';return;}
+    var isOwner=activeChannel && activeChannel.is_owner;
+    c.innerHTML=posts.map(function(p){
+        var media=p.media_type==='video'?'<video class="cpost-media" src="'+p.media+'" controls preload="metadata" onclick="watchChannelPost(\''+p.id+'\')"></video>':'<img class="cpost-media" src="'+p.media+'" onclick="watchChannelPost(\''+p.id+'\')">';
+        return '<div class="cpost">'+
+            '<div class="cpost-head"><div class="cpost-title">'+escHtml(p.title||'Untitled')+'</div><div class="cpost-cat">'+escHtml(p.category||'General')+'</div></div>'+
+            (p.description?'<div class="cpost-desc">'+escHtml(p.description)+'</div>':'')+
+            media+
+            '<div class="cpost-actions">'+
+                '<span><span class="ico ico-views"></span>'+(p.views_count||0)+' views</span>'+
+                '<button class="cpost-like '+(p.liked?'liked':'')+'" onclick="likeChannelPost(\''+p.id+'\',this)"><span class="ico ico-like"></span>'+(p.likes_count||0)+'</button>'+
+                '<button class="report-btn" onclick="reportChannelPost(\''+p.id+'\')"><span class="ico ico-report"></span>Report</button>'+
+                (isOwner?'<button class="delete-btn" onclick="deleteChannelPost(\''+p.id+'\')"><span class="ico ico-delete"></span>Delete</button>':'')+
+            '</div>'+
         '</div>';
     }).join('');
 }
-function openProductModal(productId){
-    activeProduct=activeProducts.find(p=>p.id===productId); if(!activeProduct) return;
-    var p=activeProduct; var imgs=(p.images&&p.images.length)?p.images:(p.image?[p.image]:[]);
-    document.getElementById('productModalTitle').textContent=p.title||'Product';
-    var body='<div class="product-images">'+imgs.map(u=>'<img src="'+u+'" onclick="openLightbox(\''+u+'\')">').join('')+'</div>'+
-        '<div style="color:var(--gold);font-weight:700;margin:6px 0;">'+escHtml(p.price||'Contact for price')+'</div>'+
-        '<div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">'+escHtml(p.condition||'new')+' · '+escHtml(p.category||'General')+'</div>'+
-        '<div style="font-size:0.75rem;color:var(--accent);margin:4px 0;">'+escHtml((p.city||'')+(p.city&&p.country?' · ':'')+(p.country||''))+'</div>'+
-        '<p style="margin:10px 0;font-size:0.85rem;line-height:1.4;">'+escHtml(p.description||'')+'</p>'+
-        ownerRow(activeShop.owner_avatar,activeShop.owner_tag,activeShop.user_id,activeShop.owner_is_registered);
-    document.getElementById('productModalBody').innerHTML=body;
-    document.getElementById('productContactBtn').style.display = activeShop.is_owner ? 'none' : 'flex';
-    document.getElementById('productModalOverlay').classList.add('active');
+function watchChannelPost(postId){
+    var post=activePosts.find(p=>p.id===postId); if(!post)return;
+    if(!viewed[postId]){viewed[postId]=true;fetch(API_BASE+'/channels/posts/'+postId+'/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{if(res.success)post.views_count=res.views_count;});}
+    var content=document.getElementById('mediaModalContent');
+    content.innerHTML=post.media_type==='video'?'<video src="'+post.media+'" controls autoplay playsinline></video>':'<img src="'+post.media+'">';
+    document.getElementById('mediaModal').classList.add('active');
 }
-function closeProductModal(){ document.getElementById('productModalOverlay').classList.remove('active'); activeProduct=null; }
-function openLightbox(src){ document.getElementById('lightboxImg').src=src; document.getElementById('lightbox').classList.add('active'); }
-function openAddProduct(){ document.getElementById('addProductModal').classList.add('active'); }
-function addProduct(){
-    if(!activeShopId) return; var title=document.getElementById('prodTitle').value.trim(); if(!title){showToast('Enter title');return;}
-    var files=document.getElementById('prodImages').files; if(!files||!files.length){showToast('Choose product images');return;}
-    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',title);
-    fd.append('description',document.getElementById('prodDesc').value.trim());
-    fd.append('price',document.getElementById('prodPrice').value.trim());
-    fd.append('condition',document.getElementById('prodCondition').value);
-    fd.append('category',document.getElementById('prodCategory').value);
-    fd.append('country',document.getElementById('prodCountry').value.trim());
-    fd.append('city',document.getElementById('prodCity').value.trim());
-    for(var i=0;i<files.length;i++) fd.append('images',files[i]);
-    fetch(API_BASE+'/shops/'+activeShopId+'/products',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
-        if(res.success){document.getElementById('addProductModal').classList.remove('active');document.getElementById('prodTitle').value='';document.getElementById('prodDesc').value='';document.getElementById('prodPrice').value='';document.getElementById('prodCountry').value='';document.getElementById('prodCity').value='';document.getElementById('prodImages').value='';openShop(activeShopId);showToast('Product added!');}
-        else showToast(res.error||'Failed');
+function likeChannelPost(postId,btn){
+    fetch(API_BASE+'/channels/posts/'+postId+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){var p=activePosts.find(x=>x.id===postId);if(p){p.liked=res.liked;p.likes_count=res.likes_count;}btn.classList.toggle('liked',res.liked);btn.innerHTML='<span class="ico ico-like"></span>'+res.likes_count;}
     });
 }
-function openContactSeller(sellerId, productTitle){
-    contactSellerId=sellerId; document.getElementById('contactMessage').value=productTitle?('Hi, I am interested in "'+productTitle+'".'):'Hi, I would like to ask about your shop.';
-    document.getElementById('contactModal').classList.add('active');
+function reportChannelPost(postId){
+    var reason=prompt('Report this channel post. Reason:'); if(reason===null)return;
+    fetch(API_BASE+'/channels/posts/'+postId+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,reason:reason||'Offensive content'})}).then(r=>r.json()).then(res=>showToast(res.success?'Reported to admin 🚩':(res.error||'Failed')));
 }
-function sendContactMessage(){
-    var text=document.getElementById('contactMessage').value.trim(); if(!text){showToast('Write a message');return;} if(!contactSellerId) return;
-    fetch(API_BASE+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderId:currentUser.id,receiverId:contactSellerId,text:text})}).then(r=>r.json()).then(res=>{
-        if(res.success){document.getElementById('contactModal').classList.remove('active');closeProductModal();showToast('Message sent!');}
-        else showToast(res.error||'Failed');
+function deleteChannelPost(postId){
+    if(!confirm('Delete this channel post?'))return;
+    fetch(API_BASE+'/channels/posts/'+postId,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{
+        if(res.success){showToast('Post deleted 🗑️');loadChannelPosts(activeChannelId);loadChannelDetail(activeChannelId);}else showToast(res.error||'Failed');
     });
 }
-function closeShop(){activeShopId=null;activeShop=null;activeProducts=[];document.getElementById('shopDetail').style.display='none';document.getElementById('shopsMain').style.display='block';loadShops(currentTab);}
-function copyShopLink(){var url=location.origin+'/shops.html?shop='+activeShopId;if(navigator.share)navigator.share({title:'Muse Shop',url:url});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Shop link copied!'));else showToast(url);}
+function detailToggleSub(){
+    if(!activeChannelId)return;
+    fetch(API_BASE+'/channels/'+activeChannelId+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id})}).then(r=>r.json()).then(res=>{if(res.success){showToast(res.subscribed?'Subscribed! 🎉':'Unsubscribed');loadChannelDetail(activeChannelId);}});
+}
+function openUploadPost(){document.getElementById('uploadPostModal').classList.add('active');}
+function uploadPost(){
+    if(!activeChannelId)return; var f=document.getElementById('postMedia').files[0]; if(!f){showToast('Choose a video or image');return;}
+    if(f.type.startsWith('video/') && f.size>150*1024*1024){showToast('Video must be under 150MB');return;}
+    var fd=new FormData(); fd.append('userId',currentUser.id); fd.append('title',document.getElementById('postTitle').value.trim()); fd.append('description',document.getElementById('postDesc').value.trim()); fd.append('category',document.getElementById('postCategory').value); fd.append('media',f);
+    fetch(API_BASE+'/channels/'+activeChannelId+'/posts',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{
+        if(res.success){document.getElementById('uploadPostModal').classList.remove('active');document.getElementById('postTitle').value='';document.getElementById('postDesc').value='';document.getElementById('postMedia').value='';loadChannelPosts(activeChannelId);loadChannelDetail(activeChannelId);showToast('Post uploaded! 🎬');}else showToast(res.error||'Failed');
+    });
+}
+function closeChannel(){activeChannelId=null;activeChannel=null;activePosts=[];document.getElementById('channelDetail').style.display='none';document.getElementById('channelsMain').style.display='block';loadChannels(currentTab);}
+function copyChannelLink(){var url=location.origin+'/channels.html?channel='+activeChannelId;if(navigator.share)navigator.share({title:'Muse Channel',url:url});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Channel link copied!'));else showToast(url);}
 function escHtml(t){if(!t)return'';var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',3000);}
 function debounce(fn,ms){var t;return function(){clearTimeout(t);t=setTimeout(()=>fn.apply(this,arguments),ms);};}
-window.openShop=openShop;window.closeShop=closeShop;window.openAddProduct=openAddProduct;window.openContactSeller=openContactSeller;window.openProductModal=openProductModal;window.copyShopLink=copyShopLink;window.editShop=editShop;window.filterProductsInShop=filterProductsInShop;window.openGlobalProduct=openGlobalProduct;window.openLightbox=openLightbox;
+window.openChannel=openChannel;window.toggleSubscribe=toggleSubscribe;window.detailToggleSub=detailToggleSub;window.closeChannel=closeChannel;window.watchChannelPost=watchChannelPost;window.likeChannelPost=likeChannelPost;window.reportChannelPost=reportChannelPost;window.deleteChannelPost=deleteChannelPost;window.openUploadPost=openUploadPost;window.copyChannelLink=copyChannelLink;window.editChannel=editChannel;window.filterPosts=filterPosts;
 </script>
 <script src="i18n.js"></script>
 </body>
